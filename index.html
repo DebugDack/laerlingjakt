@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lærlingjakt">
+<title>Lærlingjakt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+:root{--bg:#0d1117;--panel:#161b24;--panel2:#1d2430;--line:#283142;--text:#eef1f6;--muted:#93a0b4;--acc:#ffd23f;--acc2:#4fe3a8;--warn:#ff7a7a;--blue:#7cc4ff;--navy:#ffd23f;--field:#121821;--fline:#2e3849;--r:18px;color-scheme:dark}
+body{background:radial-gradient(1200px 500px at 85% -10%,rgba(79,227,168,.10),transparent 60%),radial-gradient(900px 400px at -10% 0%,rgba(255,210,63,.07),transparent 60%),var(--bg) fixed}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased;background:var(--bg);color:var(--text)}
+header{position:sticky;top:0;z-index:5;background:rgba(13,17,23,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:14px;padding:14px 20px;max-width:1200px;margin:0 auto}
+.logo{font-weight:800;letter-spacing:-.3px;font-size:19px;display:flex;align-items:center;gap:10px;color:var(--text)}
+.logo span{font-weight:500;color:var(--muted)}
+.bolt{width:42px;height:42px;border-radius:13px;background:var(--acc);display:grid;place-items:center;flex:none;transform:rotate(-6deg);transition:transform .25s cubic-bezier(.3,1.6,.5,1);box-shadow:0 4px 0 #b8941f}
+.bolt:hover{transform:rotate(6deg) scale(1.12)}
+.bolt svg{width:38px;height:38px}
+.logo{font-family:'Baloo 2','Inter',system-ui,sans-serif}
+nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+nav button{background:none;border:0;color:var(--muted);padding:8px 14px;border-radius:999px;cursor:pointer;font:inherit;font-weight:600}
+nav button:hover{color:var(--text);background:var(--panel2)}
+nav button.on{background:var(--acc);color:#0d1117}
+main{max-width:1200px;margin:0 auto;padding:28px 20px 60px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:24px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+h2{margin:0 0 6px;font-size:26px;letter-spacing:-.5px;color:var(--text)}
+h3{margin:0 0 12px;font-size:16px;color:var(--text)}
+.sub{color:var(--muted);margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px;font-weight:600}
+input,select,textarea{width:100%;background:var(--field);border:1.5px solid var(--fline);color:var(--text);border-radius:10px;padding:10px 12px;font:inherit}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc2);box-shadow:0 0 0 3px rgba(79,227,168,.15)}
+input::placeholder,textarea::placeholder{color:#5d6a7e}
+select option{background:var(--panel)}
+textarea{min-height:80px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:5px 11px;font-size:13px;cursor:pointer;user-select:none}
+.chip.on{background:var(--acc);color:#0d1117;border-color:var(--acc);font-weight:700}
+.btn{background:var(--acc);color:#0d1117;border:0;border-radius:999px;padding:11px 20px;font:inherit;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:var(--panel2);color:var(--text);border:1.5px solid var(--fline)}
+.btn.ghost:hover{border-color:var(--acc2);background:var(--panel2)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{height:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.stat b{display:block;font-size:28px;color:var(--text);letter-spacing:-.5px}
+.stat:first-child{background:linear-gradient(135deg,#ffd23f,#4fe3a8);border:0}.stat:first-child b,.stat:first-child small{color:#0d1117}
+.stat small{color:var(--muted)}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:10px;margin-bottom:12px}
+@media (max-width:820px){.filters{grid-template-columns:1fr 1fr}}
+.list{display:grid;gap:10px}
+.co{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;transition:.15s;display:grid;grid-template-columns:54px 1fr auto;gap:14px;align-items:start}
+.score{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px;background:var(--panel2);color:var(--muted)}
+.score.hi{background:rgba(79,227,168,.14);color:var(--acc2)}.score.mid{background:rgba(255,210,63,.12);color:var(--acc)}
+.co h4{margin:0;font-size:16px}
+.meta{color:var(--muted);font-size:13px;margin-top:2px}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.tag{font-size:12px;padding:2px 8px;border-radius:6px;background:var(--panel2);border:1px solid var(--line)}
+.tag.f{border-color:var(--acc);color:var(--acc)}
+.tag.g{color:var(--acc2);border-color:var(--acc2)}
+.tag.o{color:var(--blue);border-color:var(--blue)}
+.why{font-size:13px;color:var(--muted);margin-top:6px}
+.links{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:13px}
+.links a{color:var(--blue);text-decoration:none}
+.side{display:flex;flex-direction:column;gap:6px;align-items:flex-end;min-width:150px}
+.side select{width:150px;padding:6px 8px;font-size:13px}
+.st-sendt,.st-ringt{color:var(--blue)}.st-intervju{color:var(--acc)}.st-ja{color:var(--acc2)}.st-nei{color:var(--warn)}
+.badge.st-ja{background:rgba(79,227,168,.12);border-color:rgba(79,227,168,.4)}.badge.st-nei{background:rgba(255,122,122,.1);border-color:rgba(255,122,122,.35)}.badge.st-sendt,.badge.st-ringt{background:rgba(124,196,255,.1);border-color:rgba(124,196,255,.35)}.badge.st-intervju{background:rgba(255,210,63,.1);border-color:rgba(255,210,63,.35)}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+.note{font-size:14px;color:var(--text);border-left:4px solid var(--acc2);padding:12px 14px;background:rgba(79,227,168,.07);border-radius:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:820px){.two{grid-template-columns:1fr}.co{grid-template-columns:44px 1fr}.side{grid-column:1/-1;align-items:flex-start}}
+.cvbox{border:2px dashed var(--fline);border-radius:16px;padding:24px;text-align:center;color:var(--muted);cursor:pointer;background:var(--field)}
+.cvbox:hover{border-color:var(--acc2);color:var(--text)}
+.cvbox.ok{border-color:var(--acc2);color:var(--text)}
+.kw{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.hidden{display:none}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left}
+.more{margin:12px auto;display:block}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--acc2);color:#0d1117;font-weight:700;padding:9px 16px;border-radius:8px;opacity:0;transition:.25s;pointer-events:none}
+.toast.on{opacity:1}
+
+.dd{position:relative}
+.dd>summary{list-style:none;background:var(--field);border:1.5px solid var(--fline);border-radius:10px;padding:10px 34px 10px 12px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative}
+.dd>summary::-webkit-details-marker{display:none}
+.dd>summary::after{content:'▾';position:absolute;right:12px;top:9px;color:var(--muted)}
+.dd[open]>summary{border-color:var(--acc2);box-shadow:0 0 0 3px rgba(79,227,168,.15)}
+.dd .menu{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 4px);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px;max-height:300px;overflow:auto;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.dd .menu label{display:flex;align-items:center;gap:8px;padding:7px 8px;margin:0;border-radius:6px;color:var(--text);font-weight:500;font-size:14px;cursor:pointer}
+.dd .menu label:hover{background:var(--panel2)}
+.dd .menu input{width:auto;accent-color:var(--acc2)}
+.dd .menu small{color:var(--muted);margin-left:auto}
+details.more-f>summary{cursor:pointer;color:var(--acc2);font-weight:600;font-size:14px;padding:6px 0}
+.co{cursor:pointer;grid-template-columns:48px 1fr auto;padding:12px 14px;align-items:center}
+.co:hover{border-color:var(--acc2);transform:translateY(-1px)}
+.co .score{width:48px;height:48px;font-size:16px}
+.badge{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);white-space:nowrap}
+.rows{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.r{display:grid;grid-template-columns:1fr 170px 110px 90px 20px;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line);cursor:pointer;align-items:center;font-size:14px}
+.r:last-child{border-bottom:0}
+.r:hover{background:var(--panel2)}
+.r .n{color:var(--text)}
+.r .n{font-weight:600}
+.r .m{color:var(--muted);font-size:12px}
+.r.h{cursor:default;background:var(--panel2);font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+@media (max-width:820px){.r{grid-template-columns:1fr 80px 20px}.r .hm{display:none}}
+.letter{position:sticky;top:70px;background:var(--bg);padding:8px 4px 4px;font-weight:800;color:var(--acc);font-size:13px}
+.back{background:none;border:0;color:var(--acc2);font:inherit;cursor:pointer;padding:0;margin-bottom:12px;font-weight:600}
+.dh{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.dh h2{font-size:28px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:8px 14px;font-size:14px}
+.kv dt{color:var(--muted)}.kv dd{margin:0}
+.big{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.big a,.big button{text-decoration:none}
+.detailgrid{display:grid;grid-template-columns:1.3fr 1fr;gap:14px;margin-top:14px}
+@media (max-width:820px){.detailgrid{grid-template-columns:1fr}}
+
+.photo{display:flex;align-items:center;gap:14px}
+.photo img{width:78px;height:96px;object-fit:cover;border-radius:12px;border:2px solid var(--acc)}
+.lcard{margin-top:14px}
+.lcard textarea{min-height:440px;font-family:Georgia,'Times New Roman',serif;font-size:15.5px;line-height:1.65;background:#f8f6f1;color:#17202c;border-color:#d9d3c7;padding:22px 24px}
+.lcard textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(255,210,63,.2)}
+.lhead{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.lhead h3{margin:0}
+.pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc2);margin-right:6px;animation:pl 1s infinite}
+@keyframes pl{50%{opacity:.25}}
+.sendrow{display:grid;grid-template-columns:minmax(200px,1fr) auto auto;gap:8px;margin-top:12px}
+@media (max-width:820px){.sendrow{grid-template-columns:1fr}}
+
+.banner{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:14px}
+.banner .big{font-size:22px;font-weight:800;margin:0}
+.bar{flex:1;min-width:160px;height:10px;background:var(--panel2);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));border-radius:999px;transition:width .4s}
+.ai{white-space:pre-wrap;background:var(--field);border:1px solid var(--fline);border-radius:14px;padding:16px;margin-top:12px;font-size:14.5px;line-height:1.6}
+.ai:empty{display:none}
+.follow{color:var(--acc);font-weight:700;font-size:12px}
+.prep{display:flex;gap:8px;flex-wrap:wrap}
+.tabbar{display:none}
+@media (max-width:720px){
+  body{font-size:16px}
+  input,select,textarea{font-size:16px}
+  .top{padding:10px 14px}
+  .top nav{display:none}
+  .logo{font-size:18px}
+  main{padding:16px 12px 100px}
+  .card{padding:18px 16px;border-radius:16px}
+  h2{font-size:22px}
+  .grid{grid-template-columns:1fr}
+  .two{grid-template-columns:1fr}
+  .filters{grid-template-columns:1fr 1fr!important}
+  .filters #f_q,.filters #a_q{grid-column:1/-1}
+  .stats{grid-template-columns:1fr 1fr}
+  .stat b{font-size:22px}
+  .co{grid-template-columns:48px 1fr;padding:12px}
+  .co .side{display:none}
+  .r{grid-template-columns:1fr auto 14px;padding:13px 14px}
+  .r.h{display:none}
+  .dh h2{font-size:22px}
+  .big{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .big .btn{justify-content:center;padding:13px 10px}
+  .big #d_write{grid-column:1/-1}
+  .kv{grid-template-columns:110px 1fr}
+  .lhead span.row{margin-left:0!important;width:100%}
+  .lhead span.row .btn{flex:1;justify-content:center}
+  .lcard textarea{padding:16px;font-size:16px;min-height:360px}
+  .sendrow .btn{justify-content:center;padding:14px}
+  .btn{min-height:44px}
+  table,tbody,tr,td{display:block;width:100%}
+  table tr:first-child{display:none}
+  table tr{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;padding:6px}
+  td{border:0;padding:5px 6px}
+  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(13,17,23,.94);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .tabbar button{background:none;border:0;color:var(--muted);font:inherit;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:10px}
+  .tabbar button span{font-size:20px;line-height:1}
+  nav.tabbar button.on{color:var(--acc);background:rgba(255,210,63,.12)}
+  .tabbar button:hover{background:none;color:var(--text)}
+  .toast{bottom:84px}
+}
+
+.pick{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;border:2px solid var(--fline);cursor:pointer;flex:none;font-size:18px;color:transparent;transition:.15s}
+.pick.on{background:var(--acc);border-color:var(--acc);color:#0d1117}
+.co{grid-template-columns:48px 1fr auto 40px}
+.pickbar{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:25;background:var(--acc);color:#0d1117;border-radius:999px;padding:8px 8px 8px 18px;display:flex;align-items:center;gap:12px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.pickbar.hidden{display:none}
+.pickbar button{background:#0d1117;color:var(--acc);border:0;border-radius:999px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer}
+.pickbar .x{background:none;color:#0d1117;padding:6px 8px}
+.srow{display:grid;grid-template-columns:1fr minmax(200px,280px) 110px auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.srow:last-child{border-bottom:0}
+.srow .n{font-weight:700;cursor:pointer}
+.srow input{padding:8px 10px}
+.srow .src{font-size:11px;color:var(--muted);margin-top:3px}
+.srow .src a{color:var(--blue)}
+.ok{color:var(--acc2)}.bad{color:var(--warn)}
+.chk{display:grid;gap:6px;font-size:14px;margin:6px 0 14px}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px}
+.modal .card{max-width:560px;width:100%;max-height:85vh;overflow:auto}
+.mlist{font-size:14px;display:grid;gap:6px;margin:10px 0}
+.mlist div{background:var(--panel2);border-radius:10px;padding:8px 10px}
+@media (max-width:720px){
+  .co{grid-template-columns:44px 1fr 40px}
+  .pickbar{bottom:84px;width:calc(100% - 24px);justify-content:space-between}
+  .srow{grid-template-columns:1fr auto;gap:6px}
+  .srow input{grid-column:1/-1}
+}
+</style>
+</head>
+<body>
+<header><div class="top">
+  <div class="logo"><div class="bolt" title="lærlingjakt"><svg viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="avo"><path d="M20 3C14 3 12.5 9 11.5 14C9.5 20 6 24 6 29.5C6 35.5 12 38 20 38S34 35.5 34 29.5C34 24 30.5 20 28.5 14C27.5 9 26 3 20 3Z"/></clipPath><mask id="bite"><rect width="40" height="40" fill="#fff"/><circle cx="31.5" cy="10.5" r="4.4" fill="#000"/><circle cx="34.6" cy="16.8" r="3.6" fill="#000"/><circle cx="27.6" cy="5.6" r="3.4" fill="#000"/></mask></defs><line x1="2.5" y1="34" x2="37" y2="11" stroke="#10151c" stroke-width="4" stroke-linecap="round"/><line x1="2.5" y1="34" x2="37" y2="11" stroke="#e0a35c" stroke-width="2" stroke-linecap="round"/><g mask="url(#bite)"><path d="M20 3C14 3 12.5 9 11.5 14C9.5 20 6 24 6 29.5C6 35.5 12 38 20 38S34 35.5 34 29.5C34 24 30.5 20 28.5 14C27.5 9 26 3 20 3Z" fill="#3e8a22" stroke="#10151c" stroke-width="2.2"/><path d="M20 6.2C15.7 6.2 14.8 10.6 14.1 14.8C12.3 20.4 9.3 24.4 9.3 29.2C9.3 33.6 13.7 35.3 20 35.3S30.7 33.6 30.7 29.2C30.7 24.4 27.7 20.4 25.9 14.8C25.2 10.6 24.3 6.2 20 6.2Z" fill="#d9f27a"/><ellipse cx="16.5" cy="10.5" rx="1.2" ry="2.6" fill="#fff" opacity=".55" transform="rotate(18 16.5 10.5)"/></g><g clip-path="url(#avo)" fill="none" stroke="#10151c" stroke-width="1.7"><circle cx="31.5" cy="10.5" r="4.4"/><circle cx="34.6" cy="16.8" r="3.6"/><circle cx="27.6" cy="5.6" r="3.4"/></g><circle cx="20" cy="29.4" r="4.9" fill="#8a4f22" stroke="#10151c" stroke-width="1.3"/><circle cx="18.4" cy="27.9" r="1.3" fill="#c07a3c"/><ellipse cx="13.6" cy="22.4" rx="1.8" ry="1.1" fill="#ff7aa8" opacity=".75"/><ellipse cx="26.4" cy="22.4" rx="1.8" ry="1.1" fill="#ff7aa8" opacity=".75"/><circle cx="16.6" cy="18.6" r="2.5" fill="#fff" stroke="#10151c" stroke-width="1.3"/><circle cx="23.4" cy="18.6" r="2.5" fill="#fff" stroke="#10151c" stroke-width="1.3"/><circle cx="17" cy="18.9" r="1" fill="#10151c"/><circle cx="23" cy="18.9" r="1" fill="#10151c"/><ellipse cx="20" cy="22.8" rx="1.3" ry="1.6" fill="#10151c"/><ellipse cx="20" cy="23.4" rx=".7" ry=".6" fill="#ff5c7a"/><path d="M27.3 13.2C26.4 14.6 26.3 15.6 27.2 16.1C28.1 16.5 28.6 15.6 27.3 13.2Z" fill="#7cd6ff" stroke="#10151c" stroke-width=".8"/><line x1="30.6" y1="15.2" x2="35" y2="12.3" stroke="#10151c" stroke-width="4" stroke-linecap="round"/><line x1="30.6" y1="15.2" x2="35" y2="12.3" stroke="#e0a35c" stroke-width="2" stroke-linecap="round"/><path d="M39.4 9.4L33 9.9L35.8 14.4Z" fill="#ff4d5e" stroke="#10151c" stroke-width="1.4" stroke-linejoin="round"/><path d="M3.6 33.3L.9 30.4L3.4 29.6L6.1 31.6Z" fill="#ffffff" stroke="#10151c" stroke-width="1.1" stroke-linejoin="round"/><path d="M3.6 33.3L2.6 37.2L4.8 36.4L6.1 31.6Z" fill="#ff7aa8" stroke="#10151c" stroke-width="1.1" stroke-linejoin="round"/><g stroke="#10151c" stroke-width="1.3" stroke-linecap="round"><line x1="6.5" y1="24.5" x2="4.6" y2="23.2"/><line x1="7.3" y1="22.3" x2="6.2" y2="20.3"/></g></svg></div>lærlingjakt <span>· Oslo</span></div>
+  <nav>
+    <button data-tab="profil" class="on">Meg</button>
+    <button data-tab="treff">Treff</button>
+    <button data-tab="alle">Alle bedrifter</button>
+    <button data-tab="sok">Søknader</button>
+    <button data-tab="info">Tips</button>
+  </nav>
+</div></header>
+<main>
+
+<!-- PROFIL -->
+<section id="profil">
+  <div class="card">
+    <h2>Hei 👋 Fortell litt om deg</h2>
+    <p class="sub">Så finner vi bedriftene som passer best. Ingenting sendes noe sted – alt blir liggende her på din maskin.</p>
+    <div class="grid">
+      <div><label>Navn</label><input id="p_navn" placeholder="Fornavn Etternavn"></div>
+      <div><label>Postnummer (hjemme)</label><input id="p_post" maxlength="4" placeholder="0580"></div>
+      <div><label>Vg2-programområde</label>
+        <select id="p_vg2">
+          <option value="ELENE">Elenergi og ekom</option>
+          <option value="AUT">Automatisering</option>
+          <option value="DATA">Datateknologi og elektronikk</option>
+        </select></div>
+      <div><label>Status</label>
+        <select id="p_status">
+          <option value="vg2">Går Vg2 nå (ferdig til sommeren)</option>
+          <option value="ferdig">Ferdig med Vg2</option>
+          <option value="voksen">Voksen / praksiskandidat</option>
+        </select></div>
+      <div><label>Lærefag du vil ha</label><details class="dd" id="dd_fag"><summary></summary><div class="menu" id="p_fag"></div></details></div>
+      <div><label>Interesser</label><details class="dd" id="dd_int"><summary></summary><div class="menu" id="p_int"></div></details></div>
+    </div>
+    <div class="sp"></div>
+    <details class="more-f"><summary>Mer om deg (valgfritt)</summary>
+    <div class="sp"></div>
+    <div class="grid">
+      <div><label>Fødselsår</label><input id="p_fodt" type="number" placeholder="2008"></div>
+      <div><label>Telefon</label><input id="p_tlf"></div>
+      <div><label>E-post</label><input id="p_epost"></div>
+      <div><label>Skole (Vg2)</label><input id="p_skole" placeholder="f.eks. Kuben vgs"></div>
+      <div><label>Førerkort</label>
+        <select id="p_forer"><option value="nei">Nei</option><option value="snart">Tar det nå</option><option value="B">Klasse B</option></select></div>
+      <div><label>Fravær siste år (dager, ca.)</label><input id="p_fravaer" type="number" placeholder="3"></div>
+    </div>
+    <div class="sp"></div>
+    <div class="two">
+      <div><label>Erfaring (jobb, utplassering/YFF, hjemme-prosjekter)</label><textarea id="p_erf" placeholder="Utplassering hos ... 2 uker, trakk kabel, monterte stikk..."></textarea></div>
+      <div><label>Om meg (egenskaper)</label><textarea id="p_om" placeholder="Pålitelig, møter presis, liker å jobbe med hendene..."></textarea></div>
+    </div>
+    </details>
+    <div class="sp"></div>
+    <label>CV</label>
+    <div class="cvbox" id="cvbox">📄 Slipp CV-en din her (PDF eller .txt)</div>
+    <input type="file" id="cvfile" accept=".pdf,.txt" class="hidden">
+    <div class="sp"></div>
+    <details class="more-f"><summary>Lim inn CV-tekst i stedet</summary><textarea id="p_cv" placeholder="Lim inn CV-teksten her" style="min-height:120px"></textarea></details>
+    <div class="sp"></div>
+    <label>Bilde av deg (valgfritt – kommer på søknaden)</label>
+    <div class="photo"><img id="photoimg" class="hidden" alt="Ditt bilde"><button class="btn ghost" id="photobtn" type="button">📷 Last opp bilde</button><button class="btn ghost hidden" id="photorm" type="button">Fjern</button></div>
+    <input type="file" id="photofile" accept="image/*" class="hidden">
+    <div class="kw" id="cvkw"></div>
+    <div class="sp"></div>
+    <div class="sp"></div>
+    <div class="prep"><button class="btn ghost" id="cvcheck" type="button">🔍 Sjekk CV-en min</button></div>
+    <div class="ai" id="cvout"></div>
+    <div class="sp"></div>
+    <div class="row"><button class="btn" id="go">Finn plassene mine ⚡</button><span class="meta" id="saved"></span></div>
+    <div class="sp"></div>
+    <details class="more-f"><summary>Backup (alt lagres bare på denne enheten)</summary>
+      <p class="sub" style="margin:8px 0">Ta backup av profil, søknader og notater, og gjenopprett på en annen telefon eller PC.</p>
+      <div class="row"><button class="btn ghost" id="bk_save" type="button">💾 Ta backup</button><button class="btn ghost" id="bk_load" type="button">📂 Gjenopprett</button></div>
+      <input type="file" id="bk_file" accept=".json,application/json" class="hidden">
+    </details>
+  </div>
+</section>
+
+<!-- TREFF -->
+<section id="treff" class="hidden">
+  <div class="banner" id="dl1"></div>
+  <div class="stats" id="stats"></div>
+  <div class="filters">
+    <input id="f_q" placeholder="Søk bedrift, gate, bransje…">
+    <select id="f_fag"></select>
+    <select id="f_kontor"></select>
+    <select id="f_type">
+      <option value="">Alle typer</option>
+      <option value="inst">Elektroinstallatører</option>
+      <option value="stor">Store (100+ ansatte)</option>
+      <option value="liten">Små (under 30 ansatte)</option>
+      <option value="laer">Har lærlinger nå</option>
+      <option value="nett">Har nettside</option>
+    </select>
+    <select id="f_sort">
+      <option value="score">Sorter: best match</option>
+      <option value="laer">Flest lærlinger</option>
+      <option value="naer">Nærmest meg</option>
+      <option value="navn">Navn A–Å</option>
+    </select>
+  </div>
+  <div class="row" style="margin-bottom:10px">
+    <button class="btn ghost" id="top10" type="button">⭐ Velg topp 10</button>
+    <label style="margin:0;display:flex;gap:6px;align-items:center;font-weight:500"><input type="checkbox" id="f_skjul" style="width:auto"> Skjul de jeg har søkt</label>
+    <span class="meta" id="count" style="margin-left:auto"></span>
+  </div>
+  <div class="list" id="list"></div>
+  <button class="btn ghost more hidden" id="more">Vis flere</button>
+</section>
+
+<!-- ALLE -->
+<section id="alle" class="hidden">
+  <h2>Alle bedrifter</h2>
+  <p class="sub">Alle i Oslo som kan ta inn elektrolærlinger. Trykk for kontaktinfo.</p>
+  <div class="filters" style="grid-template-columns:2fr 1fr 1fr">
+    <input id="a_q" placeholder="Søk navn, gate, org.nr…">
+    <select id="a_fag"></select>
+    <select id="a_sort"><option value="navn">Navn A–Å</option><option value="laer">Flest lærlinger</option><option value="ans">Flest ansatte</option></select>
+  </div>
+  <div class="meta" id="a_count" style="margin-bottom:8px"></div>
+  <div id="a_list"></div>
+</section>
+
+<!-- DETALJ -->
+<section id="detalj" class="hidden"><div id="d_body"></div></section>
+
+<!-- SEND TIL MANGE -->
+<section id="send" class="hidden">
+  <button class="back" onclick="show('treff')">‹ Tilbake til treff</button>
+  <div class="card">
+    <h2>Send til alle valgte 🚀</h2>
+    <p class="sub">Én skreddersydd søknad til hver bedrift – med søknadsbrev og CV som PDF.</p>
+    <div class="chk" id="s_chk"></div>
+    <div class="prep" style="margin-bottom:6px">
+      <button class="btn ghost" id="s_write">✍️ Skriv alle søknader</button>
+      <button class="btn ghost hidden" id="s_find">🔎 Finn e-poster med AI</button>
+    </div>
+    <div class="meta" id="s_prog" style="min-height:20px;margin:6px 0"></div>
+    <div id="s_rows"></div>
+    <div class="sp"></div>
+    <div class="prep" id="s_actions"></div>
+    <div class="sp"></div>
+    <div class="note" id="s_note"></div>
+  </div>
+</section>
+
+<!-- SØKNADER -->
+<section id="sok" class="hidden">
+  <div class="card">
+    <h2>Mine søknader</h2>
+    <p class="sub">Bedrifter du har satt status på. Trykk på navnet for å åpne bedriften.</p>
+    <div class="banner" id="dl2" style="background:var(--panel2)"></div>
+    <div id="followup"></div>
+    <div id="tracker"></div>
+    <div class="sp"></div>
+    <div class="row"><button class="btn ghost" id="csv">Last ned som CSV (Excel)</button></div>
+  </div>
+</section>
+
+<!-- INFO -->
+<section id="info" class="hidden">
+  <div class="card">
+    <h2>Sånn får du læreplass</h2>
+    <div class="sp"></div>
+    <ol style="padding-left:18px;margin:0;display:grid;gap:10px">
+      <li><b>Søk i Vigo innen 1. mars.</b> Logg inn på <a href="https://www.vigo.no" target="_blank" rel="noopener">vigo.no</a> med MinID/BankID og søk læreplass i faget ditt. Dette er den formelle søknaden.</li>
+      <li><b>Send CV og søknad til opplæringskontor og bedrifter.</b> Bedrifter merket <span class="tag o">OKEO</span> eller et annet opplæringskontor vil ofte at søknader går via kontoret – ett kontor dekker mange bedrifter.</li>
+      <li><b>Ring eller møt opp.</b> Små installatører ansetter ofte den som tar kontakt selv. Bruk telefonnummeret på kortet.</li>
+      <li><b>Legg ved:</b> CV (gjerne med bilde), søknadsbrev, karakterutskrift/kompetansebevis (går du Vg2 nå: terminkarakterer fra høsten) og fraværsoversikt.</li>
+      <li><b>Følg opp</b> etter 1–2 uker hvis du ikke har hørt noe. Marker status under «Mine søknader».</li>
+    </ol>
+    <div class="sp"></div>
+    <div class="note">Data: alle aktive godkjente lærebedrifter i Oslo kommune i elektrofag fra Udirs Nasjonalt lærebedriftsregister (nlr.udir.no), beriket med telefon, antall lærlinger og opplæringskontor fra utdanning.no (Finn lærebedrift). Hentet 20. desember 2026. At en bedrift er godkjent betyr ikke at den har ledig plass i år – men det er disse som <i>kan</i> ta inn lærling. Lærlingtall «1 til 3» er slik registeret oppgir det.</div>
+    <div class="sp"></div>
+    <h3>Nyttige lenker</h3>
+    <div class="links">
+      <a href="https://nlr.udir.no/enheter?fritekstSoek=&inkluderEnheter=on&inkluderAktive=on&fylkenr=03&kommunenr=0301&utdanningsProgram=EL&programOmraade=ELELE3" target="_blank" rel="noopener">NLR – Elektrikerfaget i Oslo</a>
+      <a href="https://utdanning.no/finnlarebedrift/bedrift/934602366/" target="_blank" rel="noopener">Opplæringskontoret for elektrofag Oslo og omegn (OKEO)</a>
+      <a href="https://www.oslo.kommune.no/skole-og-utdanning/opplaring-i-bedrift/larling/slik-far-du-lareplass/" target="_blank" rel="noopener">Oslo kommune: Slik får du læreplass</a>
+      <a href="https://www.finn.no/job/search?q=l%C3%A6rling%20elektro&location=0.20061" target="_blank" rel="noopener">FINN: lærling elektro</a>
+      <a href="https://arbeidsplassen.nav.no/stillinger?q=l%C3%A6rling%20elektro" target="_blank" rel="noopener">arbeidsplassen.nav.no</a>
+    </div>
+  </div>
+</section>
+</main>
+<nav class="tabbar" id="tabbar">
+ <button data-tab="profil"><span>🙋</span>Meg</button>
+ <button data-tab="treff"><span>🎯</span>Treff</button>
+ <button data-tab="alle"><span>🏢</span>Alle</button>
+ <button data-tab="sok"><span>📨</span>Søknader</button>
+ <button data-tab="info"><span>💡</span>Tips</button>
+</nav>
+<div class="pickbar hidden" id="pickbar"><span id="pb_n"></span><span class="row" style="gap:4px"><button class="x" id="pb_clear" title="Fjern valg">✕</button><button id="pb_go">Send søknader →</button></span></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const RAW = [["811600792","Eltera AS",["ELELE3"],"Haslevollen 3, 0579 OSLO","www.eltera.no","Elektrisk installasjonsarbeid","",116,"11",["OKEO","OK FOR ELEKTROFAG ROMERIKE"],0],["812013742","Ingeniør Hans Becker AS",["ELELE3"],"Pottemakerveien 6B, 0954 OSLO","","Elektrisk installasjonsarbeid","22 78 78 40",32,"4",["OKEO"],0],["815144902","North Installasjon AS",["ELELE3"],"Frydenbergveien 46B, 0575 OSLO","www.northinstallasjon.no","Elektrisk installasjonsarbeid","",58,"1 til 3",["OKEO"],0],["817066542","Spir Oslo AS",["ELDAT3"],"Spireaveien 8, 0580 OSLO","www.spiroslo.no","Annen undervisning ellers","",30,"8",[],1],["817158722","Elektro Solutions AS",["ELELE3"],"Grefsenveien 12A, 0482 OSLO","www.elektrosolutions.no","Elektrisk installasjonsarbeid","",13,"5",["OKEO"],0],["818709722","Motum AS",["ELHEI3"],"Sandstuveien 70, 0680 OSLO","","Annet installasjonsarbeid","",33,"1 til 3",["OPPHEI"],0],["820292642","Rett Elektro AS",["ELELE3"],"Ryensvingen 11, 0680 OSLO","","Elektrisk installasjonsarbeid","",106,"9",["OKEO","OK FOR ELEKTROFAG ROMERIKE"],0],["827118672","Rødal & Myhrer Elektro AS",["ELELE3"],"Ulsrudveien 20, 0690 OSLO","","Elektrisk installasjonsarbeid","",10,"1 til 3",["OKEO"],0],["828447742","Tk Elevator Norway AS",["ELHEI3"],"Brobekkveien 38, 0598 OSLO","","Annet installasjonsarbeid","23 17 37 00",186,"6",["OPPHEI"],0],["829730782","Elite Elektroentreprenør AS",["ELELE3"],"Ryensvingen 11, 0680 OSLO","www.eliteelektro.no","Elektrisk installasjonsarbeid","55 70 80 55",null,"1 til 3",["OKEO"],0],["830946152","Comfort Elektro AS",["ELELE3"],"Enebakkveien 150, 0680 OSLO","","Elektrisk installasjonsarbeid","22 57 11 00",17,"4",["OKEO"],0],["856457192","Satema AS",["ELAUT3"],"Smalvollveien 58, 0667 OSLO","","Produksjon av elektriske fordelings- og kontrolltavler og paneler","22 57 93 00",82,"1 til 3",[],1],["871673802","Avarn Security AS avd Oslo - Vakt",["ELTEL3"],"Alf Bjerckes vei 1, 0582 OSLO","","Vakttjenester ikke nevnt annet sted","22 70 80 00",1413,"20",["OK FOR MEKANISKE FAG","AVARN","OTDE"],0],["873149302","Schindler AS avd Oslo",["ELHEI3"],"Karvesvingen 5, 0579 OSLO","","Reparasjon og vedlikehold av maskiner","042553110",133,"10",["OPPHEI"],0],["879296242","Gulbrandsen & Olimb AS",["ELELE3"],"Tvetenveien 164, 0671 OSLO","","Elektrisk installasjonsarbeid","22 80 37 50",36,"11",["OKEO","OK FOR ELEKTROFAG ROMERIKE"],0],["879899222","Elektriker Gruppen AS",["ELELE3"],"Tevlingveien 23, 1081 OSLO","www.elektrikergruppen.no","Elektrisk installasjonsarbeid","22 04 04 04",80,"5",["OKEO","OK FOR ELEKTROFAG ROMERIKE"],0],["880859862","Be Elektro AS",["ELELE3"],"Gladengveien 16, 0661 OSLO","","Elektrisk installasjonsarbeid","23 03 19 40",25,"4",["OKEO"],0],["885204392","Storm Elektro Oslo-Akershus AS",["ELELE3"],"Sandstuveien 70G, 0680 OSLO","www.stormelektro.no","Elektrisk installasjonsarbeid","22 14 20 00",85,"10",["OKEO"],0],["886632932","Nye Kvikk Installasjon AS",["ELELE3"],"Nordalveien 74, 0584 OSLO","","Elektrisk installasjonsarbeid","",16,"1 til 3",["OKEO"],0],["891133952","Sauter Norge AS",["ELAUT3"],"Sandstuveien 70F, 0680 OSLO","","Elektrisk installasjonsarbeid","22 51 14 50",25,"1 til 3",[],1],["893022392","Atom Elektro AS",["ELELE3"],"Gladengveien 3B, 0661 OSLO","www.atomelektro.no","Elektrisk installasjonsarbeid","",53,"7",["OKEO"],0],["894631872","Komplett Elektro Installasjon AS",["ELELE3"],"Caspar Storms vei 16, 0664 OSLO","www.komplettelektroinstallasjon.no","Elektrisk installasjonsarbeid","24 04 72 00",37,"5",["OKEO","OK FOR ELEKTROFAG ROMERIKE"],0],["895204862","Nimbus Gotele AS",["ELTEL3"],"Sandakerveien 138, 0484 OSLO","www.nimbus.no","Kabelbasert, satellittbasert og trådløs telekommunikasjon","51 22 28 00",46,"1 til 3",["OTDE"],0],["897802112","Ekeberg Elektro AS",["ELELE3"],"Ekebergveien 127B, 1178 OSLO","www.eelektro.no","Elektrisk installasjonsarbeid","48 02 04 44",11,"1 til 3",["OKEO"],0],["898010112","Connect Electro AS",["ELELE3"],"Tvetenveien 170, 0671 OSLO","","Elektrisk installasjonsarbeid","",13,"1 til 3",["OKEO"],0],["898320812","Torshov Elektro AS",["ELELE3"],"Pottemakerveien 8, 0954 OSLO","","Elektrisk installasjonsarbeid","",86,"21",["OKEO"],0],["911905418","Haltuff Elektro AS",["ELELE3"],"Grindbakken 50, 0764 OSLO","","Elektrisk installasjonsarbeid","22 14 60 32",5,"1 til 3",["OKEO"],0],["912110117","K2 Elektro AS",["ELAUT3","ELELE3"],"Per Krohgs vei 1, 1065 OSLO","www.k2elektro.no","Elektrisk installasjonsarbeid","40 10 80 20",38,"5",["OKEO","OK FOR INDUSTRIBEDRIFTER ØSTLANDET"],0],["912343359","Oslo Vest Elektro AS",["ELELE3"],"Fridtjof Nansens vei 19, 0369 OSLO","","Elektrisk installasjonsarbeid","",9,"1 til 3",["OKEO"],0],["912396010","Norocs AS",["ELEMO3"],"Olaf Helsets vei 5, 0694 OSLO","","Annen teknisk konsulentvirksomhet","",33,"1 til 3",["OK FOR JERNBANESEKTOREN"],0],["912575721","Proff Elektriker AS",["ELELE3"],"Grenseveien 99, 0663 OSLO","","Elektrisk installasjonsarbeid","",60,"5",["OKEO"],0],["912609413","Centrum Elektriske AS",["ELELE3"],"Brynsveien 18, 0667 OSLO","www.centrumelektriske.no","Elektrisk installasjonsarbeid","22 04 48 80",36,"4",["OKEO"],0],["912955915","Eltel Networks AS",["ELTEL3"],"Haavard Martinsens vei 30, 0978 OSLO","www.eltelnetworks.no","Bygging av anlegg for elektrisitet og telekommunikasjon på land","02530",525,"1 til 3",["OTDE"],0],["913495349","Fjell Elektrikeren AS",["ELELE3"],"Surstoffveien 5, 0661 OSLO","","Elektrisk installasjonsarbeid","",25,"7",["OKEO"],0],["913536770","Veidekke Industri AS",["ELAUT3"],"Standardveien 28B, 0581 OSLO","www.veidekke.no","Produksjon av andre ikke-metalliske mineralprodukter","21 05 50 00",1169,"14",["OK FOR INDUSTRIBEDRIFTER ØSTLANDET"],0],["913825543","Aventi Installation AS",["ELELE3"],"Østre Aker vei 19, 0581 OSLO","","Bygging av anlegg for elektrisitet og telekommunikasjon på land","",41,"1 til 3",["OKEO","OK FOR ELEKTROFAG ROMERIKE"],0],["914036186","Sem AS",["ELDAT3"],"Tevlingveien 15, 1081 OSLO","www.3dnet.no","Detaljhandel med IKT-utstyr","",null,"",[],0],["914183332","Bakehuset AS",["ELAUT3"],"Eikenga 19, 0579 OSLO","","Produksjon av brød og ferske konditorvarer","22 88 03 00",1106,"1 til 3",["MATINDUSTRIENS OK"],0],["914183987","Basf AS",["ELAUT3"],"Lilleakerveien 2B, 0283 OSLO","www.basf.no","Produksjon av kjemiske produkter","22 53 48 50",159,"12",["INDUSTRILÆRLING VESTFOLD OG TELEMARK"],0],["914224314","Bama Gruppen AS",["ELDAT3"],"Nedre Kalbakkvei 40, 1081 OSLO","www.bama.no","Engroshandel med frukt og grønnsaker","22 88 05 00",501,"1 til 3",[],1],["914451892","T Myhrvold AS",["ELERF3"],"Frysjaveien 33, 0884 OSLO","www.myhrvold.no","Engroshandel med maskiner og utstyr","",123,"1 til 3",[],1],["914589347","El-Con AS",["ELELE3"],"Tvetenveien 32, 0666 OSLO","www.el-con.no","Elektrisk installasjonsarbeid","",5,"1 til 3",["OKEO"],0],["914720958","Nordox AS",["ELAUT3"],"Østensjøveien 13, 0661 OSLO","","Produksjon av fargestoffer og pigmenter","22 97 50 00",92,"1 til 3",["OK FOR INDUSTRIBEDRIFTER ØSTLANDET"],0],["914768217","Plandent AS",["ELDAT3"],"Østensjøveien 27, 0661 OSLO","","Engroshandel med medisinske varer","22 07 27 27",87,"",["OTDE"],0],["914829674","Ge Healthcare AS",["ELAUT3"],"Nycoveien 1, 0485 OSLO","","Produksjon av farmasøytiske råvarer","23 18 50 50",1204,"1 til 3",["OK FOR INDUSTRIBEDRIFTER ØSTLANDET"],0],["914973414","Vinderen Elektro AS",["ELELE3"],"Slemdalsveien 70A, 0370 OSLO","www.vinderen.no","Elektrisk installasjonsarbeid","",11,"1 til 3",["OKEO"],0],["915034969","Ricoh Norge AS",["ELDAT3"],"Freserveien 1, 0195 OSLO","www.ricoh.no","Engroshandel med IKT-utstyr","22 58 78 00",99,"1 til 3",[],1],["915070434","Sporveien AS",["ELELE3","ELERF3","ELSIG3","ELTEL3","ELTOG3"],"Økernveien 9, 0653 OSLO","","Passasjertransport med sporvei","22 08 40 00",1070,"36",["OK FOR JERNBANESEKTOREN","OK FOR ELEKTROFAG ROMERIKE"],0],["915078990","Al Elektro AS",["ELELE3"],"Sandstuveien 70F, 0681 OSLO","","Elektrisk installasjonsarbeid","",18,"5",["OKEO"],0],["915100473","Gk Norge AS avd Oslo Elektro",["ELELE3"],"Ryenstubben 12, 0679 OSLO","","Elektrisk installasjonsarbeid","22 97 47 00",114,"34",[],1],["915204007","Smart Elektro AS",["ELELE3"],"Karihaugveien 89, 1086 OSLO","","Elektrisk installasjonsarbeid","40 62 32 00",77,"15",["OKEO"],0],["915440053","Jako AS",["ELAUT3"],"Hans Nielsen Hauges gate 50D, 0481 OSLO","www.jako.no","Engroshandel med maskiner og utstyr","22 80 62 00",34,"",[],1],["915826946","Siemens Energy AS",["ELDAT3","ELTAV3"],"Norbygata 14, 0187 OSLO","","Annen teknisk konsulentvirksomhet","22 61 60 00",1210,"4",["SEOS"],0],["915892981","Gk Norge AS",["ELAUT3","ELELE3"],"Ryenstubben 12, 0679 OSLO","www.gk.no","VVS-arbeid","22 97 47 00",1837,"25",["SEOS"],1],["916110529","Datek Installasjon AS",["ELELE3","ELTEL3"],"Ulvenveien 111, 0665 OSLO","","Elektrisk installasjonsarbeid","",145,"28",["OKEO"],0],["916247389","Schneider Electric Norge AS",["ELAUT3","ELTEL3"],"Freserveien 1, 0195 OSLO","","Engroshandel med maskiner og utstyr","23 50 45 45",291,"4",["OTDE"],1],["916268548","Sterkstrøm AS",["ELELE3"],"Smalvollveien 58, 0667 OSLO","","Elektrisk installasjonsarbeid","22 02 62 30",12,"1 til 3",["OKEO"],0],["916350163","Vital Elektro AS",["ELELE3"],"Eikenga 11, 0579 OSLO","","Elektrisk installasjonsarbeid","",17,"4",["OKEO"],0],["916573065","Kleri Norge AS",["ELDAT3"],"Innspurten 1A, 0663 OSLO","kleri.no","IT-konsulentvirksomhet","",254,"1 til 3",[],1],["916593821","Hegna Elektro AS",["ELELE3"],"Høyenhallsvingen 2D, 0667 OSLO","","Elektrisk installasjonsarbeid","",null,"1 til 3",["OTDE"],0],["916636946","Tandbergs Elektriske AS",["ELELE3"],"Grønlandsleiret 14, 0190 OSLO","www.tandbergs.com","Elektrisk installasjonsarbeid","22 17 37 40",13,"1 til 3",["OKEO"],0],["916667124","El & Rør Service AS",["ELELE3"],"Professor Birkelands vei 26A, 1081 OSLO","","Elektrisk installasjonsarbeid","",12,"1 til 3",["OK FOR ELEKTROFAG ROMERIKE"],0],["916758391","Ingeniør Tidemand AS",["ELELE3"],"Kværnerveien 5, 0192 OSLO","","Elektrisk installasjonsarbeid","22 36 85 20",12,"1 til 3",["OKEO"],0],["917082308","Bane Nor Sf",["ELELE3","ELEMO3","ELSIG3","ELTEL3"],"Schweigaards gate 33, 0191 OSLO","www.banenor.no","Bygging av jernbaner og undergrunnsbaner","47 77 00 98",5639,"47",["OK FOR JERNBANESEKTOREN"],0],["917290970","Alna Elektro AS",["ELELE3"],"Professor Birkelands vei 26A, 1081 OSLO","","Elektrisk installasjonsarbeid","40 08 80 05",6,"1 til 3",["OKEO"],0],["917398151","Politiets It-Enhet avd Politihuset i Oslo",["ELDAT3"],"Grønlandsleiret 44, 0190 OSLO","www.politiet.no","Politi og påtalemyndighet","",22,"4",["OK STAT (DFØ)"],0],["917537534","Hydro Aluminium AS",["ELELE3"],"Drammensveien 264, 0283 OSLO","www.hydro.com","Produksjon av aluminium","22 53 81 00",3784,"55",[],1],["917537550","Omterra AS",["ELEOP3"],"Norbygata 14, 0187 OSLO","","Installasjon av industrimaskiner og -utstyr","",48,"1 til 3",["ELFO SØR"],0],["917929165","Exact Elektro AS",["ELELE3"],"Fjellgata 1, 0566 OSLO","","Elektrisk installasjonsarbeid","",null,"1 til 3",["OKEO"],0],["918181539","Visjonel AS",["ELELE3"],"Eikenga 33, 0579 OSLO","www.visjonel.no","Elektrisk installasjonsarbeid","",11,"1 til 3",["OKEO"],0],["918201548","Kone Aksjeselskap",["ELHEI3"],"Ryenstubben 12, 0679 OSLO","","Annet installasjonsarbeid","22 58 70 00",349,"1 til 3",["OPPHEI"],0],["918693904","Sds Elektro AS",["ELELE3"],"Elias Blix' gate 3, 0171 OSLO","","Elektrisk installasjonsarbeid","",5,"1 til 3",["OKEO"],0],["918925449","Brb Elektro AS",["ELELE3"],"Persveien 32, 0581 OSLO","","Elektrisk installasjonsarbeid","",5,"",["OKEO"],0],["919253185","Hgn Elektro AS",["ELELE3"],"Strømsveien 223, 0668 OSLO","","Elektrisk installasjonsarbeid","",83,"14",["OKEO"],0],["919419105","Otis AS",["ELHEI3"],"Nils Hansens vei 8, 0667 OSLO","www.otis.com","Annet installasjonsarbeid","22 70 75 00",145,"1 til 3",["OPPHEI"],0],["919424443","Arexa AS",["ELTEL3"],"Ryenstubben 12, 0679 OSLO","www.arexa.no","Elektrisk installasjonsarbeid","40 00 23 07",38,"4",["OTDE"],0],["919513845","Leithe & Christiansen AS",["ELELE3"],"Ole Deviks vei 2, 0666 OSLO","www.lc.no","Elektrisk installasjonsarbeid","23 05 14 70",47,"11",["OKEO"],0],["919967870","Nordomatic Norge AS",["ELAUT3"],"Ulvenveien 111, 0665 OSLO","www.nordomatic.com/no","Annen teknisk konsulentvirksomhet","",139,"9",[],1],["920060188","Lysaker Elektriske AS",["ELELE3"],"Ørakerveien 17C, 0284 OSLO","","Elektrisk installasjonsarbeid","",10,"1 til 3",["OKEO"],0],["920208347","Cabesa Elektro AS",["ELELE3"],"Oluf Onsums vei 9, 0680 OSLO","","Elektrisk installasjonsarbeid","",31,"1 til 3",["OKEO"],0],["920295932","Motek AS",["ELERF3"],"Alf Bjerckes vei 22A, 0582 OSLO","www.motek.no","Engroshandel med jernvarer og VVS","23 05 25 00",337,"4",["OK FOR ELEKTROFAG ROMERIKE"],0],["921431902","Oneco Technologies AS avd Oslo",["ELTEL3"],"Ole Deviks vei 6B, 0666 OSLO","","Installasjon av industrimaskiner og -utstyr","91 00 91 00",126,"1 til 3",["OKEO"],0],["921437072","Brudevold Elektro AS",["ELELE3"],"Sandakerveien 24B, 0473 OSLO","","Elektrisk installasjonsarbeid","",null,"",[],0],["921785062","Trg-Elektro AS",["ELELE3"],"Nils Hansens vei 8, 0667 OSLO","","Elektrisk installasjonsarbeid","",22,"5",["OKEO"],0],["922020485","Bedre Elektro AS",["ELELE3"],"Trollåsveien 17, 0672 OSLO","","Elektrisk installasjonsarbeid","",8,"1 til 3",["OKEO"],0],["922021791","Ak1 Elektro AS",["ELELE3"],"Gladengveien 16, 0661 OSLO","","Elektrisk installasjonsarbeid","",19,"1 til 3",["OKEO"],0],["922409692","Trygg Elektro AS",["ELELE3"],"Brobekkveien 80, 0582 OSLO","","Elektrisk installasjonsarbeid","",21,"1 til 3",["OKEO"],0],["922852138","Bracom AS",["ELTEL3"],"Maridalsveien 323B, 0872 OSLO","www.bracom.com","Elektrisk installasjonsarbeid","67 80 00 01",39,"1 til 3",["OKEO"],0],["923215409","El Kraft Elektro AS",["ELELE3"],"Krokliveien 3A, 0584 OSLO","","Elektrisk installasjonsarbeid","",null,"",["OKEO"],0],["923685464","Elektro-Kontakten AS",["ELELE3"],"Enebakkveien 302, 1188 OSLO","","Elektrisk installasjonsarbeid","",108,"6",["OKEO"],0],["923930892","Meltek AS",["ELELE3"],"Enebakkveien 302, 1188 OSLO","","Elektrisk installasjonsarbeid","",6,"1 til 3",["OKEO"],0],["923954791","Oslo kommune Renovasjons- og Gjenvinningsetaten",["ELAUT3"],"Haraldrudveien 20, 0581 OSLO","","Avfallshåndtering","",734,"7",["OK FOR INDUSTRIBEDRIFTER ØSTLANDET"],1],["924481226","Hj Elektro AS",["ELELE3"],"Selma Ellefsens vei 6, 0581 OSLO","","Elektrisk installasjonsarbeid","",null,"",["OKEO"],0],["924547561","Enviro Elektro AS",["ELELE3"],"Tvetenveien 243, 0675 OSLO","","Elektrisk installasjonsarbeid","",15,"4",["OKEO"],0],["924916028","Rail Production AS",["ELELE3","ELSIG3"],"Haavard Martinsens vei 26, 0978 OSLO","www.railpro.no","Annen teknisk konsulentvirksomhet","22 12 01 43",94,"5",["OK FOR JERNBANESEKTOREN"],0],["925354805","Sg Elektriker AS",["ELELE3"],"Enebakkveien 287, 1187 OSLO","","Elektrisk installasjonsarbeid","",28,"4",["OKEO"],0],["926858335","Hrs Elektro AS",["ELELE3"],"Tvetenveien 157, 0671 OSLO","","Elektrisk installasjonsarbeid","",25,"6",["OKEO"],0],["927410206","Jonbekk Elektro AS",["ELELE3"],"Enebakkveien 287, 1187 OSLO","","Elektrisk installasjonsarbeid","",7,"1 til 3",["OKEO"],0],["927732777","Kåre Hagen & Co AS",["ELELE3"],"Frysjaveien 33, 0884 OSLO","","Elektrisk installasjonsarbeid","",5,"1 til 3",["OKEO"],0],["927783320","Tks Heis AS Personheis avd Øst",["ELHEI3"],"Brobekkveien 107B, 0582 OSLO","","Annet installasjonsarbeid","40 00 10 59",5,"1 til 3",["OPPHEI"],0],["928159191","Haneseth Real Elektro AS",["ELELE3"],"Brynsveien 3, 0667 OSLO","","Elektrisk installasjonsarbeid","",15,"1 til 3",["OKEO"],0],["928349993","Nordre Aker Elektriske AS",["ELELE3"],"Fredrik Selmers vei 6, 0663 OSLO","","Elektrisk installasjonsarbeid","",7,"",["OKEO"],0],["928737039","El Strøm AS",["ELELE3"],"Brynsveien 3, 0667 OSLO","","Elektrisk installasjonsarbeid","",11,"1 til 3",["OKEO"],0],["928902749","Flokk AS",["ELDAT3"],"Drammensveien 145, 0277 OSLO","www.flokk.com","Produksjon av møbler","22 59 59 00",283,"1 til 3",[],1],["929445465","Framtid Elektro AS",["ELELE3"],"Bikuben 23, 1086 OSLO","","Elektrisk installasjonsarbeid","",7,"1 til 3",["OKEO"],0],["929475003","Novi Security Systems AS",["ELDAT3","ELTEL3"],"Tvetenveien 164, 0671 OSLO","","Elektrisk installasjonsarbeid","",10,"1 til 3",["OTDE"],0],["929512952","Eda Elektro Data Oslo AS",["ELELE3","ELTEL3"],"Haavard Martinsens vei 30, 0978 OSLO","www.eda.no","Elektrisk installasjonsarbeid","22 79 59 00",94,"17",["OKEO"],0],["929791703","Elektro - Team AS",["ELELE3"],"Sinsenveien 38, 0585 OSLO","www.elektro-team.as","Elektrisk installasjonsarbeid","23 24 25 26",16,"4",["OKEO"],0],["930185116","Ev Gruppen AS",["ELAUT3","ELELE3"],"Professor Birkelands vei 27b, 1081 OSLO","www.evgruppen.no","Annen teknisk konsulentvirksomhet","95 95 95 15",17,"1 til 3",["OKEO"],1],["930187240","Hydro Energi AS",["ELELE3"],"Drammensveien 264, 0283 OSLO","www.hydro.com","Produksjon av elektrisitet fra vannkraft","22 53 81 00",279,"1 til 3",["ELFO SØR"],0],["930368857","El Alliansen AS",["ELELE3"],"Nils Hansens vei 2A, 0666 OSLO","","Elektrisk installasjonsarbeid","",24,"8",["OTDE"],0],["930550248","Optimal Elektro AS",["ELELE3"],"Sandstuveien 70, 0680 OSLO","","Elektrisk installasjonsarbeid","",10,"",["OKEO"],0],["930850225","Tallberg Elektro AS",["ELELE3"],"Stanseveien 4, 0975 OSLO","","Elektrisk installasjonsarbeid","22 79 66 40",19,"1 til 3",["OKEO"],0],["931362216","Flexibel AS",["ELELE3"],"Smalvollveien 44, 0667 OSLO","","Elektrisk installasjonsarbeid","",5,"1 til 3",["OKEO"],0],["932971917","Duett AS",["ELDAT3"],"Karenslyst allé 11, 0278 OSLO","www.duett.no","Utgivelse av programvare","62 48 26 00",101,"1 til 3",[],0],["933692817","Billkvam & Fagerhaug AS",["ELELE3"],"Ole Deviks vei 44, 0668 OSLO","","Elektrisk installasjonsarbeid","22 80 39 70",38,"10",["OKEO"],0],["934220269","Tåsen El-Installasjon AS",["ELELE3"],"Nils Lauritssøns vei 39D, 0870 OSLO","","Elektrisk installasjonsarbeid","",12,"1 til 3",["LÆRLINGSENTERET INNLANDET"],0],["934535545","Flovild Elektro AS",["ELELE3"],"Nils Hansens vei 2A, 0666 OSLO","","Elektrisk installasjonsarbeid","",20,"1 til 3",["OKEO"],0],["936959261","Ap Elektro AS",["ELELE3"],"Strømsveien 223, 0668 OSLO","","Elektrisk installasjonsarbeid","",6,"1 til 3",["OKEO"],0],["937344384","Skistad Elektroautomasjon AS",["ELAUT3"],"Grenseveien 71, 0663 OSLO","","Byggeteknisk konsulentvirksomhet","",12,"1 til 3",[],1],["937347251","Eelektro AS",["ELELE3"],"Toftes gate 48B, 0556 OSLO","","Elektrisk installasjonsarbeid","",11,"1 til 3",["OKEO"],0],["937587627","Sagene Elektro AS",["ELELE3"],"Myrens verksted 1A, 0473 OSLO","","Elektrisk installasjonsarbeid","",8,"1 til 3",["OKEO"],0],["937794878","Abildsø Elektriske AS",["ELELE3"],"Enebakkveien 305, 1188 OSLO","www.abildsoelektriske.no","Elektrisk installasjonsarbeid","22 76 70 00",22,"1 til 3",["OKEO"],0],["938333572","Af Gruppen Norge AS",["ELELE3"],"Standardveien 1, 0581 OSLO","www.afgruppen.no","Bygg og anlegg","22 89 11 00",1486,"45",["OKEO","OK FOR MEKANISKE FAG"],0],["938752648","Nortura SA",["ELAUT3"],"Schweigaards gate 15, 0191 OSLO","www.nortura.no","Kjøttproduksjon","95 51 80 00",4099,"1 til 3",[],0],["940729092","Johnson Controls Norway AS",["ELAUT3"],"Brynsalléen 2, 0667 OSLO","","Annen teknisk konsulentvirksomhet","23 03 61 00",167,"4",["KULVENT"],0],["942381115","Bsh Husholdningsapparater AS",["ELERF3"],"Brynsveien 16B, 0667 OSLO","","Engroshandel med maskiner og utstyr","22 66 06 00",59,"1 til 3",[],1],["943049467","Skanska Norge AS",["ELELE3","ELEMO3"],"Lakkegata 53, 0187 OSLO","","Oppføring av bygninger","",2922,"119",["OK FOR ELEKTROFAG ROMERIKE"],0],["943184097","Avarn Security AS",["ELDAT3","ELTEL3"],"Alf Bjerckes vei 1, 0582 OSLO","www.avarnsecurity.no","Vakttjenester","91 50 25 80",3704,"13",["AVARN","OTDE","SEOS"],0],["943914559","Hauge Elektro AS",["ELELE3"],"Brobekkveien 80, 0582 OSLO","","Elektrisk installasjonsarbeid","22 02 65 00",59,"12",["OKEO"],0],["946667862","Berg og Sandboe Elektro AS",["ELELE3"],"Smalvollveien 44, 0667 OSLO","","Elektrisk installasjonsarbeid","",null,"",["OKEO"],0],["947630261","Norelco AS Elektro Entreprenør",["ELELE3"],"Tvetenveien 158, 0671 OSLO","www.norelco.no","Elektrisk installasjonsarbeid","22 72 15 72",17,"4",["OKEO"],0],["947942638","Tine SA",["ELAUT3"],"Bedriftsveien 7, 0950 OSLO","www.tine.no","Produksjon av meierivarer","03080",4914,"1 til 3",[],0],["950572701","Aba Elektro AS",["ELELE3"],"Blindernveien 41, 0371 OSLO","www.aba.no","Elektrisk installasjonsarbeid","22 97 07 50",6,"1 til 3",["OKEO"],0],["950739126","Ing Morten Fure AS Elektroentreprenøren",["ELELE3"],"Smalvollveien 26/28, 0667 OSLO","","Elektrisk installasjonsarbeid","22 72 79 50",15,"1 til 3",["OKEO"],0],["951954349","Pls-Teknikk AS",["ELAUT3"],"Caspar Storms vei 14, 0664 OSLO","www.pls.no","Annen teknisk konsulentvirksomhet","22 75 74 40",7,"1 til 3",[],1],["956109426","Norsk El-Entreprenør AS",["ELELE3"],"Enebakkveien 302, 1188 OSLO","","Elektrisk installasjonsarbeid","23 39 35 00",13,"1 til 3",["OKEO"],0],["956428920","Omega Installasjon AS",["ELELE3"],"Verkseier Furulunds vei 49, 0668 OSLO","","Elektrisk installasjonsarbeid","",7,"",["OKEO"],0],["958955073","Elektro-Sivert Installasjon AS",["ELELE3"],"Nedre Rommen 7, 0988 OSLO","","Elektrisk installasjonsarbeid","23 34 45 56",46,"13",["OKEO"],0],["959069743","Caverion Norge AS",["ELELE3","ELTEL3"],"Brobekkveien 80, 0582 OSLO","www.caverion.no","Elektrisk installasjonsarbeid","22 87 40 00",1839,"28",[],0],["959466688","Foodtech Gruppen AS",["ELAUT3"],"Sven Oftedals vei 10, 0950 OSLO","","Engroshandel med maskiner og utstyr","22 08 70 70",6,"",[],1],["960915917","Granrud Elektriske AS",["ELELE3"],"Gladengveien 16, 0661 OSLO","","Elektrisk installasjonsarbeid","22 15 20 26",10,"",["OKEO"],0],["961181399","Nasjonalarkivet",["ELDAT3"],"Sognsveien 221, 0862 OSLO","www.nasjonalarkivet.no","Drift av arkiver","",362,"1 til 3",["OK STAT (DFØ)"],0],["961732778","Oslo Elektriske AS",["ELELE3"],"Ole Deviks vei 44, 0668 OSLO","","Elektrisk installasjonsarbeid","22 63 14 04",31,"1 til 3",["OKEO"],0],["962986633","Statnett Sf",["ELEMO3","ELTEL3"],"Nydalen allé 33, 0484 OSLO","www.statnett.no","Overføring av elektrisitet","23 90 30 00",2477,"15",["OKEO","SEOS"],1],["963978197","Ing F Wickstrøm AS",["ELELE3"],"Bjørnerudveien 13, 1266 OSLO","","Elektrisk installasjonsarbeid","23 37 84 50",36,"6",["OKEO"],0],["963983549","Oslo Electro Company AS",["ELELE3"],"Kværnerveien 3, 0192 OSLO","","Elektrisk installasjonsarbeid","22 68 68 80",14,"1 til 3",["OKEO"],0],["965558268","Hako Elektro AS",["ELELE3"],"Refstadveien 27, 0589 OSLO","www.hako-elektro.no","Elektrisk installasjonsarbeid","23 05 81 30",50,"10",["OKEO"],0],["965985166","Lovisenberg Diakonale Sykehus AS",["ELDAT3"],"Lovisenberggata 17, 0456 OSLO","www.lds.no","Sykehustjenester","23 22 50 00",2833,"15",["LÆRLINGEKOMPANIET"],1],["968366076","Datelco AS",["ELELE3","ELTEL3"],"Sandstuveien 70, 0680 OSLO","www.datelco.no","Elektrisk installasjonsarbeid","22 67 20 62",79,"12",["OTDE"],0],["970994149","Elektrisk AS",["ELELE3"],"Myrens verksted 3A, 0476 OSLO","www.elektrisk.no","Elektrisk installasjonsarbeid","22 87 16 00",45,"11",["OKEO"],0],["971035854","Universitetet i Oslo",["ELDAT3"],"Problemveien 7, 0371 OSLO","www.uio.no","Universitet","22 85 50 50",9370,"17",[],1],["971167491","Kjelsås Elektro AS",["ELELE3"],"Kjelsåsveien 130A, 0491 OSLO","","Elektrisk installasjonsarbeid","22 22 10 40",8,"1 til 3",["OKEO"],0],["971185589","Oslo kommune Vann- og Avløpsetaten",["ELAUT3","ELELE3"],"Brynsengfaret 6B, 0667 OSLO","","Offentlig forvaltning","21 80 21 80",686,"8",["OK FOR INDUSTRIBEDRIFTER ØSTLANDET"],0],["971230126","Gnisten Installasjon AS",["ELELE3"],"Kværnerveien 5, 0192 OSLO","www.gnisten.no","Elektrisk installasjonsarbeid","23 24 07 50",15,"1 til 3",["OKEO"],0],["971526920","Statistisk Sentralbyrå",["ELDAT3"],"Akersveien 26, 0177 OSLO","www.ssb.no","Offentlig forvaltning","21 09 00 00",998,"1 til 3",["OK STAT (DFØ)"],0],["972395730","Assemblin AS avd Elektro Oslo",["ELELE3"],"Brobekkveien 80, 0582 OSLO","","Elektrisk installasjonsarbeid","23 12 86 50",77,"8",["OKEO"],0],["973097008","Tine SA avd Kalbakken",["ELAUT3"],"Bedriftsveien 7, 0950 OSLO","","Produksjon av meierivarer","03080",1272,"5",["MATINDUSTRIENS OK"],0],["973105930","Power Norge AS avd City",["ELDAT3"],"Dronningens gate 40, 0154 OSLO","","Detaljhandel elektro","67 92 70 00",31,"1 til 3",[],1],["973875213","Kone Aksjeselskap avd Oslo",["ELHEI3"],"Ryenstubben 12, 0679 OSLO","","Annet installasjonsarbeid","22 23 31 88",207,"9",["OPPHEI"],0],["974188600","Caverion Norge AS avd Oslo Service",["ELDAT3","ELELE3","ELTEL3"],"Brobekkveien 80, 0582 OSLO","","Elektrisk installasjonsarbeid","22 07 30 00",227,"13",["OKEO","OTDE"],0],["974378663","El Effekt AS",["ELELE3"],"Grenseveien 71, 0663 OSLO","www.el-effekt.no","Elektrisk installasjonsarbeid","23 24 63 00",27,"8",["OKEO"],0],["974721139","Departementenes Sikkerhets- og Serviceorganisasjon (DSS)",["ELDAT3"],"Akersgata 64, 0180 OSLO","www.dss.dep.no","Offentlig forvaltning","22 24 90 90",739,"11",["OK STAT (DFØ)"],0],["974736845","Nav Hjelpemiddelsentral Oslo",["ELDAT3"],"Kabelgata 1, 0581 OSLO","","Offentlig forvaltning","23 40 17 00",73,"1 til 3",["OK STAT (DFØ)"],1],["975360296","Lyspunktet AS",["ELELE3"],"Alnabruveien 9, 0668 OSLO","","Elektrisk installasjonsarbeid","22 88 17 40",9,"1 til 3",["OKEO"],0],["975950662","Forsvarsbygg",["ELDAT3","ELELE3"],"Grev Wedels plass 5, 0151 OSLO","www.forsvarsbygg.no","Forsvarsaktiviteter","81 57 04 00",2573,"13",["OK STAT (DFØ)"],0],["976000390","Bb Elektro Bjørn Bakke AS",["ELELE3"],"Østre Aker vei 215, 0975 OSLO","www.bbelektro.no","Elektrisk installasjonsarbeid","22 90 94 40",7,"1 til 3",["OKEO"],0],["976239997","Atea AS",["ELDAT3"],"Karvesvingen 5, 0579 OSLO","www.atea.no","Engroshandel med IKT-utstyr","22 09 50 00",1875,"4",[],1],["976390512","Norsk Rikskringkasting AS",["ELTEL3"],"Bjørnstjerne Bjørnsons plass 1, 0340 OSLO","","Kringkasting","23 04 70 00",4149,"5",["OTDE"],0],["976527569","Akershus Elektro AS",["ELELE3"],"Verkseier Furulunds vei 16H, 0668 OSLO","","Elektrisk installasjonsarbeid","40 00 52 79",31,"7",["OK FOR ELEKTROFAG ROMERIKE"],0],["976576519","Elektriker'n Majorstua AS",["ELELE3"],"Svalbardveien 2B, 0375 OSLO","","Elektrisk installasjonsarbeid","22 60 95 15",13,"1 til 3",["OKEO"],0],["976894677","Hafslund Kraft AS",["ELEOP3"],"Harbitzalléen 5, 0275 OSLO","www.hafslund.no","Produksjon av elektrisitet fra vannkraft","24 11 65 00",654,"15",["OK ELKRAFT"],0],["976950860","Proxll AS",["ELELE3"],"Alf Bjerckes vei 28, 0582 OSLO","www.proxll.no","Annen teknisk konsulentvirksomhet","22 08 81 00",27,"1 til 3",["OTDE"],0],["977040256","H-I Elektro AS",["ELELE3"],"Lakkegata 73, 0562 OSLO","","Elektrisk installasjonsarbeid","22 67 89 00",12,"1 til 3",["OKEO"],0],["977356067","Lys og Varme AS",["ELELE3"],"Oslo gate 23, 0192 OSLO","","Elektrisk installasjonsarbeid","23 03 61 50",61,"14",["OKEO"],0],["978614760","Elektrikertjenesten AS",["ELELE3"],"Ringshusveien 35A, 1160 OSLO","www.etjenesten.no","Elektrisk installasjonsarbeid","23 16 80 70",10,"1 til 3",["OKEO"],0],["978663044","R Bergersen AS",["ELDAT3"],"Ole Deviks vei 46, 0668 OSLO","","Engroshandel med jernvarer og VVS","22 04 07 50",38,"1 til 3",[],1],["979124058","Thermo Control AS avd Oslo",["ELAUT3"],"Ole Deviks vei 46, 0668 OSLO","www.klimacontrol.no","Elektrisk installasjonsarbeid","23 17 43 50",23,"1 til 3",["OK FOR MEKANISKE FAG"],0],["979144695","Creative Technology Norway AS",["ELDAT3"],"Brugata 19, 0186 OSLO","www.ct-norway.com","Underholdningsteknikk","22 11 30 30",126,"1 til 3",[],1],["979914202","Ullevaal Stadion Idrett AS",["ELDAT3"],"Sognsveien 75J, 0855 OSLO","www.ullevaal-stadion.no","Drift av idrettsanlegg","21 02 92 75",10,"1 til 3",["OTDE"],0],["979932251","Eltel Networks AS avd Oslo og Akershus Rommen",["ELELE3"],"Haavard Martinsens vei 30, 0978 OSLO","","Bygging av anlegg for elektrisitet og telekommunikasjon","02530",74,"",["OTDE"],0],["980177084","E-Verket Elektroinstallasjon AS",["ELELE3"],"Olaf Helsets vei 6, 0694 OSLO","","Elektrisk installasjonsarbeid","",11,"1 til 3",["OKEO"],0],["980872041","Elmann AS",["ELELE3"],"Tvetenveien 164, 0671 OSLO","","Elektrisk installasjonsarbeid","22 28 08 78",14,"1 til 3",["OKEO"],0],["980982637","Voith Hydro AS",["ELEMO3"],"Østre Aker vei 90, 0596 OSLO","www.voith.com","Annen teknisk konsulentvirksomhet","",176,"1 til 3",["OK ELKRAFT"],0],["981393082","Kampen Installasjon AS",["ELELE3"],"Bøgata 10, 0655 OSLO","www.kampeninstallasjon.no","Elektrisk installasjonsarbeid","22 19 75 93",15,"",["OKEO"],0],["981410505","Lista Vindkraftverk AS",["ELEOP3"],"Fred. Olsens gate 2, 0152 OSLO","","Produksjon av elektrisitet fra vindkraft","22 34 10 00",null,"1 til 3",["ELFO SØR"],0],["981967070","Intility AS",["ELDAT3"],"Schweigaards gate 39, 0191 OSLO","intility.no","IT-drift","24 10 33 00",666,"28",[],1],["982033071","Storo Elektro AS",["ELELE3"],"Frennings vei 3, 0588 OSLO","","Elektrisk installasjonsarbeid","22 22 41 10",null,"",["OKEO"],0],["982168635","Nextron AS",["ELDAT3"],"Gunnar Schjelderups vei 9, 0485 OSLO","www.nextron.no","Engroshandel med IKT-utstyr","21 60 30 90",27,"1 til 3",[],1],["982275156","Elektro-Fagmannen AS",["ELELE3"],"Strømsveien 325, 1081 OSLO","","Elektrisk installasjonsarbeid","22 90 97 90",10,"1 til 3",["OKEO"],0],["982699185","Jan og Jo Elektro AS",["ELELE3"],"Ingeborgs gate 8A, 0658 OSLO","www.jjelektro.no","Elektrisk installasjonsarbeid","22 67 27 00",8,"1 til 3",["OKEO"],0],["982726662","Power Norge AS avd Alnabru",["ELDAT3"],"Smalvollveien 65, 0667 OSLO","","Detaljhandel elektro","67 92 70 00",76,"",[],1],["982752515","Kontakt El-Installasjon AS",["ELELE3"],"Ole Deviks vei 44, 0668 OSLO","","Elektrisk installasjonsarbeid","22 69 55 90",33,"1 til 3",["OKEO"],0],["982891523","Danor Elektro AS",["ELELE3"],"Eikenga 11, 0579 OSLO","www.danorelektro.no","Elektrisk installasjonsarbeid","22 33 06 80",8,"1 til 3",["OKEO"],0],["983096514","Netel AS",["ELTEL3"],"Østre Aker vei 22, 0581 OSLO","","Bygging av anlegg for elektrisitet og telekommunikasjon","47 77 40 00",294,"5",["OTDE"],0],["983217672","Pro Tech AS",["ELTEL3"],"Vitaminveien 7-9, 0485 OSLO","","Engroshandel med IKT-utstyr","22 22 82 50",7,"",["OTDE"],0],["983469299","Securitas Technology AS avd Oslo",["ELDAT3"],"Bøkkerveien 5, 0579 OSLO","","Vakttjenester","23 03 88 00",191,"4",[],1],["983480535","Af Energi AS",["ELELE3"],"Standardveien 1, 0581 OSLO","www.afgruppen.no/energi","Annen teknisk konsulentvirksomhet","22 89 11 00",147,"4",["OK FOR ELEKTROFAG ROMERIKE","KULVENT"],0],["983611087","Tingvalla Elektro AS",["ELELE3"],"Filipstad brygge 1, 0252 OSLO","","Elektrisk installasjonsarbeid","22 07 17 50",28,"1 til 3",["OKEO"],0],["984024290","Veidekke Entreprenør AS",["ELEMO3","ELSIG3"],"Standardveien 28B, 0581 OSLO","","Oppføring av bygninger","21 05 50 00",2952,"140",["OK FOR JERNBANESEKTOREN"],0],["984040849","Mantena AS",["ELTOG3"],"Schweigaards gate 15B, 0191 OSLO","www.mantena.org","Vedlikehold av tog","",530,"",[],1],["984256434","Wist Mikaelsen & Gifstad AS",["ELELE3"],"Lilleakerveien 31, 0283 OSLO","www.wmg.no","Elektrisk installasjonsarbeid","22 15 39 05",6,"1 til 3",["OKEO"],0],["984277032","Infratek Norge AS",["ELELE3","ELEMO3"],"Innspurten 15, 0663 OSLO","www.omexom.no","Bygging av anlegg for elektrisitet og telekommunikasjon","23 12 88 00",328,"24",["OK FOR ELEKTROFAG ROMERIKE"],0],["984438370","Arkel Oslo AS",["ELELE3"],"Sofienberggata 55, 0563 OSLO","www.arkel.no","Elektrisk installasjonsarbeid","22 68 76 00",10,"1 til 3",["OKEO"],0],["984612982","Vito Elektro Service AS",["ELELE3"],"Kværnerveien 3, 0192 OSLO","","Elektrisk installasjonsarbeid","",12,"1 til 3",["OKEO"],0],["984802730","Wethal Elektroentreprenør AS",["ELELE3"],"Lindeberg næringsvei 14, 1067 OSLO","","Elektrisk installasjonsarbeid","22 37 56 00",17,"1 til 3",["OKEO"],0],["985275211","Norrøna Storkjøkken AS avd Oslo",["ELERF3"],"Lindeberg næringsvei 10, 1067 OSLO","www.norrona.net","Engroshandel med maskiner og utstyr","22 62 61 60",38,"1 til 3",["OK FOR ELEKTROFAG ROMERIKE"],0],["985399077","Mattilsynet",["ELDAT3"],"Stensberggata 27, 0170 OSLO","www.mattilsynet.no","Offentlig forvaltning","23 21 68 00",1366,"",["OK STAT (DFØ)"],0],["985550891","City Elektro AS",["ELELE3"],"Kalbakkstubben 11, 0951 OSLO","","Elektrisk installasjonsarbeid","22 25 67 40",9,"1 til 3",["OKEO"],0],["985586284","Elektro Nettverk Service AS",["ELELE3"],"Agmund Bolts vei 57, 0664 OSLO","","Elektrisk installasjonsarbeid","22 07 85 30",53,"6",["OKEO"],0],["986047042","Lysmester`N AS",["ELELE3"],"Eikenga 11, 0579 OSLO","","Elektrisk installasjonsarbeid","23 37 80 90",23,"1 til 3",["OKEO"],0],["986105174","Forsvaret",["ELAUT3","ELDAT3","ELELE3","ELTEL3"],"Glacisgata 1, 0150 OSLO","www.mil.no","Forsvarsaktiviteter","23 09 80 00",23391,"635",["FORSVARET"],1],["986113681","Smøla Vind 2 AS",["ELEOP3"],"Lilleakerveien 6, 0283 OSLO","","Produksjon av elektrisitet fra vindkraft","24 06 70 00",null,"1 til 3",[],0],["986392912","Baneservice AS",["ELDAT3","ELELE3","ELEMO3","ELSIG3"],"Drammensveien 165, 0277 OSLO","www.baneservice.no","Bygging av jernbaner og undergrunnsbaner","22 45 66 00",638,"28",["OK FOR JERNBANESEKTOREN"],0],["986535489","Stoplight Elektro",["ELELE3"],"Nedre Kalbakkvei 88, 1081 OSLO","www.stoplightelektro.no","Elektrisk installasjonsarbeid","23 00 90 55",9,"",["OKEO"],0],["987059729","Statkraft Energi AS",["ELEMO3"],"Lilleakerveien 6, 0283 OSLO","","Produksjon av elektrisitet fra vannkraft","24 06 70 00",1217,"1 til 3",[],1],["987210001","Oneco Networks AS",["ELELE3","ELTEL3"],"Østensjøveien 34, 0667 OSLO","www.relacom.no","Elektrisk installasjonsarbeid","",538,"7",["OKEO"],0],["987218452","Ikt-Elektro AS",["ELELE3"],"Brobekkveien 114, 0582 OSLO","","Elektrisk installasjonsarbeid","22 65 20 00",14,"1 til 3",["OKEO"],0],["987582561","Bravida Norge AS",["ELAUT3","ELELE3","ELTEL3"],"Lørenveien 73A, 0585 OSLO","www.bravida.no","Elektrisk installasjonsarbeid","24 04 80 00",3388,"67",["OKEO","SEOS"],1],["988121053","Entas AS",["ELELE3"],"Sørengkaia 86, 0194 OSLO","www.entas.no","VVS-arbeid","67 13 51 00",23,"",["OKEO"],0],["988152269","Holth Elektro AS",["ELELE3"],"Ravnkollbakken 40, 0971 OSLO","","Elektrisk installasjonsarbeid","",9,"1 til 3",["OKEO"],0],["988462233","Fagerborg Installasjon AS",["ELELE3"],"Thereses gate 22A, 0168 OSLO","","Elektrisk installasjonsarbeid","23 19 68 78",9,"1 til 3",["OKEO"],0],["988865494","Saas Prosjekt AS",["ELAUT3"],"Brobekkveien 80A, 0582 OSLO","","Byggeteknisk konsulentvirksomhet","",26,"1 til 3",[],1],["989004182","Skogheim El. Installasjon AS",["ELELE3"],"Sagveien 9, 0459 OSLO","","Elektrisk installasjonsarbeid","",22,"4",["OKEO"],0],["989119621","De Elektro AS",["ELELE3"],"Sandstuveien 70 FG, 0680 OSLO","","Elektrisk installasjonsarbeid","",63,"13",["OKEO"],0],["989170325","Sitecom AS",["ELTEL3"],"Strømsveien 344, 1081 OSLO","","IT-konsulentvirksomhet","22 75 72 00",131,"4",["SEOS"],0],["989368737","Jordet Elektro AS",["ELELE3"],"Rognerudveien 53, 0681 OSLO","","Elektrisk installasjonsarbeid","22 26 14 00",15,"4",["OKEO"],0],["989373560","Aksjeselskapet Elektro Gruppen",["ELELE3"],"Lindeberg næringsvei 14, 1067 OSLO","","Elektrisk installasjonsarbeid","91 15 15 15",25,"6",["OKEO"],0],["989934937","Ikt-Nor AS",["ELTEL3"],"Østre Aker vei 17, 0581 OSLO","www.ikt-nor.no","IT-konsulentvirksomhet","24 16 60 00",5,"",["OKEO"],0],["989984063","Gp Elektro AS",["ELELE3"],"Storoveien 41, 0487 OSLO","www.gp-elektro.no","Elektrisk installasjonsarbeid","",7,"1 til 3",["OKEO"],0],["990574898","Bjørnholt videregående skole",["ELDAT3"],"Slimeveien 17, 1275 OSLO","bjornholt.vgs.no","Videregående opplæring","23 46 36 00",177,"1 til 3",[],1],["990963495","Elektrokonsept AS",["ELELE3"],"Hoffsveien 27, 0275 OSLO","","Elektrisk installasjonsarbeid","",5,"1 til 3",["OKEO"],0],["991386343","Transtema Norge AS",["ELTEL3"],"Stanseveien 21, 0975 OSLO","","Bygging av anlegg for elektrisitet og telekommunikasjon","22 82 08 70",105,"10",["OTDE"],0],["991588221","Energianlegg AS",["ELEMO3"],"Stålfjæra 10, 0975 OSLO","www.energianlegg.no","Bygging av anlegg for elektrisitet og telekommunikasjon","",49,"8",["OK ELKRAFT"],0],["991825827","Digitaliseringsdirektoratet",["ELDAT3"],"Lørenfaret 1C, 0585 OSLO","www.digdir.no","Offentlig forvaltning","22 45 10 00",484,"1 til 3",["OK STAT (DFØ)"],1],["992061626","Netcam Norge AS",["ELTEL3"],"Husebybakken 28B, 0379 OSLO","www.netcam.no","Engroshandel med IKT-utstyr","21 68 23 00",7,"1 til 3",["OTDE"],0],["992804440","Mesta AS",["ELELE3","ELEMO3","ELSIG3"],"Askekroken 11, 0277 OSLO","www.mesta.no","Bygging av veier","05200",1508,"8",[],0],["993191728","Mondelez Norge Production AS",["ELAUT3"],"Johan Throne Holsts plass 1, 0566 OSLO","","Produksjon av sjokolade og sukkervarer","22 04 40 22",153,"1 til 3",["MATINDUSTRIENS OK"],0],["993433802","Specto Remote AS",["ELDAT3"],"Nils Hansens vei 5, 0667 OSLO","spectoremote.com","Grunnarbeid","",8,"",[],1],["993542768","Sagene Data AS",["ELDAT3"],"Treschows gate 16, 0470 OSLO","www.sagenedata.no","IT-konsulentvirksomhet","",48,"5",[],1],["995428563","Forsvaret",["ELDAT3","ELELE3"],"Glacisgata 1, 0150 OSLO","","Forsvarsaktiviteter","23 09 80 00",23391,"",[],0],["995744562","Grorud Elektro Service AS",["ELELE3"],"Pastor Blaauws vei 16, 0962 OSLO","","Elektrisk installasjonsarbeid","22 80 38 95",null,"",[],0],["995834480","Oslo Akershus Elektro og Klima AS",["ELELE3"],"Sandstuveien 60A, 1184 OSLO","www.oaek.no","Elektrisk installasjonsarbeid","",16,"1 til 3",["OKEO"],0],["995969327","Caverion Norge AS avd Oslo Prosjekt",["ELELE3"],"Brobekkveien 80, 0582 OSLO","","Elektrisk installasjonsarbeid","22 87 40 00",null,"",[],0],["995971135","Lysteknikk Elektroentreprenør AS",["ELELE3","ELTEL3"],"Olaf Helsets vei 8, 0694 OSLO","","Elektrisk installasjonsarbeid","",162,"25",["OKEO"],0],["995981661","Adr Elektro AS",["ELELE3"],"Ole Deviks vei 44, 0668 OSLO","","Elektrisk installasjonsarbeid","",11,"1 til 3",["OKEO"],0],["996230007","Infranord Norge AS",["ELEMO3"],"Karl Johans gate 2, 0154 OSLO","www.infranord.se/no","Bygging av jernbaner og undergrunnsbaner","22 17 90 00",93,"7",["OK FOR JERNBANESEKTOREN"],0],["996446972","Boligelektrikeren AS",["ELELE3"],"Gjerdrums vei 8, 0484 OSLO","www.elektris.no","Elektrisk installasjonsarbeid","22 43 01 07",89,"12",["OTDE","OK FOR ELEKTROFAG ROMERIKE"],0],["996523764","Ingeniør Ivar Pettersen AS avd Oslo",["ELELE3"],"Kabelgata 39C, 0581 OSLO","","Elektrisk installasjonsarbeid","32 21 21 21",43,"9",["OKEO","OK FOR ELEKTROFAG ROMERIKE"],0],["996669173","Oneco Elektro AS",["ELAUT3","ELELE3","ELEMO3","ELTEL3"],"Østensjøveien 34, 0667 OSLO","","Elektrisk installasjonsarbeid","04090",613,"34",["OK ELKRAFT"],0],["996772519","Oneco Elektro AS avd Oslo",["ELELE3"],"Østensjøveien 34, 0667 OSLO","","Elektrisk installasjonsarbeid","04090",73,"5",["OKEO"],0],["996877922","Kamy Kommunikasjon AS",["ELDAT3"],"Leyrins gate 2, 0585 OSLO","www.kamy.no","IT-konsulentvirksomhet","",7,"",[],0],["996913058","Vestre Aker Elektro AS",["ELELE3"],"Hoffsveien 11, 0275 OSLO","","Elektrisk installasjonsarbeid","",26,"1 til 3",["OKEO"],0],["997352262","Fotophono AS",["ELDAT3"],"Nils Hansens vei 10C, 0667 OSLO","www.fotophono.no","Grafisk design","22 22 21 10",13,"",[],1],["997781694","Installatørene AS",["ELELE3"],"Sandstuveien 46B, 1184 OSLO","","Elektrisk installasjonsarbeid","45 80 09 01",5,"1 til 3",["OKEO"],0],["997913264","Mj Elektro AS",["ELELE3"],"Alfaset 3. Industrivei 8, 0668 OSLO","www.mjelektro.no","Elektrisk installasjonsarbeid","",null,"",["OKEO"],0],["998541298","O. Stabell Elektriske AS",["ELELE3"],"Hovfaret 8, 0275 OSLO","","Elektrisk installasjonsarbeid","",13,"1 til 3",["OKEO"],0],["999059198","Stingray Marine Solutions AS",["ELAUT3","ELDAT3"],"Stålfjæra 26, 0975 OSLO","www.stingray.no","Produksjon av spesialmaskiner","",297,"1 til 3",["OK FOR MEKANISKE FAG","OTDE"],0],["999620701","Orona Norway AS avd Oslo",["ELHEI3"],"Enebakkveien 150, 0680 OSLO","","Annet installasjonsarbeid","62 55 50 10",53,"7",["OPPHEI"],0]];
+const FAG = {ELELE3:'Elektriker',ELTEL3:'Telekommunikasjonsmontør',ELAUT3:'Automatiker',ELDAT3:'Dataelektroniker',ELEMO3:'Energimontør',ELEOP3:'Energioperatør',ELHEI3:'Heismontør',ELSIG3:'Signalmontør',ELERF3:'Elektroreparatør',ELTOG3:'Togelektriker',ELTAV3:'Tavlemontør'};
+const VG2FAG = {ELENE:['ELELE3','ELTEL3','ELEMO3','ELEOP3','ELHEI3','ELSIG3','ELERF3','ELTOG3','ELTAV3'],AUT:['ELAUT3','ELTAV3'],DATA:['ELDAT3','ELTEL3']};
+const INTERESTS = {
+  'Bolig/service':{k:['installasjon'],w:/elektrisk installasjon/i,small:true},
+  'Store byggeprosjekter':{w:/bygg|anlegg|entrepren/i,big:true},
+  'Tog/trikk/T-bane':{w:/jernbane|sporvei|tog|bane/i,fag:['ELTOG3','ELSIG3']},
+  'Strømnett/kraft':{w:/elektrisitet|kraft|energi|overføring/i,fag:['ELEMO3','ELEOP3']},
+  'Automasjon/PLS':{w:/automas|pls|tavle|industri|produksjon/i,fag:['ELAUT3','ELTAV3']},
+  'Fiber/nettverk/data':{w:/telekom|ikt|kommunikasjon|data|it-/i,fag:['ELTEL3','ELDAT3']},
+  'Sikkerhet/alarm':{w:/vakt|sikkerhet|security|brann/i,fag:['ELTEL3','ELDAT3']},
+  'Heis':{w:/heis|elevator/i,fag:['ELHEI3']},
+  'Offentlig/stat':{w:/offentlig|forvaltning|forsvar|kommune|direktorat/i},
+};
+const CVKW = [['pls','Automasjon/PLS'],['automas','Automasjon/PLS'],['fiber','Fiber/nettverk/data'],['nettverk','Fiber/nettverk/data'],['data','Fiber/nettverk/data'],['tog','Tog/trikk/T-bane'],['jernbane','Tog/trikk/T-bane'],['heis','Heis'],['alarm','Sikkerhet/alarm'],['kraft','Strømnett/kraft'],['høyspent','Strømnett/kraft'],['bolig','Bolig/service'],['service','Bolig/service'],['bygg','Store byggeprosjekter'],['solcelle','Strømnett/kraft'],['lading','Strømnett/kraft']];
+const OFFICES = {OKEO:'Opplæringskontoret for elektrofag Oslo og omegn',OTDE:'OTDE (tele, data og elektro)',OPPHEI:'OPPHEI (heisfaget)','OK FOR ELEKTROFAG ROMERIKE':'OK for elektrofag Romerike','OK FOR JERNBANESEKTOREN':'OK for jernbanesektoren','OK ELKRAFT':'OK Elkraft','OK STAT (DFØ)':'OK Stat (DFØ)',SEOS:'SEOS elektrofag',FORSVARET:'Forsvarets opplæringskontor'};
+
+const C = RAW.map(r=>({no:r[0],name:r[1],fag:r[2],addr:r[3],web:r[4],nace:r[5],tlf:r[6],emp:r[7],laer:r[8],off:r[9],self:r[10],zip:(r[3].match(/(\d{4}) OSLO/)||[])[1]||''}));
+C.forEach(c=>{c.laerN = c.laer==='1 til 3'?2:(parseInt(c.laer)||0); c.inst=/elektrisk installasjon/i.test(c.nace)});
+
+const S = {get(k,d){try{const v=localStorage.getItem('lpe_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('lpe_'+k,JSON.stringify(v))}catch(e){}}};
+let P = S.get('profil',{vg2:'ELENE',fag:['ELELE3'],int:[]});
+let ST = S.get('status',{}); // no -> {s,n,d}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1600)}
+
+// tabs
+document.querySelectorAll('nav button[data-tab]').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+let lastList='treff',lastScroll=0;
+function show(t,push=true){if(push){try{history.pushState({t},'','#'+t)}catch(e){}}
+  const tab=t.startsWith('bedrift/')?'detalj':t;
+  if(tab==='detalj'&&!$('detalj').classList.contains('hidden')){}else if(tab==='detalj'){lastScroll=window.scrollY}
+  document.querySelectorAll('nav button[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  ['profil','treff','alle','detalj','send','sok','info'].forEach(s=>$(s).classList.toggle('hidden',s!==tab));
+  if(tab==='treff'){lastList='treff';render(true)} if(tab==='alle'){lastList='alle';renderAll()} if(tab==='sok')renderTracker(); if(tab==='detalj')renderDetail(t.split('/')[1]);if(tab==='send')renderSend();updatePickbar();
+  window.scrollTo(0,0)}
+window.addEventListener('popstate',e=>{const t=(e.state&&e.state.t)||location.hash.slice(1)||'profil';show(t,false);if(!t.startsWith('bedrift/'))setTimeout(()=>window.scrollTo(0,lastScroll),0)});
+function openCo(no){show('bedrift/'+no)}
+
+// profile form
+const fields=['navn','fodt','tlf','epost','post','skole','vg2','status','forer','fravaer','erf','om','cv'];
+fields.forEach(f=>{const e=$('p_'+f);if(P[f]!=null)e.value=P[f];e.addEventListener('input',()=>{P[f]=e.value;if(f==='vg2')drawFagChips();if(f==='cv')cvKw();saveP()})});
+function saveP(){S.set('profil',P);$('saved').textContent='Lagret ✓'}
+function summ(list,none){return !list.length?none:list.length<=2?list.join(', '):list.slice(0,2).join(', ')+` +${list.length-2}`}
+function drawFagChips(){const allowed=VG2FAG[P.vg2||'ELENE'];P.fag=(P.fag||[]).filter(f=>allowed.includes(f));if(!P.fag.length)P.fag=[allowed[0]];
+  $('p_fag').innerHTML=allowed.map(f=>`<label><input type="checkbox" data-f="${f}" ${P.fag.includes(f)?'checked':''}> ${FAG[f]} <small>${C.filter(c=>c.fag.includes(f)).length} bedrifter</small></label>`).join('');
+  $('dd_fag').querySelector('summary').textContent=summ(P.fag.map(f=>FAG[f]),'Velg fag');
+  $('p_fag').querySelectorAll('input').forEach(ch=>ch.onchange=()=>{const f=ch.dataset.f;P.fag=ch.checked?[...P.fag,f]:P.fag.filter(x=>x!==f);if(!P.fag.length)P.fag=[f];drawFagChips();saveP()})}
+function drawInt(){P.int=P.int||[];$('p_int').innerHTML=Object.keys(INTERESTS).map(k=>`<label><input type="checkbox" data-k="${k}" ${P.int.includes(k)?'checked':''}> ${k}</label>`).join('');
+  $('dd_int').querySelector('summary').textContent=summ(P.int,'Velg interesser (valgfritt)');
+  $('p_int').querySelectorAll('input').forEach(ch=>ch.onchange=()=>{const k=ch.dataset.k;P.int=ch.checked?[...P.int,k]:P.int.filter(x=>x!==k);drawInt();saveP()})}
+document.addEventListener('click',e=>{document.querySelectorAll('details.dd[open]').forEach(d=>{if(!d.contains(e.target))d.open=false})});
+function cvTopics(){const t=((P.cv||'')+' '+(P.erf||'')).toLowerCase();const s=new Set();CVKW.forEach(([w,k])=>{if(t.includes(w))s.add(k)});return [...s]}
+function cvKw(){const k=cvTopics();$('cvkw').innerHTML=k.length?'<span class="meta">Fant i CV/erfaring:</span> '+k.map(x=>`<span class="tag g">${x}</span>`).join(''):''}
+function fileToDataUrl(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)})}
+async function shrinkPhoto(f){const url=await fileToDataUrl(f);const im=new Image();await new Promise((r,j)=>{im.onload=r;im.onerror=j;im.src=url});
+  const max=640,s=Math.min(1,max/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);
+  const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height);return cv.toDataURL('image/jpeg',.85)}
+function drawPhoto(){const has=!!P.photo;$('photoimg').classList.toggle('hidden',!has);if(has)$('photoimg').src=P.photo;$('photorm').classList.toggle('hidden',!has);$('photobtn').textContent=has?'📷 Bytt bilde':'📷 Last opp bilde'}
+$('photobtn').onclick=()=>$('photofile').click();
+$('photofile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{P.photo=await shrinkPhoto(f);drawPhoto();saveP();toast('Bilde lagt til')}catch(err){toast('Klarte ikke lese bildet')}};
+$('photorm').onclick=()=>{P.photo=null;drawPhoto();saveP()};
+drawPhoto();
+drawFagChips();drawInt();cvKw();
+$('cvbox').onclick=()=>$('cvfile').click();
+['dragover','dragenter'].forEach(ev=>$('cvbox').addEventListener(ev,e=>{e.preventDefault();$('cvbox').style.borderColor='var(--acc2)'}));
+$('cvbox').addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f){const dt=new DataTransfer();dt.items.add(f);$('cvfile').files=dt.files;$('cvfile').dispatchEvent(new Event('change'))}});
+if(P.cvName){$('cvbox').textContent='✓ '+P.cvName+' (trykk for å bytte)';$('cvbox').classList.add('ok')}
+$('cvfile').onchange=async e=>{const f=e.target.files[0];if(!f)return;let txt='';
+  try{ if(f.name.toLowerCase().endsWith('.pdf')&&window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i);const tc=await pg.getTextContent();txt+=tc.items.map(x=>x.str).join(' ')+'\n'}} else txt=await f.text() }catch(err){toast('Klarte ikke lese fila – lim inn teksten i stedet');return}
+  P.cv=txt.trim().slice(0,20000);P.cvName=f.name;P.cvPdf=null;
+  if(f.name.toLowerCase().endsWith('.pdf')&&f.size<2500000){try{P.cvPdf=await fileToDataUrl(f)}catch(e){}}$('p_cv').value=P.cv;$('cvbox').textContent='✓ '+f.name+' (trykk for å bytte)';$('cvbox').classList.add('ok');cvKw();saveP();toast('CV lest inn')};
+$('go').onclick=()=>{saveP();show('treff')};
+
+// scoring
+function score(c){
+  const why=[];let s=0;const myFag=P.fag||[];const hit=c.fag.filter(f=>myFag.includes(f));
+  if(!hit.length) return {s:0,why:['Ikke godkjent i faget ditt'],hit};
+  s+=45; why.push('Godkjent i '+hit.map(f=>FAG[f]).join(', '));
+  if(c.laerN>=10){s+=20;why.push('Mange lærlinger nå ('+c.laer+')')} else if(c.laerN>=4){s+=14;why.push(c.laer+' lærlinger nå')} else if(c.laerN>0){s+=8;why.push('Har lærling(er) nå')}
+  const ints=[...(P.int||[]),...cvTopics()];const blob=c.nace+' '+c.name+' '+c.fag.join(' ');let ib=0;
+  ints.forEach(k=>{const I=INTERESTS[k];if(!I)return;let m=false;if(I.w&&I.w.test(blob))m=true;if(I.fag&&I.fag.some(f=>c.fag.includes(f)))m=true;if(I.small&&!(c.emp<60&&c.inst))m=false;if(I.big&&!(c.emp>=100))m=I.w?I.w.test(blob)&&c.emp>=100:false;if(m&&!why.includes('Passer: '+k)){ib+=8;why.push('Passer: '+k)}});
+  s+=Math.min(ib,16);
+  if(c.off.includes('OKEO')||c.off.length){s+=5}
+  if(c.tlf){s+=4} if(c.web){s+=2}
+  const d=dist(c);if(d!=null){if(d<=40){s+=8;why.push('Nær deg')}else if(d<=150)s+=4}
+  const st=ST[c.no];if(st&&st.s==='nei')s-=30;
+  return {s:Math.max(0,Math.min(99,s)),why,hit};
+}
+function dist(c){if(!P.post||!c.zip||String(P.post).length!==4)return null;return Math.abs(parseInt(P.post)-parseInt(c.zip))} // grovt: postnummer-avstand
+
+// filters
+function initFilters(){
+  $('f_fag').innerHTML='<option value="">Mine fag</option><option value="*">Alle elektrofag</option>'+Object.keys(FAG).map(f=>`<option value="${f}">${FAG[f]}</option>`).join('');
+  const offs={};C.forEach(c=>c.off.forEach(o=>offs[o]=(offs[o]||0)+1));
+  $('f_kontor').innerHTML='<option value="">Alle opplæringskontor</option><option value="_none">Uten opplæringskontor (søk direkte)</option>'+Object.entries(offs).sort((a,b)=>b[1]-a[1]).filter(x=>x[1]>1).map(([o,n])=>`<option value="${esc(o)}">${esc(OFFICES[o]||o)} (${n})</option>`).join('');
+  ['f_q','f_fag','f_kontor','f_type','f_sort','f_skjul'].forEach(id=>$(id).addEventListener('input',()=>render(true)));
+}
+let shown=40,cur=[];
+function render(reset){
+  if(reset)shown=40;
+  const q=$('f_q').value.trim().toLowerCase(),ff=$('f_fag').value,fk=$('f_kontor').value,ft=$('f_type').value,so=$('f_sort').value,skj=$('f_skjul').checked;
+  let arr=C.map(c=>({c,...score(c)}));
+  arr=arr.filter(({c,hit})=>{
+    if(ff===''&&!hit.length)return false; if(ff&&ff!=='*'&&!c.fag.includes(ff))return false;
+    if(fk==='_none'&&c.off.length)return false; if(fk&&fk!=='_none'&&!c.off.includes(fk))return false;
+    if(ft==='inst'&&!c.inst)return false; if(ft==='stor'&&!(c.emp>=100))return false; if(ft==='liten'&&!(c.emp&&c.emp<30))return false; if(ft==='laer'&&!c.laerN)return false; if(ft==='nett'&&!c.web)return false;
+    if(skj&&ST[c.no]&&ST[c.no].s)return false;
+    if(q&&!(c.name+' '+c.addr+' '+c.nace+' '+c.no).toLowerCase().includes(q))return false; return true});
+  const by={score:(a,b)=>b.s-a.s||b.c.laerN-a.c.laerN,laer:(a,b)=>b.c.laerN-a.c.laerN||b.s-a.s,naer:(a,b)=>(dist(a.c)??9999)-(dist(b.c)??9999),navn:(a,b)=>a.c.name.localeCompare(b.c.name,'no')};
+  arr.sort(by[so]);cur=arr;
+  const mine=C.filter(c=>c.fag.some(f=>(P.fag||[]).includes(f)));
+  $('stats').innerHTML=[[mine.length,'godkjente bedrifter i dine fag'],[mine.filter(c=>c.laerN).length,'har lærlinger nå'],[mine.filter(c=>c.off.includes('OKEO')).length,'via OKEO (ett kontor)'],[Object.values(ST).filter(x=>x.s&&x.s!=='').length,'du har kontaktet']].map(([n,t])=>`<div class="stat"><b>${n}</b><small>${t}</small></div>`).join('');
+  $('count').textContent=arr.length+' treff';$('dl1').innerHTML=bannerHtml();
+  const html=arr.slice(0,shown).map(card).join('');
+  $('list').innerHTML=html||'<div class="empty">Ingen treff. Prøv «Alle elektrofag» eller fjern filtre.</div>';
+  $('more').classList.toggle('hidden',arr.length<=shown);
+  $('list').querySelectorAll('[data-open]').forEach(el=>el.onclick=e=>{if(e.target.closest('[data-pick]'))return;openCo(el.dataset.open)});
+  $('list').querySelectorAll('[data-pick]').forEach(el=>el.onclick=e=>{e.stopPropagation();togglePick(el.dataset.pick);el.classList.toggle('on',PICK.includes(el.dataset.pick))});
+}
+$('more').onclick=()=>{shown+=40;render(false)};
+const STATUS=[['','— Status —'],['skal','Skal søke'],['sendt','Søknad sendt'],['ringt','Ringt/møtt opp'],['intervju','Intervju'],['ja','Fått plass! 🎉'],['nei','Avslag']];
+function card({c,s,why}){
+  const cls=s>=70?'hi':s>=50?'mid':'';const st=(ST[c.no]||{}).s||'';
+  const stl=st?`<span class="badge st-${st}">${(STATUS.find(x=>x[0]===st)||[])[1]}</span>`:'';
+  return `<div class="co" data-open="${c.no}">
+   <div class="score ${cls}" title="Match i prosent">${s}%</div>
+   <div><h4>${esc(c.name)}</h4>
+    <div class="meta">${esc(c.addr.replace(/ OSLO$/,''))}${c.laer?` · ${esc(c.laer)} lærlinger`:''}${c.off.includes('OKEO')?' · via OKEO':''}</div>
+    <div class="why">${esc(why.slice(1).join(' · '))}</div>
+   </div>
+   <div class="side">${stl}<span class="meta">Detaljer ›</span></div>
+   <div class="pick ${PICK.includes(c.no)?'on':''}" data-pick="${c.no}" title="Velg for utsending">✓</div>
+  </div>`}
+function setStatus(no,s){ST[no]={...(ST[no]||{}),s,d:new Date().toISOString().slice(0,10)};if(!s&&!ST[no].n)delete ST[no];S.set('status',ST);toast(s?'Status lagret':'Fjernet')}
+
+function initAll(){
+  $('a_fag').innerHTML='<option value="">Alle fag</option>'+Object.keys(FAG).map(f=>`<option value="${f}">${FAG[f]} (${C.filter(c=>c.fag.includes(f)).length})</option>`).join('');
+  ['a_q','a_fag','a_sort'].forEach(id=>$(id).addEventListener('input',renderAll));
+}
+function renderAll(){
+  const q=$('a_q').value.trim().toLowerCase(),ff=$('a_fag').value,so=$('a_sort').value;
+  let arr=C.filter(c=>(!ff||c.fag.includes(ff))&&(!q||(c.name+' '+c.addr+' '+c.no+' '+c.nace).toLowerCase().includes(q)));
+  arr.sort(so==='laer'?(a,b)=>b.laerN-a.laerN||(b.emp||0)-(a.emp||0):so==='ans'?(a,b)=>(b.emp||0)-(a.emp||0):(a,b)=>a.name.localeCompare(b.name,'no'));
+  $('a_count').textContent=arr.length+' bedrifter';
+  let html='<div class="rows"><div class="r h"><span>Bedrift</span><span class="hm">Fag</span><span class="hm">Telefon</span><span>Lærlinger</span><span></span></div>';
+  let last='';
+  arr.forEach(c=>{
+    const st=(ST[c.no]||{}).s;
+    html+=`<div class="r" data-open="${c.no}"><span><span class="n">${esc(c.name)}</span>${st?` <span class="badge st-${st}">${(STATUS.find(x=>x[0]===st)||[])[1]}</span>`:''}<br><span class="m">${esc(c.addr.replace(/ OSLO$/,''))}</span></span><span class="hm m">${c.fag.map(f=>FAG[f]).join(', ')}</span><span class="hm m">${esc(c.tlf||'–')}</span><span class="m">${esc(c.laer||'–')}</span><span class="m">›</span></div>`});
+  html+='</div>';
+  $('a_list').innerHTML=arr.length?html:'<div class="empty">Ingen treff.</div>';
+  $('a_list').querySelectorAll('[data-open]').forEach(el=>el.onclick=()=>openCo(el.dataset.open));
+}
+function renderDetail(no){
+  const c=C.find(x=>x.no===no);if(!c){$('d_body').innerHTML='<div class="empty">Fant ikke bedriften.</div>';return}
+  const {s,why,hit}=score(c);const st=ST[c.no]||{};
+  const web=c.web?(/^https?:/.test(c.web)?c.web:'https://'+c.web):'';
+  const offTxt=c.off.length?c.off.map(o=>esc(OFFICES[o]||o)).join('<br>'):'Ingen registrert';
+  const how=c.off.includes('OKEO')?`Denne bedriften tar inn lærlinger via <b>Opplæringskontoret for elektrofag Oslo og omegn (OKEO)</b>. Søk gjennom Vigo, send CV/søknad til OKEO – og kontakt gjerne bedriften direkte i tillegg.`
+   :c.off.length?`Bedriften er medlem av <b>${esc(OFFICES[c.off[0]]||c.off[0])}</b>. Søk i Vigo, send søknad til opplæringskontoret og kontakt bedriften direkte.`
+   :`Ingen opplæringskontor registrert – søk i Vigo og send søknad <b>direkte til bedriften</b>.`;
+  $('d_body').innerHTML=`
+   <button class="back" id="d_back">‹ Tilbake</button>
+   <div class="card">
+    <div class="dh"><div style="flex:1;min-width:240px"><h2>${esc(c.name)}</h2><div class="meta">${esc(c.nace)} · Org.nr ${c.no}</div></div>
+     ${hit.length?`<div class="score ${s>=70?'hi':s>=50?'mid':''}" title="Match i prosent">${s}%</div>`:'<span class="badge">Ikke i dine fag</span>'}</div>
+    <div class="big">
+     <button class="btn ghost" id="d_pick">${PICK.includes(c.no)?'✓ Valgt for utsending':'＋ Velg for utsending'}</button>
+     <button class="btn" id="d_write">✍️ ${st.letter?'Vis søknaden':'Skriv søknad'}</button>
+     ${c.tlf?`<a class="btn ghost" href="tel:${c.tlf.replace(/\s/g,'')}">📞 ${esc(c.tlf)}</a>`:''}
+     ${web?`<a class="btn ghost" href="${esc(web)}" target="_blank" rel="noopener">🌐 Nettside</a>`:''}
+     <a class="btn ghost" href="https://www.google.com/maps/search/${encodeURIComponent(c.name+' '+c.addr)}" target="_blank" rel="noopener">📍 Kart</a>
+     <a class="btn ghost" href="https://www.1881.no/?query=${encodeURIComponent(c.name)}" target="_blank" rel="noopener">🔎 Finn e-post</a>
+    </div>
+    ${hit.length?`<div class="why">${esc(why.join(' · '))}</div>`:''}
+   </div>
+   <div class="detailgrid">
+    <div class="card"><h3>Info</h3><dl class="kv">
+     <dt>Adresse</dt><dd>${esc(c.addr)}</dd>
+     <dt>Telefon</dt><dd>${c.tlf?esc(c.tlf):'Ikke registrert – sjekk nettside eller 1881'}</dd>
+     <dt>Nettside</dt><dd>${web?`<a href="${esc(web)}" target="_blank" rel="noopener" style="color:var(--blue)">${esc(c.web)}</a>`:'–'}</dd>
+     <dt>Ansatte</dt><dd>${c.emp??'–'}</dd>
+     <dt>Lærlinger nå</dt><dd>${esc(c.laer||'–')}</dd>
+     <dt>Godkjent i</dt><dd>${c.fag.map(f=>FAG[f]).join(', ')}</dd>
+     <dt>Opplæringskontor</dt><dd>${offTxt}</dd>
+    </dl>
+    <div class="sp"></div><div class="note">${how}</div>
+    <div class="sp"></div><div class="links"><a href="https://nlr.udir.no/enheter/${c.no}" target="_blank" rel="noopener">NLR-oppføring</a><a href="https://utdanning.no/finnlarebedrift/bedrift/${c.no}/" target="_blank" rel="noopener">utdanning.no</a><a href="https://www.google.com/search?q=${encodeURIComponent(c.name+' kontakt e-post')}" target="_blank" rel="noopener">Google: kontakt/e-post</a><a href="https://www.finn.no/job/search?q=${encodeURIComponent(c.name.replace(/ AS.*$/i,''))}" target="_blank" rel="noopener">Stillinger på FINN</a></div>
+    </div>
+    <div class="card"><h3>Min søknad</h3>
+     <label>Status</label><select id="d_st" class="st-${st.s||''}">${STATUS.map(([v,t])=>`<option value="${v}" ${v===(st.s||'')?'selected':''}>${t}</option>`).join('')}</select>
+     <div class="sp"></div><label>Notat</label><textarea id="d_note" placeholder="Hvem snakket du med? Når skal du følge opp?">${esc(st.n||'')}</textarea>
+     ${st.d?`<div class="meta" style="margin-top:6px">Sist endret ${esc(st.d)}</div>`:''}
+    </div>
+   </div>
+   <div class="card lcard ${st.letter?'':'hidden'}" id="d_lcard">
+    <div class="lhead"><h3>Søknad til ${esc(c.name)}</h3><span class="meta" id="d_lstate">${st.letter?'Lagret – rediger fritt':''}</span>
+     <span style="margin-left:auto" class="row"><button class="btn ghost" id="d_regen">🔄 Skriv ny</button><button class="btn ghost" id="d_copy">Kopier</button></span></div>
+    <textarea id="d_letter" spellcheck="true"></textarea>
+    <div class="sendrow">
+     <input id="d_mail" type="email" placeholder="Bedriftens e-post (finn den via 1881 eller nettsiden)" value="${esc(st.mail||'')}">
+     <button class="btn" id="d_send">📨 Send e-post</button>
+     <button class="btn ghost" id="d_pdf">⬇️ Søknad + CV (PDF)</button>
+    </div>
+    <div class="sp"></div>
+    <div class="note" style="margin-bottom:0">Slik sender du: 1) Last ned PDF-en (søknad${P.photo?' med bilde':''} + CV${P.cvPdf||P.cv?'':' – <b>last opp CV under «Meg» først</b>'}). 2) Trykk «Send e-post» – teksten fylles inn. 3) Legg ved PDF-en og send. Les alltid gjennom før du sender!</div>
+   </div>`;
+  $('d_body').insertAdjacentHTML('beforeend',`<div class="card" style="margin-top:14px"><h3>Forbered deg</h3>
+    <p class="sub" style="margin-bottom:10px">Små elektrofirmaer ansetter ofte den som ringer. Øv før du tar kontakt.</p>
+    <div class="prep"><button class="btn ghost" id="d_call">📞 Ringemanus</button><button class="btn ghost" id="d_iv">🎤 Intervjuspørsmål</button></div>
+    <div class="ai" id="d_prep"></div></div>`);
+  $('d_call').onclick=()=>aiInto($('d_prep'),callPrompt(c),callTemplate(c));
+  $('d_iv').onclick=()=>aiInto($('d_prep'),ivPrompt(c),ivTemplate(c));
+  $('d_letter').value=st.letter||'';
+  $('d_write').onclick=()=>{$('d_lcard').classList.remove('hidden');if(!$('d_letter').value.trim())genLetter(c,false);$('d_lcard').scrollIntoView({behavior:'smooth',block:'start'})};
+  $('d_regen').onclick=()=>genLetter(c,true);
+  $('d_pick').onclick=()=>{togglePick(c.no);$('d_pick').textContent=PICK.includes(c.no)?'✓ Valgt for utsending':'＋ Velg for utsending'};
+  $('d_letter').oninput=()=>saveLetter(c.no);
+  $('d_mail').oninput=e=>{ST[c.no]={...(ST[c.no]||{}),mail:e.target.value.trim()};S.set('status',ST)};
+  $('d_copy').onclick=async()=>{try{await navigator.clipboard.writeText($('d_letter').value);toast('Kopiert')}catch(e){$('d_letter').select();toast('Marker og kopier med Ctrl+C')}};
+  $('d_send').onclick=()=>sendMail(c);
+  $('d_pdf').onclick=()=>downloadPdf(c);
+  $('d_back').onclick=()=>history.length>1?history.back():show(lastList);
+  $('d_st').onchange=e=>{setStatus(c.no,e.target.value);e.target.className='st-'+e.target.value};
+  $('d_note').oninput=e=>{ST[c.no]={...(ST[c.no]||{}),n:e.target.value,d:new Date().toISOString().slice(0,10)};S.set('status',ST)};
+}
+// ---- søknadsbrev ----
+const SAMPLE=(window.claude&&window.claude.use)?window.claude.use('sample').catch(()=>null):Promise.resolve(null);
+const DLS=(window.claude&&window.claude.use)?window.claude.use('downloads').catch(()=>null):Promise.resolve(null);
+const FAGFULL={ELELE3:'elektrikerfaget',ELTEL3:'telekommunikasjonsmontørfaget',ELAUT3:'automatiseringsfaget',ELDAT3:'dataelektronikerfaget',ELEMO3:'energimontørfaget',ELEOP3:'energioperatørfaget',ELHEI3:'heismontørfaget',ELSIG3:'signalmontørfaget',ELERF3:'elektroreparatørfaget',ELTOG3:'togelektrikerfaget',ELTAV3:'tavlemontørfaget'};
+const VG2NAME={ELENE:'Elenergi og ekom',AUT:'Automatisering',DATA:'Datateknologi og elektronikk'};
+const STATUSNAME={vg2:'går Vg2 nå og er ferdig til sommeren',ferdig:'har fullført Vg2',voksen:'voksen søker / praksiskandidat'};
+let genCtl=null;
+function fagFor(c){return c.fag.find(f=>(P.fag||[]).includes(f))||c.fag[0]}
+function letterPrompt(c){
+  const f=fagFor(c);const fr=parseInt(P.fravaer);
+  const prof=[['Navn',P.navn],['Fødselsår',P.fodt],['Postnummer',P.post],['Skole',P.skole],['Vg2-program',VG2NAME[P.vg2||'ELENE']],['Status',STATUSNAME[P.status||'vg2']],
+    ['Førerkort',{nei:'nei',snart:'holder på å ta klasse B',B:'har klasse B'}[P.forer||'nei']],['Fravær siste år (dager)',isNaN(fr)?'':fr],['Ønskede fag',(P.fag||[]).map(x=>FAG[x]).join(', ')],
+    ['Interesser',(P.int||[]).join(', ')],['Erfaring',P.erf],['Om meg',P.om],['CV-tekst',(P.cv||'').slice(0,6000)]].filter(([k,v])=>v!==undefined&&v!==null&&String(v).trim()).map(([k,v])=>`- ${k}: ${v}`).join('\n');
+  const co=[['Navn',c.name],['Adresse',c.addr],['Bransje',c.nace],['Godkjent lærebedrift i',c.fag.map(x=>FAG[x]).join(', ')],['Antall ansatte',c.emp],['Lærlinger nå',c.laer],['Opplæringskontor',c.off.map(o=>OFFICES[o]||o).join(', ')]]
+    .filter(([k,v])=>v!==undefined&&v!==null&&String(v).trim()).map(([k,v])=>`- ${k}: ${v}`).join('\n');
+  return `Skriv et søknadsbrev om læreplass på norsk bokmål.
+
+Søkeren søker læreplass i ${FAGFULL[f]} hos bedriften under, i Oslo.
+
+MÅL: Få søkeren til å fremstå så sterk, motivert, pålitelig og moden som mulig. Løft frem alle styrker, still alt i et positivt lys og vis at søkeren har valgt akkurat denne bedriften med vilje (knytt det til bransjen, fagene og størrelsen deres, og til søkerens interesser og erfaring).
+ÆRLIGHET: Bruk bare fakta som står i opplysningene. Ikke dikt opp karakterer, kurs, sertifikater, jobber, prosjekter, verktøy eller egenskaper. Mangler noe, skriv heller om motivasjon, lærevilje og arbeidsmoral på en troverdig måte. Fravær: nevn det bare hvis det er 5 dager eller mindre (som en styrke), ellers ikke i det hele tatt. Ikke nevn alder hvis den ikke hjelper.
+STIL: Naturlig og selvsikker, voksen men ikke stiv. Konkret, ingen klisjeer som "Jeg skriver for å søke" eller "Med dette brevet". Ca. 230–320 ord, 4–5 korte avsnitt. Avslutt med at søkeren gjerne kommer på intervju eller prøvedag.
+FORMAT: Bare brevteksten, ren tekst uten markdown, uten adresser og dato (de legges til automatisk). Første linje: "Søknad om læreplass i ${FAGFULL[f]}". Så en tom linje, så "Hei!" eller "Hei, ${c.name.replace(/ AS.*$/i,'').replace(/\b(\w)(\w*)/g,(m,a,b)=>a+b)}!" Avslutt med "Med vennlig hilsen" og under det søkerens navn${P.tlf?', telefon':''}${P.epost?' og e-post':''} på hver sin linje.
+
+SØKER:
+${prof||'- (lite informasjon oppgitt)'}
+
+BEDRIFT:
+${co}`}
+let tplN=0;
+function templateLetter(c){const f=fagFor(c);const nm=P.navn||'[Navnet ditt]';const fag=FAGFULL[f];const short=c.name.replace(/\s+(AS|ASA|SA|SF)\b.*$/i,'');
+  const fr=parseInt(P.fravaer);const ints=(P.int||[]);const big=(c.emp||0)>=100;
+  const intro=[`Jeg heter ${nm}${P.skole?` og går ${VG2NAME[P.vg2||'ELENE']} på ${P.skole}`:` og tar ${VG2NAME[P.vg2||'ELENE']}`}. Jeg søker læreplass i ${fag} hos ${short}, og dere er et av stedene jeg helst vil lære faget.`,
+    `Mitt navn er ${nm}, og jeg ${STATUSNAME[P.status||'vg2']} på ${VG2NAME[P.vg2||'ELENE']}${P.skole?` ved ${P.skole}`:''}. Nå er jeg klar for neste steg, og jeg vil gjerne ta læretiden min i ${fag} hos ${short}.`,
+    `Jeg er ${nm}, og jeg søker læreplass i ${fag}. Etter ${VG2NAME[P.vg2||'ELENE']}${P.skole?` på ${P.skole}`:''} vet jeg at dette er faget jeg vil jobbe med – og ${short} er et sted jeg tror jeg kan lære mye.`];
+  const why=[`${big?`Som en stor aktør med mange typer oppdrag kan dere gi en bred og variert opplæring`:`Hos en bedrift som deres får man tett oppfølging og være med på hele jobben, fra start til ferdig anlegg`}${c.laerN?`, og at dere allerede har lærlinger viser at dere tar opplæring på alvor`:''}. Det er akkurat det jeg ser etter.`,
+    `Jeg har sett at dere jobber med ${c.nace.toLowerCase()}${c.laerN?' og har lærlinger i dag':''}. Det passer godt med det jeg vil lære${ints.length?`, særlig fordi jeg er interessert i ${ints.slice(0,2).join(' og ').toLowerCase()}`:''}.`];
+  const me=[];if(P.erf&&P.erf.trim())me.push(P.erf.trim());
+  const traits=[];if(!isNaN(fr)&&fr<=5)traits.push(`jeg har lite fravær (${fr} ${fr===1?'dag':'dager'} siste år)`);if(P.forer==='B')traits.push('jeg har førerkort klasse B');else if(P.forer==='snart')traits.push('jeg holder på å ta førerkort klasse B');
+  me.push(`Jeg møter presis, tar ansvar for oppgavene mine og spør når jeg er usikker${traits.length?' – '+traits.join(', og ')+'.':'.'} Jeg liker å jobbe med hendene, og jeg er opptatt av å gjøre ting skikkelig og trygt.`);
+  if(P.om&&P.om.trim())me.push(P.om.trim());
+  const end=[`Jeg kommer gjerne på intervju eller en prøvedag, så dere kan se hvordan jeg jobber. Takk for at dere leser søknaden min!`,`Jeg håper å få vise dere hva jeg kan – gjerne på et intervju eller en prøvedag. Ring meg når det passer.`];
+  const i=tplN++;
+  return `Søknad om læreplass i ${fag}\n\nHei!\n\n${intro[i%intro.length]}\n\n${why[i%why.length]}\n\n${me.join('\n\n')}\n\n${end[i%end.length]}\n\nMed vennlig hilsen\n${nm}${P.tlf?'\n'+P.tlf:''}${P.epost?'\n'+P.epost:''}`}
+function saveLetter(no){ST[no]={...(ST[no]||{}),letter:$('d_letter').value,d:new Date().toISOString().slice(0,10)};S.set('status',ST)}
+async function genLetter(c,fresh){
+  const box=$('d_letter'),st=$('d_lstate');
+  if(genCtl)genCtl.abort();
+  box.value='';box.placeholder='Skriver søknaden din…';st.innerHTML='<span class="pulse"></span>Tenker…';
+  const sample=await SAMPLE;
+  if(!sample){box.value=templateLetter(c);st.textContent='Ferdig ✓ Les gjennom og gjør den personlig';saveLetter(c.no);return}
+  genCtl=new AbortController();const ctl=genCtl;
+  const opts={signal:ctl.signal,onText:({text})=>{box.value=text;st.innerHTML='<span class="pulse"></span>Skriver…'}};if(fresh)opts.cache=false;
+  try{const {text}=await sample(letterPrompt(c),opts);box.value=text.trim();st.textContent='Ferdig ✓ Les gjennom og rediger fritt';saveLetter(c.no)}
+  catch(e){if(e&&e.code==='cancelled')return;
+    if(e&&e.text){box.value=e.text}else{box.value=templateLetter(c)}
+    st.textContent=e&&e.code==='not_granted'?'Du sa nei til AI – her er en mal':e&&e.code==='rate_limited'?'For mange forsøk – prøv igjen om litt. Her er en mal':'Noe gikk galt – her er en mal du kan redigere';saveLetter(c.no)}
+}
+function sendMail(c){
+  const to=$('d_mail').value.trim();const text=$('d_letter').value.trim();if(!text){toast('Skriv søknaden først');return}
+  const lines=text.split('\n');const subj=/^søknad/i.test(lines[0])?lines[0].trim():'Søknad om læreplass';const body=(/^søknad/i.test(lines[0])?lines.slice(1).join('\n').trim():text)+'\n\nVedlagt: søknad og CV (PDF).';
+  const url='mailto:'+encodeURIComponent(to)+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);
+  const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+  const cur=(ST[c.no]||{}).s;if(!cur||cur==='skal'){setStatus(c.no,'sendt');const sel=$('d_st');if(sel){sel.value='sendt';sel.className='st-sendt'}}
+  toast('E-post åpnet – husk å legge ved PDF-en');
+}
+async function saveFile(filename,data,mime){
+  const dl=await DLS;
+  if(dl){await dl.save({filename,data});return}
+  const blob=data instanceof Blob?data:new Blob([data],{type:mime||'application/octet-stream'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+function loadScript(src){return new Promise((res,rej)=>{if(window.PDFLib)return res();const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+function b64bytes(d){const b=atob(d.split(',')[1]);const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+const san=s=>String(s||'').replace(/[\u2018\u2019\u02bc]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/[\u2010-\u2012]/g,'-').replace(/[\u25cf\u25aa\u25a0\u2022\u2023\u2043]/g,'•').replace(/\t/g,'  ').replace(/[^\n\x20-\x7E\xA0-\xFF•–—…]/g,'');
+function wrap(text,font,size,maxW){const out=[];for(const para of san(text).split('\n')){if(!para.trim()){out.push('');continue}let line='';for(const w of para.split(/ +/)){const tryL=line?line+' '+w:w;if(font.widthOfTextAtSize(tryL,size)>maxW&&line){out.push(line);line=w}else line=tryL}out.push(line)}return out}
+async function buildPdf(c,letterText){
+  await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js');
+  const {PDFDocument,StandardFonts,rgb}=window.PDFLib;
+  const doc=await PDFDocument.create();doc.setTitle('Søknad – '+(P.navn||'')+' – '+c.name);
+  const F=await doc.embedFont(StandardFonts.Helvetica),B=await doc.embedFont(StandardFonts.HelveticaBold);
+  const W=595.28,H=841.89,M=64,ink=rgb(.09,.12,.17),grey=rgb(.42,.46,.52);
+  let img=null;if(P.photo){try{img=await doc.embedJpg(b64bytes(P.photo))}catch(e){}}
+  const header=(page)=>{let top=H-M;const name=san(P.navn||'');page.drawText(name,{x:M,y:top-18,size:22,font:B,color:ink});
+    const contact=san([P.tlf,P.epost,P.post?P.post+' Oslo':''].filter(Boolean).join('   •   '));if(contact)page.drawText(contact,{x:M,y:top-36,size:10,font:F,color:grey});
+    let hh=44;if(img){const w=78,h=Math.min(100,img.height*w/img.width);page.drawImage(img,{x:W-M-w,y:top-h+6,width:w,height:h});hh=Math.max(hh,h)}
+    const ly=top-hh-10;page.drawRectangle({x:M,y:ly,width:W-2*M,height:2.5,color:rgb(1,.82,.25)});return ly-26};
+  let page=doc.addPage([W,H]);let y=header(page);
+  const now=new Date();const mnd=['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
+  page.drawText(san(`Oslo, ${now.getDate()}. ${mnd[now.getMonth()]} ${now.getFullYear()}`),{x:M,y,size:10.5,font:F,color:grey});y-=26;
+  page.drawText(san(c.name),{x:M,y,size:11,font:B,color:ink});y-=15;page.drawText(san(c.addr),{x:M,y,size:10.5,font:F,color:ink});y-=34;
+  const text=(letterText??$('d_letter').value).trim();const lines=text.split('\n');
+  const body=[];if(/^søknad/i.test(lines[0])){const tl=wrap(lines[0],B,14,W-2*M);tl.forEach(l=>body.push({t:l,f:B,s:14,lh:20}));body.push({t:'',f:F,s:11,lh:8});lines.shift()}
+  wrap(lines.join('\n').replace(/^\n+/,''),F,11.2,W-2*M).forEach(l=>body.push({t:l,f:F,s:11.2,lh:16.5}));
+  for(const b of body){if(y<M+10){page=doc.addPage([W,H]);y=H-M}if(b.t)page.drawText(b.t,{x:M,y,size:b.s,font:b.f,color:ink});y-=b.t?b.lh:b.lh*.65}
+  let cvAdded=false;
+  if(P.cvPdf){try{const src=await PDFDocument.load(b64bytes(P.cvPdf),{ignoreEncryption:true});const ps=await doc.copyPages(src,src.getPageIndices());ps.forEach(p=>doc.addPage(p));cvAdded=true}catch(e){}}
+  if(!cvAdded&&P.cv){page=doc.addPage([W,H]);y=header(page);page.drawText('CV',{x:M,y,size:16,font:B,color:ink});y-=26;
+    for(const l of wrap(P.cv,F,10.5,W-2*M)){if(y<M){page=doc.addPage([W,H]);y=H-M}if(l)page.drawText(l,{x:M,y,size:10.5,font:F,color:ink});y-=l?15:9}cvAdded=true}
+  return {bytes:await doc.save(),cvAdded};
+}
+async function downloadPdf(c){
+  if(!$('d_letter').value.trim()){toast('Skriv søknaden først');return}
+  const btn=$('d_pdf');const old=btn.textContent;btn.textContent='Lager PDF…';btn.disabled=true;
+  try{const {bytes,cvAdded}=await buildPdf(c);
+    const fn=('Soknad '+(P.navn||'')+' - '+c.name).replace(/[^\wæøåÆØÅ .-]/g,'').replace(/\s+/g,' ').trim()+'.pdf';
+    await saveFile(fn,new Blob([bytes],{type:'application/pdf'}),'application/pdf');toast(cvAdded?'PDF lagret (søknad + CV)':'PDF lagret – uten CV (last opp CV under «Meg»)')}
+  catch(e){toast(e&&e.code==='declined'?'Avbrutt':'Klarte ikke lage PDF-en – prøv igjen')}
+  finally{btn.textContent=old;btn.disabled=false}
+}
+// ---- frist, mål, oppfølging ----
+const GOAL=20;
+function daysToDeadline(){const n=new Date();let y=n.getFullYear();let d=new Date(y,2,1,23,59);if(n>d)d=new Date(y+1,2,1,23,59);return {days:Math.ceil((d-n)/864e5),year:d.getFullYear()}}
+function sentCount(){return Object.values(ST).filter(x=>['sendt','ringt','intervju','ja','nei'].includes(x.s)).length}
+function bannerHtml(){const {days,year}=daysToDeadline();const n=sentCount();const pct=Math.min(100,n/GOAL*100);
+  return `<div><p class="big">⏰ ${days} dager</p><span class="meta">til fristen i Vigo (1. mars ${year})</span></div><div style="flex:1;min-width:180px"><div class="meta" style="margin-bottom:6px">${n} av ${GOAL} søknader sendt${n>=GOAL?' 🔥 Sterkt!':''}</div><div class="bar"><i style="width:${pct}%"></i></div></div>`}
+function daysSince(d){return d?Math.floor((Date.now()-new Date(d).getTime())/864e5):0}
+function needsFollow(x){return x&&x.s==='sendt'&&daysSince(x.d)>=7}
+// ---- AI-hjelper ----
+async function aiInto(el,prompt,fallback,fresh){
+  el.textContent='Tenker…';const sample=await SAMPLE;
+  if(!sample){el.textContent=fallback;return}
+  try{const o={onText:({text})=>{el.textContent=text}};if(fresh)o.cache=false;const {text}=await sample(prompt,o);el.textContent=text.trim()}
+  catch(e){el.textContent=(e&&e.text)||fallback}
+}
+function profileBlock(){return [['Navn',P.navn],['Vg2',VG2NAME[P.vg2||'ELENE']],['Status',STATUSNAME[P.status||'vg2']],['Skole',P.skole],['Førerkort',{nei:'nei',snart:'tar det nå',B:'klasse B'}[P.forer||'nei']],['Interesser',(P.int||[]).join(', ')],['Erfaring',P.erf],['Om meg',P.om],['CV',(P.cv||'').slice(0,5000)]].filter(([k,v])=>v&&String(v).trim()).map(([k,v])=>`- ${k}: ${v}`).join('\n')}
+function coBlock(c){return `- Navn: ${c.name}\n- Bransje: ${c.nace}\n- Godkjent i: ${c.fag.map(x=>FAG[x]).join(', ')}\n- Ansatte: ${c.emp??'ukjent'}\n- Lærlinger nå: ${c.laer||'ukjent'}`}
+const HONEST='Bruk bare fakta som står under – ikke dikt opp erfaring, karakterer eller kurs. Skriv på norsk bokmål, ren tekst uten markdown-tegn (ingen *, #). Bruk korte linjer og nummererte punkter der det passer, så det er lett å lese på mobil.';
+function callPrompt(c){return `Lag et kort ringemanus for en ungdom som skal ringe ${c.name} og spørre om læreplass i ${FAGFULL[fagFor(c)]}. Han skal virke trygg, høflig og motivert.
+Innhold: 1) Åpning (hvem han er, hva han ringer om – maks 3 setninger). 2) 20-sekunders "hvorfor meg" basert på profilen. 3) Hvis de sier "send en søknad": hva han svarer. 4) Hvis de sier "vi har ikke plass": hvordan han spør om de kjenner andre, om han kan sende søknad likevel, eller komme på utplassering/prøvedag. 5) To spørsmål han kan stille. 6) Avslutning. Maks 250 ord. ${HONEST}
+
+SØKER:
+${profileBlock()}
+
+BEDRIFT:
+${coBlock(c)}`}
+function callTemplate(c){return `1) Åpning
+"Hei, jeg heter ${P.navn||'[navn]'}. Jeg går ${VG2NAME[P.vg2||'ELENE']} og ringer for å høre om dere tar inn lærling i ${FAGFULL[fagFor(c)]} til høsten?"
+
+2) Hvorfor meg
+"Jeg er motivert, møter presis og vil lære faget skikkelig. Jeg tar gjerne en prøvedag så dere kan se hvordan jeg jobber."
+
+3) Hvis de sier «send søknad»
+"Så bra! Hvem skal jeg sende den til, og hvilken e-post?" (skriv det ned)
+
+4) Hvis de sier «ikke plass»
+"Skjønner. Kan jeg sende søknad likevel, i tilfelle noe endrer seg? Vet dere om noen andre som tar inn lærlinger?"
+
+5) Spørsmål du kan stille
+- Hva slags oppdrag jobber lærlingene deres med?
+- Når bestemmer dere hvem som får plass?
+
+6) Avslutning
+"Tusen takk for tiden! Ha en fin dag."`}
+function ivPrompt(c){return `Lag intervjuforberedelse for en lærlingsøker som skal på intervju hos ${c.name} (læreplass i ${FAGFULL[fagFor(c)]}).
+Innhold: 1) 8 sannsynlige spørsmål, hvert med et kort tips til et godt svar tilpasset søkerens profil. 2) 3 smarte spørsmål han kan stille bedriften. 3) 4 praktiske tips (oppmøte, klær, HMS, hva han tar med). Maks 380 ord. ${HONEST}
+
+SØKER:
+${profileBlock()}
+
+BEDRIFT:
+${coBlock(c)}`}
+function ivTemplate(c){return `Vanlige spørsmål
+1. Fortell litt om deg selv. – Kort: skole, hva du liker å jobbe med, hvorfor elektro.
+2. Hvorfor vil du bli ${FAG[fagFor(c)].toLowerCase()}? – Si noe konkret du liker med faget.
+3. Hvorfor søker du hos oss? – Nevn noe om hva ${c.name} jobber med.
+4. Hva er dine sterke sider? – Gi ett eksempel på hver.
+5. Hva synes du er vanskelig? – Vær ærlig og si hvordan du jobber med det.
+6. Hvordan er oppmøte og fravær? – Vær ærlig, vis at du tar det på alvor.
+7. Hva gjorde du på utplassering? – Fortell hva du lærte.
+8. Har du førerkort? – Si ja, nei eller at du holder på.
+
+Spørsmål du kan stille
+1. Hvordan er en vanlig uke for en lærling hos dere?
+2. Hvem blir min faste veileder?
+3. Hva skal til for å få fast jobb etter fagbrevet?
+
+Praktiske tips
+- Møt 10 minutter før.
+- Rene, hele arbeidsklær eller pent hverdagstøy.
+- Ta med CV og karakterutskrift.
+- Vis at du kan HMS: spør om verneutstyr og sikker jobbing.`}
+$('cvcheck').onclick=()=>{if(!(P.cv||'').trim()){$('cvout').textContent='Last opp eller lim inn CV-en først.';return}
+  aiInto($('cvout'),`Gå gjennom CV-en til en elev som søker læreplass i elektrofag. Vær ærlig men oppmuntrende.
+Gi: 1) Tre ting som er bra. 2) Hva som mangler eller bør forbedres (kontaktinfo, utdanning, utplassering/YFF, førerkort, ferdigheter, verktøy, referanser, språk, oppsett). 3) Tre konkrete omskrivinger av linjer fra CV-en som får ham til å fremstå sterkere – uten å finne på nye fakta. Maks 300 ord. ${HONEST}
+
+CV:
+${P.cv.slice(0,8000)}`,`Sjekkliste for CV:
+- Navn, telefon, e-post og bosted øverst
+- Utdanning (Vg1/Vg2 og skole)
+- Utplassering/YFF: hvor, hvor lenge, hva du gjorde
+- Jobb og verv (også småjobber)
+- Førerkort
+- Ferdigheter: verktøy, PC, språk
+- Referanser (lærer eller veileder fra utplassering)
+- Maks én side, tydelig oppsett`,true)};
+// backup
+$('bk_save').onclick=async()=>{
+  try{await saveFile('laerlingjakt-backup.json',JSON.stringify({v:1,P,ST}),'application/json');toast('Backup lagret')}catch(e){toast(e&&e.code==='declined'?'Avbrutt':'Klarte ikke lagre')}};
+$('bk_load').onclick=()=>$('bk_file').click();
+$('bk_file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!j||typeof j!=='object'||!j.P)throw 0;P=j.P;ST=j.ST||{};S.set('profil',P);S.set('status',ST);toast('Gjenopprettet – laster inn…');setTimeout(()=>location.reload(),700)}catch(err){toast('Fila er ikke en gyldig backup')}};
+// ---- valg + masseutsending ----
+let PICK=S.get('pick',[]);const MAXPICK=25;
+function savePick(){S.set('pick',PICK);updatePickbar()}
+function togglePick(no){if(PICK.includes(no))PICK=PICK.filter(x=>x!==no);else{if(PICK.length>=MAXPICK){toast('Maks '+MAXPICK+' om gangen');return}PICK.push(no)}savePick()}
+function updatePickbar(){const vis=PICK.length&&!$('treff').classList.contains('hidden');$('pickbar').classList.toggle('hidden',!vis);$('pb_n').textContent=PICK.length+' valgt'}
+$('pb_go').onclick=()=>show('send');
+$('pb_clear').onclick=()=>{PICK=[];savePick();render(false)};
+$('top10').onclick=()=>{const done=no=>['sendt','ringt','intervju','ja','nei'].includes((ST[no]||{}).s);
+  const picks=cur.filter(x=>x.hit&&x.hit.length&&!done(x.c.no)).slice(0,10).map(x=>x.c.no);PICK=[...new Set([...PICK,...picks])].slice(0,MAXPICK);savePick();render(false);toast(picks.length+' bedrifter valgt')};
+const MCP=(window.claude&&window.claude.use)?window.claude.use('mcp').catch(()=>null):Promise.resolve(null);
+const validMail=m=>/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(m||'');
+const pickCos=()=>PICK.map(no=>C.find(c=>c.no===no)).filter(Boolean);
+function splitLetter(text){const lines=(text||'').trim().split('\n');const has=/^søknad/i.test(lines[0]||'');return {subject:has?lines[0].trim():'Søknad om læreplass',body:(has?lines.slice(1).join('\n'):text).trim()}}
+async function makeLetter(c,fresh){const sample=await SAMPLE;let txt='';
+  if(sample){try{const o={};if(fresh)o.cache=false;txt=(await sample(letterPrompt(c),o)).text.trim()}catch(e){txt=(e&&e.text)||''}}
+  if(!txt)txt=templateLetter(c);ST[c.no]={...(ST[c.no]||{}),letter:txt,d:new Date().toISOString().slice(0,10)};S.set('status',ST);return txt}
+function renderSend(){
+  const cos=pickCos();
+  const chk=[[!!(P.navn||'').trim(),'Navn i profilen'],[!!(P.tlf||P.epost),'Telefon eller e-post i profilen (under «Mer om deg»)'],[!!(P.cvPdf||P.cv),'CV lastet opp'],[!!P.photo,'Bilde (valgfritt)']];
+  $('s_chk').innerHTML=chk.map(([ok,t],i)=>`<div class="${ok?'ok':i===3?'meta':'bad'}">${ok?'✓':i===3?'○':'✗'} ${t}</div>`).join('');
+  if(!cos.length){$('s_rows').innerHTML='<div class="empty">Ingen valgt. Gå til Treff og trykk ✓ på bedriftene, eller «Velg topp 10».</div>';$('s_actions').innerHTML='';$('s_note').textContent='';return}
+  $('s_rows').innerHTML=cos.map(c=>{const st=ST[c.no]||{};const sent=['sendt','ringt','intervju','ja','nei'].includes(st.s);
+    return `<div class="srow" data-row="${c.no}"><div><div class="n" data-open="${c.no}">${esc(c.name)}</div><div class="src">${st.mailSrc&&/^https:\/\//.test(st.mailSrc)?`E-post funnet av AI – <a href="${esc(st.mailSrc)}" target="_blank" rel="noopener">sjekk kilden</a>`:st.mailSrc==='ai'?'E-post funnet av AI – dobbeltsjekk':''}</div></div>
+      <input type="email" data-mail="${c.no}" value="${esc(st.mail||'')}" placeholder="e-post til bedriften">
+      <span class="meta" data-lst="${c.no}">${sent?'<span class="ok">✓ Sendt</span>':st.letter?'✍️ Søknad klar':'– ingen søknad'}</span>
+      <span class="row" style="gap:4px"><a class="btn ghost" style="padding:8px 10px" href="https://www.1881.no/?query=${encodeURIComponent(c.name)}" target="_blank" rel="noopener" title="Finn e-post på 1881">🔎</a><button class="btn ghost" style="padding:8px 10px" data-rm="${c.no}" title="Fjern">✕</button></span></div>`}).join('');
+  $('s_rows').querySelectorAll('[data-mail]').forEach(i=>i.oninput=()=>{const no=i.dataset.mail;ST[no]={...(ST[no]||{}),mail:i.value.trim(),mailSrc:''};S.set('status',ST)});
+  $('s_rows').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{PICK=PICK.filter(x=>x!==b.dataset.rm);savePick();renderSend()});
+  $('s_rows').querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openCo(b.dataset.open));
+  setupSendActions();
+}
+async function setupSendActions(){
+  const [mcp,sample]=await Promise.all([MCP,SAMPLE]);
+  let canSearch=false;try{canSearch=!!(sample&&(await sample.limits()).webSearch!==false)}catch(e){}
+  $('s_find').classList.toggle('hidden',!sample);
+  if(mcp){
+    $('s_actions').innerHTML='<button class="btn" id="s_gmail">📨 Send alle via Gmail</button><button class="btn ghost" id="s_draft">📝 Lag utkast i Gmail</button><button class="btn ghost" id="s_one">Send én og én</button>';
+    $('s_gmail').onclick=()=>confirmBulk('send');$('s_draft').onclick=()=>confirmBulk('draft');$('s_one').onclick=()=>oneByOne(0);
+    $('s_note').textContent='«Send alle» sender fra din Gmail med søknad + CV som PDF-vedlegg. Første gang spør Claude om lov til å bruke Gmail. «Utkast» legger dem i Gmail så du kan lese gjennom og sende selv.';
+  }else{
+    $('s_actions').innerHTML='<button class="btn" id="s_one">📨 Start utsending (én og én)</button>';$('s_one').onclick=()=>oneByOne(0);
+    $('s_note').textContent='For hver bedrift: PDF-en (søknad + CV) lastes ned og e-posten åpnes ferdig utfylt – legg ved PDF-en og trykk send. Tar ca. 20 sek per bedrift.';
+  }
+}
+$('s_write').onclick=async()=>{const cos=pickCos();const btn=$('s_write');btn.disabled=true;
+  for(let i=0;i<cos.length;i++){const c=cos[i];if((ST[c.no]||{}).letter)continue;$('s_prog').textContent=`✍️ Skriver ${i+1}/${cos.length}: ${c.name}…`;await makeLetter(c,false);const l=document.querySelector(`[data-lst="${c.no}"]`);if(l)l.textContent='✍️ Søknad klar'}
+  $('s_prog').textContent='✓ Alle søknader er skrevet. Trykk på et navn for å lese og redigere.';btn.disabled=false};
+$('s_find').onclick=async()=>{const sample=await SAMPLE;if(!sample)return;const miss=pickCos().filter(c=>!validMail((ST[c.no]||{}).mail));
+  if(!miss.length){toast('Alle har e-post');return}$('s_prog').textContent='🔎 Leter etter e-poster… (kan ta et minutt)';
+  for(let i=0;i<miss.length;i+=8){const part=miss.slice(i,i+8);
+    try{const res=await sample.json(`Finn offentlig e-postadresse som disse norske bedriftene bruker for henvendelser/jobbsøknader (f.eks. post@, firmapost@, info@, jobb@ eller en kontaktperson for lærlinger). Bruk bare adresser du faktisk finner på en nettside (helst bedriftens egen). Ikke gjett eller konstruer adresser. Finner du ingen, bruk null.
+Svar KUN med en JSON-liste: [{"orgnr":"...","email":"...eller null","url":"https://kilden"}]
+
+${part.map(c=>`- orgnr ${c.no}: ${c.name}, ${c.addr}${c.web?', nettside '+c.web:''}`).join('\n')}`,{webSearch:true});
+      (Array.isArray(res)?res:[]).forEach(r=>{const no=String(r&&r.orgnr||'').replace(/\D/g,'');const m=String(r&&r.email||'').trim();if(PICK.includes(no)&&validMail(m)){ST[no]={...(ST[no]||{}),mail:m,mailSrc:/^https:\/\//.test(r.url||'')?r.url:'ai'}}});S.set('status',ST)}
+    catch(e){if(e&&(e.code==='not_granted'||e.code==='rate_limited'))break}}
+  const found=pickCos().filter(c=>validMail((ST[c.no]||{}).mail)).length;$('s_prog').textContent=`🔎 ${found} av ${PICK.length} har e-post. Sjekk de AI fant, og fyll inn resten (🔎 = 1881).`;renderSend()};
+function confirmBulk(mode){
+  const cos=pickCos();const ready=cos.filter(c=>validMail((ST[c.no]||{}).mail)&&!['sendt','ringt','intervju','ja','nei'].includes((ST[c.no]||{}).s));
+  const noMail=cos.filter(c=>!validMail((ST[c.no]||{}).mail)).length;
+  if(!ready.length){toast(noMail?'Legg inn e-post først':'Alle er allerede sendt');return}
+  const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div class="card"><h2>${mode==='send'?'Sende':'Lage utkast til'} ${ready.length} ${ready.length===1?'søknad':'søknader'}?</h2>
+   <p class="sub">${mode==='send'?'Disse sendes nå fra Gmail-kontoen din, hver med søknad + CV som PDF.':'Disse legges som utkast i Gmail med PDF vedlagt.'}${noMail?` ${noMail} uten e-post hoppes over.`:''} Søknader som ikke er skrevet ennå, skrives først.${!(P.cvPdf||P.cv)?' <b class="bad">Du har ikke lastet opp CV – den kommer ikke med.</b>':''}</p>
+   <div class="mlist">${ready.map(c=>`<div><b>${esc(c.name)}</b><br><span class="meta">${esc(ST[c.no].mail)}</span></div>`).join('')}</div>
+   <label style="display:flex;gap:8px;align-items:center;font-weight:500;color:var(--text)"><input type="checkbox" id="m_ok" style="width:auto"> Jeg har sjekket e-postadressene${mode==='send'?' og lest søknadene':''}</label>
+   <div class="sp"></div><div class="row"><button class="btn" id="m_go" disabled>${mode==='send'?'📨 Send nå':'📝 Lag utkast'}</button><button class="btn ghost" id="m_no">Avbryt</button></div></div>`;
+  document.body.appendChild(m);
+  m.querySelector('#m_ok').onchange=e=>m.querySelector('#m_go').disabled=!e.target.checked;
+  m.querySelector('#m_no').onclick=()=>m.remove();
+  m.querySelector('#m_go').onclick=()=>{m.remove();runBulk(ready,mode)};
+}
+function bytesB64(u8){let s='';for(let i=0;i<u8.length;i+=32768)s+=String.fromCharCode.apply(null,u8.subarray(i,i+32768));return btoa(s)}
+async function runBulk(cos,mode){
+  const mcp=await MCP;if(!mcp){toast('Gmail er ikke tilgjengelig her');return}
+  let ok=0,fail=0;
+  for(let i=0;i<cos.length;i++){const c=cos[i];const lst=document.querySelector(`[data-lst="${c.no}"]`);
+    $('s_prog').textContent=`${mode==='send'?'📨 Sender':'📝 Lager utkast'} ${i+1}/${cos.length}: ${c.name}…`;
+    try{let letter=(ST[c.no]||{}).letter;if(!letter)letter=await makeLetter(c,false);
+      const {bytes}=await buildPdf(c,letter);const {subject,body}=splitLetter(letter);
+      const fn=('Soknad og CV - '+(P.navn||'')).replace(/[^\wæøåÆØÅ .-]/g,'').trim()+'.pdf';
+      await mcp.callTool('Gmail',mode==='send'?'send_message':'create_draft',{to:[ST[c.no].mail],subject,body:body+'\n\nVedlagt: søknad og CV (PDF).',attachments:[{content:bytesB64(bytes),filename:fn,mimeType:'application/pdf'}]});
+      ok++;if(mode==='send'){setStatus(c.no,'sendt');if(lst)lst.innerHTML='<span class="ok">✓ Sendt</span>'}else if(lst)lst.innerHTML='<span class="ok">✓ Utkast</span>';
+      if(i<cos.length-1)await new Promise(r=>setTimeout(r,2500));
+    }catch(e){fail++;if(lst)lst.innerHTML='<span class="bad">✗ Feilet</span>';
+      if(e&&['not_granted','server_not_connected','needs_reauth','not_in_manifest','held_export','capability_disabled'].includes(e.code)){$('s_prog').textContent=e.code==='server_not_connected'?'Gmail er ikke koblet til Claude-kontoen din. Koble til Gmail i Claude-innstillingene, eller bruk «Send én og én».':e.code==='needs_reauth'?'Gmail må kobles til på nytt i Claude-innstillingene.':'Fikk ikke bruke Gmail. Bruk «Send én og én» i stedet.';return}}
+  }
+  $('s_prog').textContent=mode==='send'?`🎉 Sendt ${ok} ${ok===1?'søknad':'søknader'}${fail?` · ${fail} feilet`:''}. Lykke til!`:`📝 ${ok} utkast ligger i Gmail${fail?` · ${fail} feilet`:''} – åpne Gmail, les gjennom og send.`;
+}
+async function oneByOne(i){
+  const cos=pickCos().filter(c=>!['sendt','ringt','intervju','ja','nei'].includes((ST[c.no]||{}).s));
+  if(i>=cos.length){toast('Ferdig! 🎉');renderSend();return}
+  const c=cos[i];const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div class="card"><div class="meta">${i+1} av ${cos.length}</div><h2>${esc(c.name)}</h2>
+   <label>E-post</label><input type="email" id="o_mail" value="${esc((ST[c.no]||{}).mail||'')}" placeholder="finn den på 1881 eller nettsiden">
+   <div class="sp"></div><div class="prep"><button class="btn" id="o_go">⬇️ Last ned PDF + åpne e-post</button><a class="btn ghost" href="https://www.1881.no/?query=${encodeURIComponent(c.name)}" target="_blank" rel="noopener">🔎 1881</a></div>
+   <p class="sub" style="margin-top:10px">Legg ved PDF-en i e-posten og trykk send. Kom tilbake hit etterpå.</p>
+   <div class="row"><button class="btn ghost" id="o_next">Neste →</button><button class="btn ghost" id="o_skip">Hopp over</button><button class="btn ghost" id="o_stop">Stopp</button></div></div>`;
+  document.body.appendChild(m);const q=s=>m.querySelector(s);
+  q('#o_mail').oninput=e=>{ST[c.no]={...(ST[c.no]||{}),mail:e.target.value.trim()};S.set('status',ST)};
+  q('#o_go').onclick=async()=>{const to=q('#o_mail').value.trim();q('#o_go').textContent='Lager PDF…';
+    let letter=(ST[c.no]||{}).letter;if(!letter)letter=await makeLetter(c,false);
+    try{const {bytes}=await buildPdf(c,letter);await saveFile(('Soknad og CV - '+(P.navn||'')+' - '+c.name).replace(/[^\wæøåÆØÅ .-]/g,'').trim()+'.pdf',new Blob([bytes],{type:'application/pdf'}),'application/pdf')}catch(e){}
+    const {subject,body}=splitLetter(letter);const a=document.createElement('a');a.href='mailto:'+encodeURIComponent(to)+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body+'\n\nVedlagt: søknad og CV (PDF).');a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+    setStatus(c.no,'sendt');q('#o_go').textContent='✓ Åpnet – send e-posten';};
+  q('#o_next').onclick=()=>{m.remove();oneByOne(((ST[c.no]||{}).s==='sendt')?i:i+1)};
+  q('#o_skip').onclick=()=>{m.remove();oneByOne(i+1)};
+  q('#o_stop').onclick=()=>{m.remove();renderSend()};
+}
+function renderTracker(){
+  $('dl2').innerHTML=bannerHtml();
+  const fl=Object.entries(ST).filter(([no,x])=>needsFollow(x));
+  $('followup').innerHTML=fl.length?`<div class="note" style="margin-bottom:12px">📌 ${fl.length} ${fl.length===1?'bedrift':'bedrifter'} har ikke svart på over en uke. Ring og følg opp – det viser at du er interessert.</div>`:'';
+  const rows=Object.entries(ST).filter(([no,x])=>x.s).map(([no,x])=>({c:C.find(c=>c.no===no),...x})).filter(r=>r.c);
+  if(!rows.length){$('tracker').innerHTML='<div class="empty">Ingen ennå. Sett status på bedrifter i listen.</div>';return}
+  const order=['ja','intervju','sendt','ringt','skal','nei'];rows.sort((a,b)=>order.indexOf(a.s)-order.indexOf(b.s));
+  $('tracker').innerHTML=`<table><tr><th>Bedrift</th><th>Telefon</th><th>Status</th><th>Dato</th><th>Notat</th></tr>${rows.map(r=>`<tr><td><a href="#" data-open="${r.c.no}" style="color:var(--blue);text-decoration:none">${esc(r.c.name)}</a>${needsFollow(r)?' <span class="follow">· Følg opp!</span>':''}</td><td>${r.c.tlf?`<a href="tel:${r.c.tlf.replace(/\s/g,'')}" style="color:var(--blue);text-decoration:none">${esc(r.c.tlf)}</a>`:''}</td><td><select data-t="${r.c.no}" class="st-${r.s}">${STATUS.map(([v,t])=>`<option value="${v}" ${v===r.s?'selected':''}>${t}</option>`).join('')}</select></td><td>${esc(r.d||'')}</td><td><input data-n="${r.c.no}" value="${esc(r.n||'')}" placeholder="f.eks. snakket med Ola, ring igjen fredag"></td></tr>`).join('')}</table>`;
+  $('tracker').querySelectorAll('select[data-t]').forEach(s=>s.onchange=()=>{setStatus(s.dataset.t,s.value);renderTracker()});
+  $('tracker').querySelectorAll('[data-open]').forEach(a=>a.onclick=e=>{e.preventDefault();openCo(a.dataset.open)});
+  $('tracker').querySelectorAll('input[data-n]').forEach(i=>i.oninput=()=>{ST[i.dataset.n]={...(ST[i.dataset.n]||{}),n:i.value};S.set('status',ST)});
+}
+$('csv').onclick=async()=>{const rows=[['Bedrift','Org.nr','Telefon','Adresse','Status','Dato','Notat']];Object.entries(ST).forEach(([no,x])=>{const c=C.find(c=>c.no===no);if(c&&x.s)rows.push([c.name,no,c.tlf,c.addr,(STATUS.find(s=>s[0]===x.s)||[])[1],x.d,x.n||''])});
+  const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');try{await saveFile('mine-soknader.csv',csv,'text/csv')}catch(e){toast('Ble ikke lagret')}};
+
+initFilters();initAll();
+(()=>{const h=location.hash.slice(1);if(h&&(['treff','alle','sok','info'].includes(h)||h.startsWith('bedrift/')))show(h,false)})();
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+</body>
+</html>
