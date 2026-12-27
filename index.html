@@ -521,6 +521,7 @@ details.panel>summary{padding:20px 2px;min-height:64px}
 .welcome .wlogo{width:52px;height:52px}
 .fysel{margin-top:18px;max-width:340px}
 .gotop{margin:-4px 0 24px}
+.hprof{margin-top:18px;width:100%;max-width:420px}
 .gotop .btn{width:100%;max-width:420px}
 @media (max-width:720px){
   main{padding-top:22px}
@@ -1558,10 +1559,11 @@ function renderHome(){
   const top=$('h_top'),main=$('h_main');
   if(!P.fag.length){main.classList.add('hidden');
     if(!HOMEPROG){
-      top.innerHTML=`<h1 class="hello">Finn læreplass i ${esc(FYN)}</h1><p class="sub" style="margin:0">Velg utdanningsprogram for å komme i gang. Vi viser deg de godkjente lærebedriftene som passer.</p><div class="fysel"><label for="h_fylke">Fylke</label><select id="h_fylke">${fylkeOptions()}</select></div>
+      top.innerHTML=`<h1 class="hello">Finn læreplass i ${esc(FYN)}</h1><p class="sub" style="margin:0">Velg utdanningsprogram for å komme i gang. Vi viser deg de godkjente lærebedriftene som passer.</p><div class="fysel"><label for="h_fylke">Fylke</label><select id="h_fylke">${fylkeOptions()}</select></div><button class="btn ghost hprof" type="button" id="h_prof">Fyll ut profilen din først</button>
         <div class="ptiles">${PROGS.map(p=>`<button class="ptile" type="button" data-p="${p.c}"><span class="pic">${svgI(PICON[p.c]||'')}</span><b>${esc(PSHORT[p.c]||p.n)}</b><small>${PCOUNT[p.c]} bedrifter</small></button>`).join('')}</div>`;
       top.querySelectorAll('.ptile').forEach(b=>b.onclick=()=>{HOMEPROG=b.dataset.p;renderHome();window.scrollTo(0,0)});
       $('h_fylke').onchange=e=>setFylke(e.target.value);
+      $('h_prof').onclick=()=>show('profil');
     }else{
       const fs=progFags(HOMEPROG).sort((a,b)=>FAGN[b]-FAGN[a]);
       top.innerHTML=`<button class="back" type="button" id="h_back">Alle programmer</button><h1 class="hello">Hvilket fag?</h1><p class="sub" style="margin:0">${esc(PSHORT[HOMEPROG]||progName(HOMEPROG))} – velg faget du vil ha læreplass i.</p>
@@ -1572,7 +1574,9 @@ function renderHome(){
     }
     return}
   main.classList.remove('hidden');
-  top.innerHTML=`<h1 class="hello">${greet()}</h1><p class="sub" style="margin:0">Læreplass i ${esc(P.fag.map(f=>fagLow(f)).join(', '))}</p>`;
+  const cp=completeness().pct;
+  top.innerHTML=`<h1 class="hello">${greet()}</h1><p class="sub" style="margin:0">Læreplass i ${esc(P.fag.map(f=>fagLow(f)).join(', '))} · ${esc(FYN)}</p><button class="btn hprof${cp>=80?' ghost':''}" type="button" id="h_prof">${cp>=80?'Endre profilen':'Fyll ut profilen ('+cp+' %)'}</button>`;
+  $('h_prof').onclick=()=>show('profil');
   $('strip').innerHTML=heroHtml();drawNext();
   const best=[];for(const c of C){const sc=score(c);if(sc.hit.length&&!DONE.includes((ST[c.no]||{}).s))best.push({c,...sc})}
   best.sort((a,b)=>b.s-a.s||b.c.laerN-a.c.laerN);
