@@ -522,6 +522,9 @@ details.panel>summary{padding:20px 2px;min-height:64px}
 .fysel{margin-top:18px;max-width:340px}
 .gotop{margin:-4px 0 24px}
 .hprof{margin-top:18px;width:100%;max-width:420px}
+.hstart{text-align:center;padding:28px 0 12px}
+.bigcta{min-height:60px;font-size:18px;width:100%;max-width:380px;margin-top:26px;border-radius:12px}
+.orp{margin:36px 0 0}
 .gotop .btn{width:100%;max-width:420px}
 @media (max-width:720px){
   main{padding-top:22px}
@@ -1559,10 +1562,9 @@ function renderHome(){
   const top=$('h_top'),main=$('h_main');
   if(!P.fag.length){main.classList.add('hidden');
     if(!HOMEPROG){
-      top.innerHTML=`<h1 class="hello">Finn læreplass i ${esc(FYN)}</h1><p class="sub" style="margin:0">Velg utdanningsprogram for å komme i gang. Vi viser deg de godkjente lærebedriftene som passer.</p><div class="fysel"><label for="h_fylke">Fylke</label><select id="h_fylke">${fylkeOptions()}</select></div><button class="btn ghost hprof" type="button" id="h_prof">Fyll ut profilen din først</button>
-        <div class="ptiles">${PROGS.map(p=>`<button class="ptile" type="button" data-p="${p.c}"><span class="pic">${svgI(PICON[p.c]||'')}</span><b>${esc(PSHORT[p.c]||p.n)}</b><small>${PCOUNT[p.c]} bedrifter</small></button>`).join('')}</div>`;
+      top.innerHTML=`<div class="hstart"><h1 class="hello">Finn læreplass i hele Norge</h1><p class="sub" style="margin:0 auto;max-width:460px">Fyll ut profilen din, så viser vi deg de godkjente lærebedriftene som passer deg best.</p><button class="btn bigcta" type="button" id="h_prof">Vis bedriftene som passer</button></div><p class="meta orp">Eller velg utdanningsprogram direkte:</p>
+        <div class="ptiles">${PROGS.map(p=>`<button class="ptile" type="button" data-p="${p.c}"><span class="pic">${svgI(PICON[p.c]||'')}</span><b>${esc(PSHORT[p.c]||p.n)}</b><small>${PCOUNT[p.c]} bedrifter i ${esc(FYN)}</small></button>`).join('')}</div>`;
       top.querySelectorAll('.ptile').forEach(b=>b.onclick=()=>{HOMEPROG=b.dataset.p;renderHome();window.scrollTo(0,0)});
-      $('h_fylke').onchange=e=>setFylke(e.target.value);
       $('h_prof').onclick=()=>show('profil');
     }else{
       const fs=progFags(HOMEPROG).sort((a,b)=>FAGN[b]-FAGN[a]);
