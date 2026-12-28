@@ -973,6 +973,7 @@ function score(c){
   ints.forEach(k=>{const I=INTERESTS[k];if(!I)return;let m=false;if(I.w&&I.w.test(blob))m=true;if(I.small&&c.emp&&c.emp<30)m=true;if(I.big&&c.emp>=100)m=true;if(I.laer&&c.laerN>=4)m=true;if(m){ib+=8;why.push(k.replace(/ \(.*\)$/,'').toLowerCase())}});
   s+=Math.min(ib,16);
   if(c.off.length)s+=4;
+  if(!OFF.length)s+=10;
   if(c.mail)s+=5;else if(c.tlf)s+=3;
   if(c.web)s+=2;
   const d=dist(c);if(d!=null){if(d<=30){s+=8;why.push('nær deg')}else if(d<=120)s+=4}
@@ -984,6 +985,7 @@ function score(c){
 function fagOptions(){return PROGS.map(p=>`<optgroup label="${esc(p.n)}">${progFags(p.c).sort(byName).map(f=>`<option value="${f}">${esc(FAG[f])} (${FAGN[f]})</option>`).join('')}</optgroup>`).join('')}
 function initFilters(){
   $('f_fag').innerHTML='<option value="">Mine fag</option><option value="P">Hele programmet mitt</option><option value="*">Alle fag</option>'+fagOptions();
+  if(!OFF.length){$('f_kontor').closest('div').classList.add('hidden');const lo=$('f_sort').querySelector('option[value=laer]');if(lo)lo.remove()}
   const offs={};C.forEach(c=>c.off.forEach(o=>{offs[o]=(offs[o]||0)+1}));
   $('f_kontor').innerHTML='<option value="">Alle opplæringskontor</option><option value="_none">Uten opplæringskontor</option>'+Object.entries(offs).sort((a,b)=>b[1]-a[1]).filter(x=>x[1]>1).map(([o,n])=>`<option value="${o}">${esc(OFF[o].short)} (${n})</option>`).join('');
   ['f_q','f_fag','f_kontor','f_type','f_sort','f_skjul'].forEach(id=>$(id).addEventListener(id==='f_q'?'input':'change',()=>render(true)));
@@ -1095,6 +1097,7 @@ function renderDetail(no){
   const web=c.web?webHref(c.web):'';
   const o0=c.off.length?OFF[c.off[0]]:null;
   const how=o0?`Bedriften tar inn lærlinger via <b>${esc(o0.name)}</b>. Søk i Vigo, send CV og søknad til opplæringskontoret – og gjerne direkte til bedriften også.`+((o0.mail||o0.tlf)?`<div style="margin-top:8px">${o0.mail?`<a href="mailto:${esc(o0.mail)}">${esc(o0.mail)}</a>`:''}${o0.mail&&o0.tlf?' · ':''}${o0.tlf?`<a href="${telHref(o0.tlf)}">${esc(o0.tlf)}</a>`:''}${o0.web?` · <a href="${esc(webHref(o0.web))}" target="_blank" rel="noopener">nettside</a>`:''}</div>`:'')
+    :!OFF.length?'Søk i Vigo innen 1. mars, og send CV og søknad <b>direkte til bedriften</b>. Mange bedrifter tar også inn lærlinger via et opplæringskontor i faget ditt – spør dem gjerne om det.'
     :'Ingen opplæringskontor registrert – søk i Vigo og send søknad <b>direkte til bedriften</b>.';
   const mailNow=st.mail||c.mail||'';
   $('d_body').innerHTML=`
