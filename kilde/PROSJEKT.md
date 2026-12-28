@@ -78,3 +78,12 @@ Next:
 4. **After that:** pitch to companies and opplæringskontor in January, TikTok marketing, a private stats page, and Pluss payments (149 kr per season, or 59 kr/mnd with 1 free AI letter a week). The Vigo deadline is 1 March, so January–February is the peak.
 
 Note: the old debugdack.github.io address has a different origin, so profiles saved in the browser there do not carry over to laerlingjakt.no.
+
+## Agents (set up 28 December 2026)
+Scheduled tasks on claude.ai. All of them write their results to the private **Agent HQ** page, https://claude.ai/artifact/GSQx82RNAMcohssFf6qmkD (slug 7d056f20-43df-46b4-a77a-4de9d474810a), using `kilde/agenter/logg.py`. The board template is `kilde/agenter/tavle.html`.
+- Bug check: every night at 03:17. Runs `python3 kilde/sjekk.py` (106 checks against a local server) and checks that laerlingjakt.no is up.
+- TikTok package: every morning at 07:41. The video content is in Norwegian; the notes are in English.
+- Weekly report: Mondays at 08:37.
+- Company leads: Mondays at 09:23. 10 companies with a Norwegian email draft. It never sends anything.
+- Data check: Sundays at 20:11. Compares NLR with data/*.json.
+The agents write in English for James. The app itself stays in Norwegian.

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lærlingjakt · Agent HQ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070b09;--panel:#0d1411;--panel2:#111b16;--line:#1c2a23;--text:#e6f0ea;--muted:#7f9187;--g:#3ee08a;--g2:#b7df74;--amber:#f2b845;--red:#ff6b6b;--blue:#5cc8ff;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 'Schibsted Grotesk',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(1200px 600px at 50% -10%,rgba(62,224,138,.09),transparent 60%),radial-gradient(800px 500px at 100% 100%,rgba(92,200,255,.05),transparent 60%),var(--bg);min-height:100vh}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+main{max-width:1180px;margin:0 auto;padding:22px 20px 70px}
+.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+.bar svg.logo{width:38px;height:38px;flex:none}
+.bar h1{font-size:22px;margin:0;letter-spacing:-.01em}
+.bar h1 small{display:block;font-size:12px;font-weight:600;letter-spacing:.18em;color:var(--muted);text-transform:uppercase}
+.sp{flex:1}
+.sys{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:7px 14px 7px 10px;font-weight:600}
+.sys i{width:10px;height:10px;border-radius:50%;background:var(--g);box-shadow:0 0 0 0 rgba(62,224,138,.6);animation:ping 2s infinite}
+.sys.warn i{background:var(--amber);box-shadow:0 0 0 0 rgba(242,184,69,.6)}.sys.fail i{background:var(--red);box-shadow:0 0 0 0 rgba(255,107,107,.6)}
+@keyframes ping{0%{box-shadow:0 0 0 0 currentColor}70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.clock{color:var(--muted);font-size:13px}
+.top{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:18px;position:relative;overflow:hidden}
+.card h2{margin:0 0 2px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.card .h{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+.card .h .sp{flex:1}
+#net{width:100%;height:auto;display:block}
+#net .link{stroke:#1f3329;stroke-width:1.5;fill:none}
+#net .flow{stroke:var(--g);stroke-width:1.6;fill:none;stroke-dasharray:4 10;animation:flow 1.6s linear infinite;opacity:.75}
+#net .flow.warn{stroke:var(--amber)}#net .flow.fail{stroke:var(--red)}#net .flow.idle{stroke:#2b4237;animation:none;opacity:.6}
+@keyframes flow{to{stroke-dashoffset:-28}}
+#net .node{cursor:pointer}
+#net .node circle.b{fill:var(--panel2);stroke:var(--line);stroke-width:1.5;transition:stroke .2s}
+#net .node:hover circle.b,#net .node.sel circle.b{stroke:var(--g)}
+#net .ring{fill:none;stroke-width:2.5}
+#net .pulse{fill:none;stroke-width:2;opacity:0;transform-box:fill-box;transform-origin:center;animation:pulse 2.4s ease-out infinite}
+@keyframes pulse{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.7)}}
+#net text{fill:var(--text);font-family:'Schibsted Grotesk',sans-serif}
+#net .em{font-size:22px}
+#net .nm{font-size:13px;font-weight:700}
+#net .st{font-size:11px;fill:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:rgba(255,255,255,.015)}
+.stat .v{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.stat .l{font-size:12.5px;color:var(--muted);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.stat .v.g{color:var(--g)}.stat .v.a{color:var(--amber)}.stat .v.r{color:var(--red)}
+.next{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px}
+.next .em{font-size:22px}.next b{display:block}.next .cd{margin-left:auto;font-size:20px;font-weight:600;color:var(--g)}
+.agents{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:16px}
+.ag{all:unset;box-sizing:border-box;cursor:pointer;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px;min-height:170px;transition:border-color .2s,transform .2s}
+.ag:hover{border-color:#2d4a3c;transform:translateY(-2px)}
+.ag.sel{border-color:var(--g);box-shadow:0 0 0 1px var(--g) inset,0 0 28px rgba(62,224,138,.12)}
+.ag:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.ag .t{display:flex;align-items:center;gap:8px}
+.ag .em{font-size:20px}
+.ag b{font-size:15px}
+.ag .dot{margin-left:auto;width:9px;height:9px;border-radius:50%;background:#2b4237}
+.dot.ok{background:var(--g);box-shadow:0 0 10px var(--g)}.dot.warn{background:var(--amber);box-shadow:0 0 10px var(--amber)}.dot.fail{background:var(--red);box-shadow:0 0 10px var(--red)}
+.ag .w{font-size:13px;color:var(--muted)}
+.ag .last{font-size:13.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:auto}
+.ag .when{font-size:12px;color:var(--muted)}
+.ag .when .mono{color:var(--g2)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.heat{display:grid;grid-template-columns:110px repeat(14,1fr);gap:4px;align-items:center}
+.heat .lab{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.heat .c{aspect-ratio:1;border-radius:4px;background:#121d18;border:1px solid #17241e}
+.heat .c.ok{background:rgba(62,224,138,.75);border-color:transparent}.heat .c.warn{background:rgba(242,184,69,.8);border-color:transparent}.heat .c.fail{background:rgba(255,107,107,.85);border-color:transparent}
+.heat .d{font-size:10.5px;color:var(--muted);text-align:center}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:10px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.tt .idea{font-size:19px;font-weight:700;margin:2px 0 2px}
+.blk{background:#0a110e;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;white-space:pre-wrap;font-size:14px;position:relative}
+.blk .lbl{display:block;font-size:11px;font-weight:700;color:var(--g2);letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
+.cp{position:absolute;top:8px;right:8px;border:1px solid var(--line);background:var(--panel2);border-radius:6px;padding:2px 10px;font:inherit;font-size:12px;cursor:pointer;color:var(--text)}
+.cp:hover{border-color:var(--g)}
+.empty{color:var(--muted);padding:18px 0}
+.log{margin-top:16px}
+.filt{display:flex;gap:8px;flex-wrap:wrap}
+.filt button{border:1px solid var(--line);background:none;border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--muted);font-weight:600}
+.filt button.on{background:var(--g);color:#05130b;border-color:var(--g)}
+.tl{position:relative;margin-top:14px;padding-left:22px}
+.tl::before{content:"";position:absolute;left:7px;top:4px;bottom:4px;width:2px;background:var(--line)}
+.run{position:relative;margin-bottom:6px}
+.run::before{content:"";position:absolute;left:-19px;top:16px;width:10px;height:10px;border-radius:50%;background:var(--panel2);border:2px solid var(--muted)}
+.run.ok::before{border-color:var(--g)}.run.warn::before{border-color:var(--amber)}.run.fail::before{border-color:var(--red)}
+.run>button{all:unset;box-sizing:border-box;display:flex;gap:10px;align-items:center;width:100%;padding:9px 12px;border-radius:10px;cursor:pointer}
+.run>button:hover{background:rgba(255,255,255,.03)}
+.run>button:focus-visible{outline:2px solid var(--g)}
+.run .em{font-size:17px}
+.run .m{flex:1;min-width:0}.run .m b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14.5px}
+.run .m span{font-size:12.5px;color:var(--muted)}
+.pill{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;letter-spacing:.03em}
+.pill.ok{background:rgba(62,224,138,.12);color:var(--g)}.pill.warn{background:rgba(242,184,69,.12);color:var(--amber)}.pill.fail{background:rgba(255,107,107,.12);color:var(--red)}
+.run .det{display:none;margin:2px 12px 12px 39px;white-space:pre-wrap;font-size:14px;color:#cfdcd4;border-left:2px solid var(--line);padding-left:12px}
+.run.open .det{display:block}
+@media (max-width:980px){.agents{grid-template-columns:repeat(3,1fr)}.top,.row2{grid-template-columns:1fr}}
+@media (max-width:600px){.agents{grid-template-columns:1fr 1fr}.heat{grid-template-columns:78px repeat(14,1fr);gap:3px}.ag{min-height:150px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="bar">
+    <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#135c3e"/><text x="19" y="28.6" text-anchor="middle" font-family="'Schibsted Grotesk',system-ui,sans-serif" font-weight="800" font-size="26" fill="#fff">æ</text><circle cx="31.5" cy="10.5" r="3.4" fill="#b7df74"/></svg>
+    <h1><small>Lærlingjakt</small>Agent HQ</h1>
+    <span class="sp"></span>
+    <span class="clock mono" id="clock"></span>
+    <span class="sys" id="sys"><i></i><span id="systxt">All systems go</span></span>
+  </div>
+
+  <div class="top">
+    <section class="card"><div class="h"><h2>Network</h2><span class="sp"></span><span class="clock">Tap an agent to focus it</span></div>
+      <svg id="net" viewBox="0 0 640 380" role="img" aria-label="Agent network"></svg></section>
+    <section class="card"><div class="h"><h2>Overview</h2></div>
+      <div class="stats" id="stats"></div>
+      <div class="next" id="next"></div></section>
+  </div>
+
+  <div class="agents" id="agents"></div>
+
+  <div class="row2">
+    <section class="card"><div class="h"><h2>Last 14 days</h2></div><div class="heat" id="heat"></div>
+      <div class="legend"><span style="--c:rgba(62,224,138,.75)">OK</span><span style="--c:rgba(242,184,69,.8)">Needs a look</span><span style="--c:rgba(255,107,107,.85)">Failed</span><span style="--c:#121d18">No run</span></div></section>
+    <section class="card tt"><div class="h"><h2>Today's TikTok</h2></div><div id="tiktok"></div></section>
+  </div>
+
+  <section class="card log"><div class="h"><h2>Activity log</h2><span class="sp"></span><div class="filt" id="filt"></div></div><div class="tl" id="tl"></div></section>
+</main>
+<script id="runs" type="application/json">[
+{"agent":"setup","time":"2026-12-28T23:30:00+01:00","status":"ok","title":"Agents are set up","details":"Five agents are live: nightly bug check, morning TikTok package, Monday report and company leads, and Sunday data check. The first run is tonight."}
+]</script>
+<script>
+'use strict';
+// schedule: [hour, minute, weekday or null] in Oslo time (0=Sun)
+const AG={
+  bugs:{n:'Bug check',e:'🛠️',w:'Runs every test against the code and checks the site is up.',s:[3,17,null],label:'Nightly 03:17'},
+  tiktok:{n:'TikTok',e:'🎬',w:'Idea, script, caption and hashtags, ready to post.',s:[7,41,null],label:'Daily 07:41'},
+  rapport:{n:'Weekly report',e:'📊',w:'What happened last week and what to do next.',s:[8,37,1],label:'Mon 08:37'},
+  leads:{n:'Company leads',e:'🤝',w:'10 companies or training offices to contact, with email drafts.',s:[9,23,1],label:'Mon 09:23'},
+  data:{n:'Data check',e:'🗂️',w:'Looks for new or removed apprenticeship companies in NLR.',s:[20,11,0],label:'Sun 20:11'}
+};
+const KEYS=Object.keys(AG);
+const ST={ok:'OK',warn:'Needs a look',fail:'Failed'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let RUNS=[];try{RUNS=JSON.parse(document.getElementById('runs').textContent)||[]}catch(e){}
+RUNS.sort((a,b)=>String(b.time).localeCompare(String(a.time)));
+const last=k=>RUNS.find(r=>r.agent===k);
+const ago=t=>{const s=(Date.now()-new Date(t))/1000;if(isNaN(s))return '';if(s<90)return 'just now';if(s<3600)return Math.round(s/60)+' min ago';if(s<86400)return Math.round(s/3600)+' h ago';return Math.round(s/86400)+' d ago'};
+const when=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
+function nextRun(s){const n=new Date();for(let i=0;i<8;i++){const d=new Date(n);d.setDate(n.getDate()+i);d.setHours(s[0],s[1],0,0);if(d>n&&(s[2]==null||d.getDay()===s[2]))return d}return null}
+const cd=ms=>{const s=Math.max(0,Math.floor(ms/1000));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h>=24?Math.floor(h/24)+'d '+(h%24)+'h':String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0'))};
+let SEL=null,MORE=false;
+function select(k){SEL=SEL===k?null:k;render()}
+function net(){const W=640,H=380,cx=320,cy=190,R=140,svg=document.getElementById('net');
+  let s=`<defs><radialGradient id="core" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#3ee08a" stop-opacity=".35"/><stop offset="1" stop-color="#3ee08a" stop-opacity="0"/></radialGradient></defs>
+  <circle cx="${cx}" cy="${cy}" r="92" fill="url(#core)"/>`;
+  const pos=KEYS.map((k,i)=>{const a=-Math.PI/2+i*2*Math.PI/KEYS.length;return [cx+Math.cos(a)*R*1.45,cy+Math.sin(a)*R]});
+  KEYS.forEach((k,i)=>{const r=last(k),st=r?r.status:'idle',[x,y]=pos[i];const mx=(x+cx)/2+(y-cy)*.12,my=(y+cy)/2-(x-cx)*.12;
+    s+=`<path class="link" d="M${cx},${cy} Q${mx},${my} ${x},${y}"/><path class="flow ${st}" d="M${cx},${cy} Q${mx},${my} ${x},${y}"/>`});
+  s+=`<g><circle cx="${cx}" cy="${cy}" r="46" fill="#0f1a15" stroke="#2c5a43" stroke-width="2"/><svg x="${cx-22}" y="${cy-30}" width="44" height="44" viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#135c3e"/><text x="19" y="28.6" text-anchor="middle" font-weight="800" font-size="26" fill="#fff" font-family="Schibsted Grotesk,sans-serif">æ</text><circle cx="31.5" cy="10.5" r="3.4" fill="#b7df74"/></svg><text x="${cx}" y="${cy+30}" text-anchor="middle" class="st">laerlingjakt.no</text></g>`;
+  KEYS.forEach((k,i)=>{const a=AG[k],r=last(k),st=r?r.status:'idle',[x,y]=pos[i];const col=st==='ok'?'#3ee08a':st==='warn'?'#f2b845':st==='fail'?'#ff6b6b':'#2b4237';
+    const fresh=r&&(Date.now()-new Date(r.time))<864e5;
+    s+=`<g class="node${SEL===k?' sel':''}" data-k="${k}" tabindex="0" role="button" aria-label="${esc(a.n)}">
+      ${fresh?`<circle class="pulse" cx="${x}" cy="${y}" r="30" stroke="${col}"/>`:''}
+      <circle class="b" cx="${x}" cy="${y}" r="30"/><circle class="ring" cx="${x}" cy="${y}" r="30" stroke="${col}" stroke-dasharray="${st==='idle'?'3 5':'none'}"/>
+      <text x="${x}" y="${y+8}" text-anchor="middle" class="em">${a.e}</text>
+      <text x="${x}" y="${y+50}" text-anchor="middle" class="nm">${esc(a.n)}</text>
+      <text x="${x}" y="${y+65}" text-anchor="middle" class="st">${r?ST[st]+' · '+ago(r.time):'Waiting for first run'}</text></g>`});
+  svg.innerHTML=s;
+  svg.querySelectorAll('.node').forEach(g=>{g.onclick=()=>select(g.dataset.k);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(g.dataset.k)}}});
+}
+function render(){
+  const lasts=KEYS.map(last).filter(Boolean),bad=lasts.filter(r=>r.status==='fail').length,warn=lasts.filter(r=>r.status==='warn').length;
+  const sys=document.getElementById('sys');sys.className='sys'+(bad?' fail':warn?' warn':'');
+  document.getElementById('systxt').textContent=bad?bad+' agent'+(bad>1?'s':'')+' failed':warn?warn+' need'+(warn>1?'':'s')+' a look':'All systems go';
+  const wk=RUNS.filter(r=>Date.now()-new Date(r.time)<7*864e5);
+  document.getElementById('stats').innerHTML=[['Agents',KEYS.length,'g'],['Runs this week',wk.length,''],['OK this week',wk.filter(r=>r.status==='ok').length,'g'],['Need attention',wk.filter(r=>r.status!=='ok').length,wk.some(r=>r.status==='fail')?'r':wk.some(r=>r.status==='warn')?'a':'']]
+    .map(([l,v,c])=>`<div class="stat"><div class="v ${c}">${v}</div><div class="l">${l}</div></div>`).join('');
+  net();
+  document.getElementById('agents').innerHTML=KEYS.map(k=>{const a=AG[k],r=last(k),n=nextRun(a.s);
+    return `<button type="button" class="ag${SEL===k?' sel':''}" data-k="${k}"><div class="t"><span class="em">${a.e}</span><b>${esc(a.n)}</b><span class="dot ${r?esc(r.status):''}"></span></div>
+      <span class="w">${esc(a.w)}</span><span class="last">${r?esc(r.title):'<span style="color:var(--muted)">No runs yet</span>'}</span>
+      <span class="when">${esc(a.label)} · next in <span class="mono" data-next="${n?n.getTime():''}">${n?cd(n-Date.now()):'–'}</span></span></button>`}).join('');
+  document.querySelectorAll('.ag').forEach(b=>b.onclick=()=>select(b.dataset.k));
+  // heatmap
+  const days=[...Array(14)].map((_,i)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-13+i);return d});
+  const key=d=>d.toISOString().slice(0,10);
+  const cell=(k,d)=>{const rs=RUNS.filter(r=>r.agent===k&&key(new Date(new Date(r.time).setHours(0,0,0,0)))===key(d));if(!rs.length)return '';return rs.some(r=>r.status==='fail')?'fail':rs.some(r=>r.status==='warn')?'warn':'ok'};
+  document.getElementById('heat').innerHTML='<span></span>'+days.map(d=>`<span class="d">${d.getDate()}</span>`).join('')+
+    KEYS.map(k=>`<span class="lab">${AG[k].e} ${esc(AG[k].n)}</span>`+days.map(d=>{const c=cell(k,d);return `<span class="c ${c}" title="${esc(AG[k].n)} · ${d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}${c?' · '+ST[c]:''}"></span>`}).join('')).join('');
+  // next run
+  const nx=KEYS.map(k=>[k,nextRun(AG[k].s)]).filter(x=>x[1]).sort((a,b)=>a[1]-b[1])[0];
+  document.getElementById('next').innerHTML=nx?`<span class="em">${AG[nx[0]].e}</span><div><b>Next up: ${esc(AG[nx[0]].n)}</b><span class="clock">${when(nx[1])}</span></div><span class="cd mono" data-next="${nx[1].getTime()}">${cd(nx[1]-Date.now())}</span>`:'';
+  // tiktok
+  const tk=RUNS.find(r=>r.agent==='tiktok'&&r.tiktok);
+  const T=tk&&tk.tiktok;
+  document.getElementById('tiktok').innerHTML=T?`<div class="idea">${esc(T.idea||tk.title)}</div><span class="clock">${when(tk.time)}${T.goal?' · Goal: '+esc(T.goal):''}${T.length?' · '+esc(T.length):''}</span>
+    ${[['Hook (first 2 seconds)',T.hook],['Script / shots',T.script],['On-screen text',T.onscreen],['Caption',T.caption],['Hashtags',T.hashtags],['Tips',T.tips]].filter(x=>x[1]).map(([l,v])=>`<div class="blk"><span class="lbl">${l}</span><span class="tx">${esc(v)}</span><button class="cp" type="button">Copy</button></div>`).join('')}`
+    :'<p class="empty">The first TikTok package arrives tomorrow morning.</p>';
+  document.querySelectorAll('#tiktok .cp').forEach(b=>b.onclick=async()=>{const el=b.parentNode.querySelector('.tx');try{await navigator.clipboard.writeText(el.textContent);b.textContent='Copied'}catch(e){const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected · Ctrl+C'}setTimeout(()=>b.textContent='Copy',2000)});
+  // log
+  const cnt=k=>RUNS.filter(r=>!k||r.agent===k).length;
+  document.getElementById('filt').innerHTML=[[null,'All'],...KEYS.map(k=>[k,AG[k].e+' '+AG[k].n])].map(([k,l])=>`<button type="button" data-k="${k||''}" class="${SEL===k?'on':''}">${esc(l)} ${cnt(k)}</button>`).join('');
+  document.querySelectorAll('#filt button').forEach(b=>b.onclick=()=>{SEL=b.dataset.k||null;render()});
+  const LA=RUNS.filter(r=>!SEL||r.agent===SEL),L=LA.slice(0,MORE?999:12);
+  document.getElementById('tl').innerHTML=L.length?L.map(r=>{const a=AG[r.agent]||{n:'Setup',e:'⚙️'};
+    return `<div class="run ${esc(r.status)}"><button type="button" aria-expanded="false"><span class="em">${a.e}</span><span class="m"><b>${esc(r.title)}</b><span>${esc(a.n)} · ${when(r.time)} · ${ago(r.time)}</span></span><span class="pill ${esc(r.status)}">${ST[r.status]||esc(r.status)}</span></button><div class="det">${esc(r.details||'')}</div></div>`}).join('')
+    :'<p class="empty">No runs yet.</p>';
+  if(LA.length>L.length)document.getElementById('tl').insertAdjacentHTML('beforeend',`<button type="button" class="cp" id="more" style="position:static;margin:8px 0 0 12px;padding:6px 14px">Show ${LA.length-L.length} more</button>`);
+  const mb=document.getElementById('more');if(mb)mb.onclick=()=>{MORE=true;render()};
+  document.querySelectorAll('.run>button').forEach(b=>b.onclick=()=>{const o=b.parentNode.classList.toggle('open');b.setAttribute('aria-expanded',o)});
+}
+function tick(){document.getElementById('clock').textContent=new Date().toLocaleString('en-GB',{weekday:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  document.querySelectorAll('[data-next]').forEach(e=>{const t=+e.dataset.next;if(t)e.textContent=cd(t-Date.now())})}
+render();tick();setInterval(tick,1000);setInterval(render,60000);
+</script>
+</body>
+</html>
