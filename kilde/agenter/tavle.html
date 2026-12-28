@@ -131,17 +131,17 @@ main{max-width:1180px;margin:0 auto;padding:22px 20px 70px}
   <section class="card log"><div class="h"><h2>Activity log</h2><span class="sp"></span><div class="filt" id="filt"></div></div><div class="tl" id="tl"></div></section>
 </main>
 <script id="runs" type="application/json">[
-{"agent":"setup","time":"2026-12-28T23:30:00+01:00","status":"ok","title":"Agents are set up","details":"Five agents are live: nightly bug check, morning TikTok package, Monday report and company leads, and Sunday data check. The first run is tonight."}
+{"agent":"setup","time":"2026-12-28T23:30:00+01:00","status":"ok","title":"Agents are set up","details":"Five agents run together every morning at 06:47: bug check and TikTok package daily, weekly report and company leads on Mondays, data check on Sundays. The first run is tomorrow morning."}
 ]</script>
 <script>
 'use strict';
 // schedule: [hour, minute, weekday or null] in Oslo time (0=Sun)
 const AG={
-  bugs:{n:'Bug check',e:'🛠️',w:'Runs every test against the code and checks the site is up.',s:[3,17,null],label:'Nightly 03:17'},
-  tiktok:{n:'TikTok',e:'🎬',w:'Idea, script, caption and hashtags, ready to post.',s:[7,41,null],label:'Daily 07:41'},
-  rapport:{n:'Weekly report',e:'📊',w:'What happened last week and what to do next.',s:[8,37,1],label:'Mon 08:37'},
-  leads:{n:'Company leads',e:'🤝',w:'10 companies or training offices to contact, with email drafts.',s:[9,23,1],label:'Mon 09:23'},
-  data:{n:'Data check',e:'🗂️',w:'Looks for new or removed apprenticeship companies in NLR.',s:[20,11,0],label:'Sun 20:11'}
+  bugs:{n:'Bug check',e:'🛠️',w:'Runs every test against the code and checks the site is up.',s:[6,47,null],label:'Daily 06:47'},
+  tiktok:{n:'TikTok',e:'🎬',w:'Idea, script, caption and hashtags, ready to post.',s:[6,47,null],label:'Daily 06:47'},
+  rapport:{n:'Weekly report',e:'📊',w:'What happened last week and what to do next.',s:[6,47,1],label:'Mon 06:47'},
+  leads:{n:'Company leads',e:'🤝',w:'10 companies or training offices to contact, with email drafts.',s:[6,47,1],label:'Mon 06:47'},
+  data:{n:'Data check',e:'🗂️',w:'Looks for new or removed apprenticeship companies in NLR.',s:[6,47,0],label:'Sun 06:47'}
 };
 const KEYS=Object.keys(AG);
 const ST={ok:'OK',warn:'Needs a look',fail:'Failed'};
