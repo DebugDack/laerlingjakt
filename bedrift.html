@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Lærlingjakt for bedrifter</title>
 <meta name="theme-color" content="#ffffff">
-<link rel="icon" href="favicon.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23135c3e'/%3E%3Ctext x='19' y='28.6' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='26' fill='%23fff'%3E%C3%A6%3C/text%3E%3Ccircle cx='31.5' cy='10.5' r='3.4' fill='%23b7df74'/%3E%3C/svg%3E">
+<meta name="description" content="Se søkere og statistikk for bedriften deres på Lærlingjakt.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fff;--bg2:#f5f6f4;--line:#e6e8e5;--text:#18201b;--muted:#5f6a63;--prim:#135c3e;--primH:#0f4c33;--primInk:#fff;--primSoft:#e8f2ec;--acc:#b7df74;--warn:#b3261e;--amber:#9a6a00;--amberSoft:#fbf1d9;--field:#fff;--fline:#c9cec9;--r:10px;color-scheme:light}
+:root{--bg:#fff;--bg2:#f5f6f4;--line:#e6e8e5;--text:#18201b;--muted:#5f6a63;--prim:#135c3e;--primH:#0f4c33;--primInk:#fff;--primSoft:#e8f2ec;--acc:#b7df74;--warn:#b3261e;--amber:#7a5300;--amberSoft:#fbf1d9;--field:#fff;--fline:#c9cec9;--r:10px;color-scheme:light}
 [data-theme=dark]{--bg:#0e1210;--bg2:#171c19;--line:#252c28;--text:#edf1ee;--muted:#9aa49e;--prim:#6fd39b;--primH:#8fe0b2;--primInk:#08180f;--primSoft:#183025;--warn:#ff8a80;--amber:#f0c060;--amberSoft:#3a2f14;--field:#141816;--fline:#38413c;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
@@ -23,7 +24,7 @@ header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92
 .brand small{font-weight:500;color:var(--muted);font-size:15px}
 .hin .sp{flex:1}
 .lnk{background:none;border:0;padding:6px 4px;color:var(--muted);cursor:pointer;text-decoration:none;font-size:15px}
-.lnk:hover{color:var(--text)}
+.lnk{white-space:nowrap}.lnk:hover{color:var(--text)}
 main{max-width:1080px;margin:0 auto;padding:24px 20px 80px}
 h1{font-size:30px;line-height:1.15;letter-spacing:-.02em;margin:0 0 6px}
 h2{font-size:21px;letter-spacing:-.01em;margin:0 0 4px}
@@ -36,7 +37,7 @@ h3{font-size:16px;margin:0}
 .btn.ghost:hover{background:var(--bg2)}
 .btn.sm{min-height:38px;padding:0 14px;font-size:14px}
 label,.lbl{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
-input[type=text],input[type=email],input[type=number],input[type=date],select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--fline);border-radius:var(--r);background:var(--field)}
+input[type=text],input[type=search],input[type=email],input[type=number],input[type=date],select,textarea{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--fline);border-radius:var(--r);background:var(--field)}
 textarea{min-height:110px;resize:vertical}
 input:focus,select:focus,textarea:focus,.btn:focus-visible,button:focus-visible{outline:2px solid var(--prim);outline-offset:2px}
 .demo{background:var(--amberSoft);color:var(--amber);border-radius:var(--r);padding:10px 14px;font-size:14px;margin:0 0 22px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -50,8 +51,8 @@ input:focus,select:focus,textarea:focus,.btn:focus-visible,button:focus-visible{
 .or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
 .why{margin-top:34px;display:grid;gap:14px}
 .why div{display:flex;gap:12px}
-.why .ic{flex:none;width:34px;height:34px;border-radius:9px;background:var(--primSoft);color:var(--prim);display:grid;place-items:center;font-weight:800}
-.msg{font-size:14px;color:var(--muted);min-height:1em}
+.why .ic{flex:none;width:30px;height:30px;border-radius:50%;background:var(--primSoft);color:var(--prim);display:grid;place-items:center;font-weight:800}
+.msg{font-size:14px;color:var(--muted);margin:0}.msg:empty{display:none}
 /* dashboard */
 .top{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;margin-bottom:18px}
 .top .sp{flex:1}
@@ -99,7 +100,7 @@ input:focus,select:focus,textarea:focus,.btn:focus-visible,button:focus-visible{
 .app>button{all:unset;box-sizing:border-box;display:flex;gap:12px;align-items:center;width:100%;padding:14px 0;cursor:pointer}
 .app>button:focus-visible{outline:2px solid var(--prim);outline-offset:2px}
 .app .m{flex:1;min-width:0}
-.app .m b{display:block}
+.app .m b{display:block}.app .m .meta,.row .m .meta{overflow-wrap:break-word;hyphens:auto}
 .app .chev{color:var(--muted);transition:transform .2s}
 .app.open .chev{transform:rotate(180deg)}
 .app .body{padding:0 0 18px 52px;display:none}
@@ -136,9 +137,22 @@ input:focus,select:focus,textarea:focus,.btn:focus-visible,button:focus-visible{
 .plan .btn{margin-top:auto}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:12px 18px;border-radius:var(--r);font-size:15px;opacity:0;transition:.25s;pointer-events:none;z-index:20;max-width:calc(100% - 32px)}
 .toast.on{opacity:1;transform:translateX(-50%)}
+.msg.err{color:var(--warn);font-weight:500}
+.sbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 14px}
+.sbar input{flex:1;min-width:200px}
+.fr .t .c{color:var(--muted);font-weight:500;font-size:13px;margin-left:8px}
+.row.click{cursor:pointer;border-radius:8px}
+.row.click:hover .m b{text-decoration:underline}
+.att{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.att button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 10px;font-size:14px;cursor:pointer}
+.att button:hover{background:var(--bg2)}
+.priv{display:flex;gap:8px;align-items:flex-start;color:var(--muted);font-size:13px;margin:22px 0 0}
+.unsaved{color:var(--amber);font-size:14px;font-weight:600}
+.warnl{color:var(--warn);font-size:13px;margin:4px 0 0}
 footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--muted);font-size:14px}
 @media (max-width:860px){.cols{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.prev{position:static}}
-@media (max-width:520px){h1{font-size:25px}.kpi .v{font-size:27px}.g2,.plans{grid-template-columns:1fr}.app .body{padding-left:0}.brand small{display:none}main{padding-top:18px}}
+@media (max-width:430px){#tolj{display:none}}
+@media (max-width:520px){.tabs button{padding:12px 10px}.app .chev{display:none}.app>button{align-items:flex-start}.app .st{margin-top:2px}.sbar .btn{width:100%}h1{font-size:25px}.kpi .v{font-size:27px}.g2,.plans{grid-template-columns:1fr}.app .body{padding-left:0}.brand small{display:none}main{padding-top:18px}}
 </style>
 </head>
 <body>
@@ -146,7 +160,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--muted);fon
   <a class="brand" href="index.html"><svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Lærlingjakt"><rect width="40" height="40" rx="10" fill="#135c3e"/><text x="19" y="28.6" text-anchor="middle" font-family="'Schibsted Grotesk',system-ui,sans-serif" font-weight="800" font-size="26" fill="#ffffff">æ</text><circle cx="31.5" cy="10.5" r="3.4" fill="#b7df74"/></svg>Lærlingjakt <small>for bedrifter</small></a>
   <span class="sp"></span>
   <button class="lnk hidden" id="logout" type="button">Logg ut</button>
-  <a class="lnk" href="index.html">Til Lærlingjakt</a>
+  <a class="lnk" id="tolj" href="index.html">Til Lærlingjakt</a>
 </div></header>
 
 <main>
@@ -156,18 +170,17 @@ footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--muted);fon
     <h1>Logg inn som bedrift</h1>
     <p class="sub">Se hvor mange som har søkt hos dere via Lærlingjakt, svar søkerne og hold profilen deres oppdatert.</p>
     <form id="lf" novalidate>
-      <div><label for="l_org">Organisasjonsnummer</label><input type="text" id="l_org" inputmode="numeric" autocomplete="off" placeholder="9 siffer" maxlength="11"></div>
+      <div><label for="l_org">Organisasjonsnummer</label><input type="text" id="l_org" inputmode="numeric" autocomplete="off" placeholder="9 siffer" maxlength="11" aria-describedby="l_msg"></div>
       <div><label for="l_mail">E-post</label><input type="email" id="l_mail" autocomplete="email" placeholder="navn@bedrift.no"></div>
-      <div id="codewrap" class="hidden"><label for="l_code">Kode fra e-posten</label><input type="text" id="l_code" inputmode="numeric" maxlength="6" placeholder="6 siffer" autocomplete="one-time-code"></div>
       <button class="btn" type="submit" id="l_btn">Send meg en kode</button>
       <p class="msg" id="l_msg" role="status"></p>
     </form>
     <div class="or">eller</div>
     <button class="btn ghost" type="button" id="l_demo" style="width:100%">Se et eksempel-dashbord</button>
     <div class="why">
-      <div><span class="ic">1</span><span><b>Ingen passord.</b> Vi sender en kode til e-posten som står registrert på bedriften.</span></div>
-      <div><span class="ic">2</span><span><b>Gratis å bruke.</b> Alle godkjente lærebedrifter står allerede i Lærlingjakt.</span></div>
-      <div><span class="ic">3</span><span><b>Se hva som virker.</b> Visninger, søknader og hvem dere har ansatt.</span></div>
+      <div><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span><span><b>Ingen passord.</b> Du logger inn med en engangskode vi sender på e-post.</span></div>
+      <div><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span><span><b>Gratis å bruke.</b> Alle godkjente lærebedrifter står allerede i Lærlingjakt.</span></div>
+      <div><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></span><span><b>Se hva som virker.</b> Visninger, søknader og hvem dere har ansatt.</span></div>
     </div>
   </div>
 </section>
@@ -184,14 +197,14 @@ footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--muted);fon
     <button type="button" data-t="o" class="on" role="tab">Oversikt</button>
     <button type="button" data-t="s" role="tab">Søkere<span class="n" id="newn"></span></button>
     <button type="button" data-t="p" role="tab">Profil</button>
-    <button type="button" data-t="k" role="tab">Abonnement</button>
+    <button type="button" data-t="k" role="tab">Pakke</button>
   </nav>
 
   <div id="t_o">
     <div class="kpis" id="kpis"></div>
     <div class="cols">
       <div>
-        <div class="card"><div class="hd"><h3>Søknader per uke</h3><span class="meta" id="ch_meta"></span></div><svg class="chart" id="chart" viewBox="0 0 600 210" role="img" aria-label="Søknader per uke"></svg></div>
+        <div class="card"><div class="hd"><h3>Søknader per uke</h3><span class="meta" id="ch_meta"></span></div><svg class="chart" id="chart" viewBox="0 0 600 210" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Søknader per uke"></svg></div>
         <div class="card"><div class="hd"><h3>Siste søknader</h3><button class="lnk" type="button" id="seeall">Se alle</button></div><div class="list" id="recent"></div></div>
       </div>
       <div>
@@ -203,18 +216,20 @@ footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--muted);fon
   </div>
 
   <div id="t_s" class="hidden">
+    <div class="sbar"><input type="search" id="s_q" placeholder="Søk etter navn, fag eller skole" aria-label="Søk i søkere"><button class="btn ghost sm" type="button" id="s_csv">Last ned liste (Excel)</button></div>
     <div class="chips" id="sfilt"></div>
-    <p class="meta" style="margin:0 0 4px">Merk søkere som <b>Ansatt</b> når dere gir dem læreplass, så telles de med i statistikken.</p>
+    <p class="meta" style="margin:0 0 4px"><span id="s_cnt"></span> · Merk søkere som <b>Ansatt</b> når dere gir dem læreplass, så telles de med i statistikken.</p>
     <div id="apps"></div>
+    <p class="priv"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="flex:none;margin-top:2px"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Søknadene er bare synlige for bedriften deres. Søkerne kan når som helst trekke søknaden sin, og da forsvinner den herfra.</p>
   </div>
 
   <div id="t_p" class="hidden">
     <div class="cols">
-      <form class="form" id="pf">
+      <form class="form" id="pf" novalidate>
         <div class="sw"><div class="m"><h3>Vi tar inn lærlinger nå</h3><p class="meta" style="margin:2px 0 0">Gir et merke i søket, og dere vises høyere for søkere i fagene deres.</p></div><label class="tg" aria-label="Vi tar inn lærlinger nå"><input type="checkbox" id="p_open"><span></span></label></div>
         <div class="g2">
           <div><label for="p_n">Antall ledige læreplasser</label><input type="number" id="p_n" min="0" max="99"></div>
-          <div><label for="p_dl">Søknadsfrist</label><input type="date" id="p_dl"></div>
+          <div><label for="p_dl">Søknadsfrist</label><input type="date" id="p_dl"><p class="warnl hidden" id="p_dlw">Fristen har gått ut. Oppdater den, eller slå av «Vi tar inn lærlinger nå».</p></div>
         </div>
         <div><span class="lbl">Fag dere tar inn lærlinger i</span><div class="fagbox" id="p_fag"></div></div>
         <div><label for="p_desc">Om bedriften</label><textarea id="p_desc" maxlength="600" placeholder="Hva gjør dere, og hva får en lærling være med på?"></textarea><p class="meta" style="margin:4px 0 0"><span id="p_cnt">0</span>/600</p></div>
@@ -222,14 +237,14 @@ footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--muted);fon
           <div><label for="p_mail">Søknader sendes til</label><input type="email" id="p_mail"></div>
           <div><label for="p_tlf">Telefon</label><input type="text" id="p_tlf" inputmode="tel"></div>
         </div>
-        <div><button class="btn" type="submit">Lagre profilen</button></div>
+        <div class="acts"><button class="btn" type="submit" id="p_save">Lagre profilen</button><span class="unsaved hidden" id="p_dirty">Endringer er ikke lagret</span></div>
       </form>
       <div><p class="lbl">Slik ser søkerne dere</p><div class="prev" id="prev"></div></div>
     </div>
   </div>
 
   <div id="t_k" class="hidden">
-    <h2>Abonnement</h2><p class="sub" style="margin-bottom:18px">Grunnprofilen er gratis for alle godkjente lærebedrifter.</p>
+    <h2>Pakke</h2><p class="sub" style="margin-bottom:18px">Grunnprofilen er gratis for alle godkjente lærebedrifter.</p>
     <div class="plans">
       <div class="plan cur"><h3>Gratis</h3><div class="p">0 kr</div><ul><li>Profil og kontaktinfo</li><li>Merket «Tar inn lærlinger nå»</li><li>Se søkere og statistikk</li></ul><button class="btn ghost" type="button" disabled>Dette har dere</button></div>
       <div class="plan"><h3>Fremhevet</h3><div class="p">490 kr <span class="meta">/ mnd</span></div><ul><li>Øverst i søket i fagene deres</li><li>Logo og bilder på profilen</li><li>Varsel når nye søkere i området lager profil</li></ul><button class="btn" type="button" id="upg">Bli fremhevet</button></div>
@@ -249,7 +264,7 @@ try{const t=localStorage.getItem('lpe_theme');const dark=t?JSON.parse(t)==='dark
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
 
 /* ---------- eksempeldata (oppdiktet bedrift og søkere) ---------- */
-const CO={name:'Nordlys Elektro AS',org:'000 000 000',sted:'Oslo',fag:['Elektrikerfaget','Automatiseringsfaget','Telekommunikasjonsmontørfaget']};
+const CO={name:'Nordlys Elektro AS',sted:'Oslo',fag:['Elektrikerfaget','Automatiseringsfaget','Telekommunikasjonsmontørfaget']};
 const FIRST=['Jonas','Emma','Mathias','Nora','Elias','Sara','Oliver','Ingrid','Filip','Thea','Sander','Ida','Magnus','Maja','Aksel','Hedda','Henrik','Live','Tobias','Selma','Jakob','Frida','Kasper','Tiril'];
 const LAST=['Hansen','Johansen','Olsen','Larsen','Andersen','Pedersen','Nilsen','Kristiansen','Jensen','Karlsen','Berg','Haugen','Dahl','Lie','Moen','Bakken'];
 const SKOLE=['Kuben vgs','Etterstad vgs','Sogn vgs','Skedsmo vgs','Rud vgs','Bjørkelangen vgs'];
@@ -264,7 +279,7 @@ function makeApps(){
     const f=FIRST[Math.floor(r()*FIRST.length)],l=LAST[Math.floor(r()*LAST.length)];
     let st='ny';if(ago>3){const q=r();st=q<.4?'lest':q<.7?'intervju':'avslag'}if(ago>9&&r()<.2)st='ansatt';
     out.push({id:'a'+i,name:f+' '+l,fag,skole:SKOLE[Math.floor(r()*SKOLE.length)],t:NOW-ago*DAY-Math.floor(r()*DAY),st,
-      mail:(f+'.'+l).toLowerCase().replace(/[æ]/g,'ae').replace(/[ø]/g,'o').replace(/[å]/g,'a')+'@eksempel.no'});
+      tlf:'4'+String(Math.floor(r()*1e7)).padStart(7,'0'),mail:(f+'.'+l).toLowerCase().replace(/[æ]/g,'ae').replace(/[ø]/g,'o').replace(/[å]/g,'a')+'@eksempel.no'});
   }
   return out.sort((a,b)=>b.t-a.t);
 }
@@ -273,24 +288,24 @@ const DEF_PROF={open:true,n:2,dl:'2027-03-01',fag:[CO.fag[0],CO.fag[1]],desc:'Vi
 
 let APPS=S.get('apps',null)||makeApps();
 let PROF=Object.assign({},DEF_PROF,S.get('prof',{}));
-let PERIOD='30',FILT='alle';
+let PERIOD='30',FILT='alle',QS='',OPEN='';
 const saveApps=()=>S.set('apps',APPS);
 
 /* ---------- innlogging ---------- */
-let step=1;
+function orgOk(n){if(!/^\d{9}$/.test(n))return false;const w=[3,2,7,6,5,4,3,2];let s=0;for(let i=0;i<8;i++)s+=w[i]*+n[i];let k=11-s%11;if(k===11)k=0;return k!==10&&k===+n[8]}
+function lmsg(m,err){$('l_msg').textContent=m;$('l_msg').classList.toggle('err',!!err)}
 $('lf').onsubmit=e=>{
   e.preventDefault();
   const org=$('l_org').value.replace(/\s/g,''),mail=$('l_mail').value.trim();
-  if(step===1){
-    if(!/^\d{9}$/.test(org)){$('l_msg').textContent='Organisasjonsnummeret må være 9 siffer.';$('l_org').focus();return}
-    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){$('l_msg').textContent='Skriv inn en gyldig e-postadresse.';$('l_mail').focus();return}
-    $('l_msg').textContent='Bedriftskontoer åpner snart. Inntil da kan du se eksempel-dashbordet under.';
-    return;
-  }
+  if(!/^\d{9}$/.test(org)){lmsg('Organisasjonsnummeret må være 9 siffer.',1);$('l_org').focus();return}
+  if(!orgOk(org)){lmsg('Det finnes ikke noe organisasjonsnummer som dette. Sjekk sifrene.',1);$('l_org').focus();return}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){lmsg('Skriv inn en gyldig e-postadresse.',1);$('l_mail').focus();return}
+  lmsg('Takk! Bedriftskontoer åpner snart. Inntil da kan du se eksempel-dashbordet.');
 };
+$('l_org').addEventListener('input',e=>{const d=e.target.value.replace(/\D/g,'').slice(0,9);e.target.value=d.replace(/(\d{3})(?=\d)/g,'$1 ');if($('l_msg').classList.contains('err'))lmsg('')});
 $('l_demo').onclick=()=>{S.set('in',true);open()};
 $('logout').onclick=()=>{S.del('in');$('v_dash').classList.add('hidden');$('v_login').classList.remove('hidden');$('logout').classList.add('hidden');scrollTo(0,0)};
-$('d_reset').onclick=()=>{S.del('apps');S.del('prof');APPS=makeApps();PROF=Object.assign({},DEF_PROF);renderAll();fillProf();toast('Eksempelet er nullstilt')};
+$('d_reset').onclick=()=>{S.del('apps');S.del('prof');APPS=makeApps();PROF=Object.assign({},DEF_PROF);FILT='alle';QS='';$('s_q').value='';renderAll();fillProf();toast('Eksempelet er nullstilt')};
 
 /* ---------- dashbord ---------- */
 const inPeriod=a=>PERIOD==='all'||NOW-a.t<=30*DAY;
@@ -301,7 +316,7 @@ const nf=n=>n.toLocaleString('nb-NO');
 function open(){
   $('v_login').classList.add('hidden');$('v_dash').classList.remove('hidden');$('logout').classList.remove('hidden');
   $('c_av').textContent=initials(CO.name.replace(' AS',''));$('c_name').textContent=CO.name;
-  $('c_sub').textContent=CO.sted+' · Org.nr. '+CO.org;
+  $('c_sub').textContent='Eksempelbedrift · '+CO.sted;
   renderAll();fillProf();scrollTo(0,0);
 }
 function renderAll(){renderKpis();renderChart();renderFunnel();renderRecent();renderApps();
@@ -319,21 +334,22 @@ function renderKpis(){
   $('kpis').innerHTML=k.map((x,i)=>`<div class="kpi${i===3?' hl':''}"><div class="l">${x[0]}</div><div class="v">${x[1]}</div><div class="d ${x[3]}">${esc(x[2])}</div></div>`).join('');
 }
 function renderChart(){
-  const weeks=PERIOD==='all'?17:5,W=600,H=210,pl=26,pb=26,pt=12,cw=(W-pl)/weeks,b=new Array(weeks).fill(0);
+  const el=$('chart'),W=Math.round(Math.max(300,Math.min(720,el.clientWidth||600))),weeks=PERIOD==='all'?(W<480?9:17):5,H=W<480?190:210,pl=26,pb=26,pt=12,cw=(W-pl)/weeks,b=new Array(weeks).fill(0);
   APPS.forEach(a=>{const w=Math.floor((NOW-a.t)/(7*DAY));if(w<weeks)b[weeks-1-w]++});
   const mx=Math.max(4,...b),step=mx>8?4:2,top=Math.ceil(mx/step)*step,y=v=>pt+(H-pt-pb)*(1-v/top);
   let s='';for(let v=0;v<=top;v+=step)s+=`<line x1="${pl}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
   b.forEach((v,i)=>{const x=pl+i*cw+cw*.18,w=cw*.64;
     if(v)s+=`<rect x="${x}" y="${y(v)}" width="${w}" height="${y(0)-y(v)}" rx="${Math.min(4,w/4)}" fill="var(--prim)" opacity="${i===weeks-1?1:.78}"><title>${v} søknader</title></rect>`;
     const lab=i===weeks-1?'Denne uka':weeks>8&&i%4?'':'Uke '+week(NOW-(weeks-1-i)*7*DAY);
-    if(lab)s+=`<text x="${x+w/2}" y="${H-8}" text-anchor="middle">${lab}</text>`});
-  $('chart').innerHTML=s;$('ch_meta').textContent=b.reduce((a,c)=>a+c,0)+' de siste '+weeks+' ukene';
+    if(lab){const cx=x+w/2,end=cx+lab.length*3.4>W;s+=`<text x="${end?W-1:cx}" y="${H-8}" text-anchor="${end?'end':'middle'}">${lab}</text>`}});
+  el.setAttribute('viewBox',`0 0 ${W} ${H}`);el.innerHTML=s;$('ch_meta').textContent=b.reduce((a,c)=>a+c,0)+' de siste '+weeks+' ukene';
 }
 function week(t){const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()+3-(d.getDay()+6)%7);const w1=new Date(d.getFullYear(),0,4);return 1+Math.round(((d-w1)/DAY-3+(w1.getDay()+6)%7)/7)}
 function renderFunnel(){
   const A=APPS.filter(inPeriod),views=viewsFor(PERIOD==='all'?120:30),clicks=Math.round(views*.31);
   const st=[['Så profilen',views],['Åpnet kontaktinfo',clicks],['Sendte søknad',A.length],['Intervju',A.filter(a=>a.st==='intervju'||a.st==='ansatt').length],['Ansatt',A.filter(a=>a.st==='ansatt').length]];
-  $('funnel').innerHTML=st.map(x=>`<div class="fr"><div class="t"><span>${x[0]}</span><b>${nf(x[1])}</b></div><div class="bar"><i style="width:${Math.max(x[1]?2:0,x[1]/views*100)}%"></i></div></div>`).join('');
+  $('funnel').innerHTML=st.map((x,i)=>{const pc=i&&st[i-1][1]?Math.round(x[1]/st[i-1][1]*100):null;
+    return `<div class="fr"><div class="t"><span>${x[0]}${pc!=null?`<span class="c">${pc} % av forrige</span>`:''}</span><b>${nf(x[1])}</b></div><div class="bar"><i style="width:${x[1]?Math.max(3,Math.sqrt(x[1]/views)*100):0}%"></i></div></div>`}).join('');
   const pf={};A.forEach(a=>pf[a.fag]=(pf[a.fag]||0)+1);const mx=Math.max(1,...Object.values(pf));
   $('perfag').innerHTML=Object.entries(pf).sort((a,b)=>b[1]-a[1]).map(x=>`<div class="fr"><div class="t"><span>${esc(x[0])}</span><b>${x[1]}</b></div><div class="bar"><i style="width:${x[1]/mx*100}%"></i></div></div>`).join('')||'<p class="meta">Ingen søkere i perioden.</p>';
   const ny=APPS.filter(a=>a.st==='ny').length;
@@ -341,29 +357,56 @@ function renderFunnel(){
 }
 const stHtml=s=>`<span class="st ${s}">${STAT[s]}</span>`;
 function renderRecent(){
-  $('recent').innerHTML=APPS.slice(0,5).map(a=>`<div class="row"><span class="pa">${initials(a.name)}</span><div class="m"><b>${esc(a.name)}</b><span class="meta">${esc(a.fag)} · ${dfmt(a.t)}</span></div>${stHtml(a.st)}</div>`).join('');
+  $('recent').innerHTML=APPS.slice(0,5).map(a=>`<div class="row click" role="button" tabindex="0" data-id="${a.id}"><span class="pa">${initials(a.name)}</span><div class="m"><b>${esc(a.name)}</b><span class="meta">${esc(a.fag)} · ${dfmt(a.t)}</span></div>${stHtml(a.st)}</div>`).join('');
+  $('recent').querySelectorAll('.row').forEach(r=>{const go=()=>{FILT='alle';QS='';$('s_q').value='';OPEN=r.dataset.id;tab('s')};r.onclick=go;r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
 }
-function letter(a){const f=a.name.split(' ')[0];return `Hei!\n\nJeg heter ${a.name} og går Vg2 på ${a.skole}. Jeg søker læreplass i ${a.fag.toLowerCase()} hos ${CO.name}, fordi dere jobber med mye av det jeg liker best – å feilsøke og få ting til å virke.\n\nJeg er pliktoppfyllende, møter presis og lærer fort. CV og karakterer ligger vedlagt.\n\nMed vennlig hilsen\n${f}`}
+const WHY=['dere jobber med mye av det jeg liker best – å feilsøke og få ting til å virke','jeg har hørt at dere er flinke til å følge opp lærlingene deres','jeg vil jobbe et sted der jeg får være med ut på oppdrag fra første dag','jeg hadde utplassering i en lignende bedrift og vil lære faget skikkelig'];
+const ME=['Jeg er pliktoppfyllende, møter presis og lærer fort.','Jeg er praktisk anlagt, liker å jobbe med hendene og gir meg ikke før ting fungerer.','Jeg har lite fravær, jobber godt i team og tar ansvar.'];
+function letter(a){const f=a.name.split(' ')[0],i=+a.id.slice(1);return `Hei!\n\nJeg heter ${a.name} og går Vg2 på ${a.skole}. Jeg søker læreplass i ${a.fag.toLowerCase()} hos ${CO.name}, fordi ${WHY[i%WHY.length]}.\n\n${ME[i%ME.length]} CV og karakterer ligger vedlagt.\n\nMed vennlig hilsen\n${f}`}
+function mailFor(a){const f=a.name.split(' ')[0],sig='\n\nMed vennlig hilsen\n'+CO.name;let s='Svar på søknad om læreplass – '+CO.name,b='Hei '+f+'!\n\nTakk for søknaden din om læreplass i '+a.fag.toLowerCase()+'.';
+  if(a.st==='intervju'){s='Invitasjon til intervju – '+CO.name;b+=' Vi vil gjerne møte deg til en prat. Passer det for deg [dag] [dato] kl. [tid] hos oss?'}
+  else if(a.st==='avslag'){b+=' Vi fikk mange gode søknader, og har dessverre ikke plass til deg denne gangen. Lykke til videre – du er velkommen til å søke igjen.'}
+  else if(a.st==='ansatt'){s='Læreplass hos '+CO.name;b+=' Vi er glade for å kunne tilby deg læreplass hos oss! Vi tar kontakt om kontrakt og oppstart.'}
+  else b+=' ';
+  return 'mailto:'+encodeURIComponent(a.mail)+'?subject='+encodeURIComponent(s)+'&body='+encodeURIComponent(b+sig)}
 function renderApps(){
-  const cnt={alle:APPS.length};Object.keys(STAT).forEach(k=>cnt[k]=APPS.filter(a=>a.st===k).length);
-  $('sfilt').innerHTML=[['alle','Alle'],...Object.entries(STAT)].map(([k,l])=>`<button type="button" data-f="${k}" class="${FILT===k?'on':''}">${l} ${cnt[k]}</button>`).join('');
-  $('sfilt').querySelectorAll('button').forEach(b=>b.onclick=()=>{FILT=b.dataset.f;renderApps()});
-  const L=APPS.filter(a=>FILT==='alle'||a.st===FILT);
-  $('apps').innerHTML=L.length?L.map(a=>`<div class="app" data-id="${a.id}"><button type="button" aria-expanded="false"><span class="pa">${initials(a.name)}</span><span class="m"><b>${esc(a.name)}</b><span class="meta">${esc(a.fag)} · ${esc(a.skole)} · ${dfmt(a.t)}</span></span>${stHtml(a.st)}<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
-    <div class="body"><div class="letter">${esc(letter(a))}</div><div class="acts"><a class="btn sm" href="mailto:${esc(a.mail)}?subject=${encodeURIComponent('Søknad om læreplass hos '+CO.name)}">Svar på e-post</a><label class="meta" style="margin:0;font-weight:500">Status <select data-st="${a.id}">${Object.entries(STAT).map(([k,l])=>`<option value="${k}"${a.st===k?' selected':''}>${l}</option>`).join('')}</select></label></div></div></div>`).join(''):'<p class="empty">Ingen søkere med denne statusen.</p>';
-  $('apps').querySelectorAll('.app>button').forEach(b=>b.onclick=()=>{const el=b.parentNode,on=!el.classList.contains('open');el.classList.toggle('open',on);b.setAttribute('aria-expanded',on);
-    const a=APPS.find(x=>x.id===el.dataset.id);if(on&&a.st==='ny'){a.st='lest';saveApps();const p=b.querySelector('.st');p.className='st lest';p.textContent=STAT.lest;el.querySelector('select').value='lest';renderKpis();renderFunnel();renderRecent();updNew()}});
-  $('apps').querySelectorAll('select[data-st]').forEach(s=>s.onchange=()=>{const a=APPS.find(x=>x.id===s.dataset.st);a.st=s.value;saveApps();
-    const el=s.closest('.app'),p=el.querySelector('.st');p.className='st '+a.st;p.textContent=STAT[a.st];
-    renderKpis();renderFunnel();renderRecent();renderChart();updNew();updChips();toast(a.st==='ansatt'?a.name.split(' ')[0]+' er registrert som ansatt via Lærlingjakt':'Status endret til '+STAT[a.st].toLowerCase())});
+  updChips(true);
+  const q=QS.trim().toLowerCase();
+  const L=APPS.filter(a=>(FILT==='alle'||a.st===FILT)&&(!q||(a.name+' '+a.fag+' '+a.skole).toLowerCase().includes(q)));
+  $('s_cnt').textContent=L.length===APPS.length?APPS.length+' søkere':L.length+' av '+APPS.length+' søkere';
+  $('apps').innerHTML=L.length?L.map(a=>`<div class="app${OPEN===a.id?' open':''}" data-id="${a.id}"><button type="button" aria-expanded="${OPEN===a.id}"><span class="pa">${initials(a.name)}</span><span class="m"><b>${esc(a.name)}</b><span class="meta">${esc(a.fag)} · ${esc(a.skole)} · ${dfmt(a.t)}</span></span>${stHtml(a.st)}<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div class="body"><div class="letter">${esc(letter(a))}</div>
+    <div class="att"><button type="button" data-att>${ICON_DOC} CV.pdf</button><button type="button" data-att>${ICON_DOC} Karakterer.pdf</button></div>
+    <p class="meta" style="margin:0 0 14px">${esc(a.mail)} · ${esc(a.tlf.replace(/(\d{3})(\d{2})(\d{3})/,'$1 $2 $3'))}</p>
+    <div class="acts"><a class="btn sm" data-mail href="${mailFor(a)}">${MAILLBL[a.st]||'Svar på e-post'}</a><label class="meta" style="margin:0;font-weight:500">Status <select data-st="${a.id}">${Object.entries(STAT).map(([k,l])=>`<option value="${k}"${a.st===k?' selected':''}>${l}</option>`).join('')}</select></label></div></div></div>`).join('')
+    :`<p class="empty">${q?'Ingen søkere passer søket.':'Ingen søkere med denne statusen.'}</p>`;
+  $('apps').querySelectorAll('.app>button').forEach(b=>b.onclick=()=>{const el=b.parentNode,on=!el.classList.contains('open');el.classList.toggle('open',on);b.setAttribute('aria-expanded',on);OPEN=on?el.dataset.id:'';
+    const a=APPS.find(x=>x.id===el.dataset.id);if(on&&a.st==='ny')setSt(a,'lest',el,true)});
+  $('apps').querySelectorAll('select[data-st]').forEach(s=>s.onchange=()=>{const a=APPS.find(x=>x.id===s.dataset.st);setSt(a,s.value,s.closest('.app'));
+    toast(a.st==='ansatt'?a.name.split(' ')[0]+' er registrert som ansatt via Lærlingjakt':'Status endret til '+STAT[a.st].toLowerCase())});
+  $('apps').querySelectorAll('[data-att]').forEach(b=>b.onclick=()=>toast('Vedlegg kan åpnes når bedriftskontoer er på plass'));
+  if(OPEN){const el=$('apps').querySelector('.app.open');if(el){el.scrollIntoView({block:'center'});const a=APPS.find(x=>x.id===OPEN);if(a&&a.st==='ny')setSt(a,'lest',el,true)}}
 }
+const ICON_DOC='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/></svg>';
+const MAILLBL={intervju:'Inviter til intervju',avslag:'Send svar',ansatt:'Send tilbud'};
+function setSt(a,st,el,quiet){a.st=st;saveApps();
+  const p=el.querySelector('.st');p.className='st '+st;p.textContent=STAT[st];el.querySelector('select').value=st;
+  const m=el.querySelector('[data-mail]');m.href=mailFor(a);m.textContent=MAILLBL[st]||'Svar på e-post';
+  renderKpis();renderFunnel();renderRecent();renderChart();updNew();updChips()}
+function csv(){const rows=[['Navn','Fag','Skole','E-post','Telefon','Søkt','Status']].concat(APPS.map(a=>[a.name,a.fag,a.skole,a.mail,a.tlf,new Date(a.t).toLocaleDateString('nb-NO'),STAT[a.st]]));
+  const s='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n');
+  const u=URL.createObjectURL(new Blob([s],{type:'text/csv;charset=utf-8'}));const l=document.createElement('a');l.href=u;l.download='sokere-laerlingjakt.csv';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);toast('Søkerlisten er lastet ned')}
 function updNew(){const n=APPS.filter(a=>a.st==='ny').length;$('newn').textContent=n;$('newn').classList.toggle('hidden',!n)}
-function updChips(){const cnt={alle:APPS.length};Object.keys(STAT).forEach(k=>cnt[k]=APPS.filter(a=>a.st===k).length);
-  $('sfilt').querySelectorAll('button').forEach(b=>b.textContent=(b.dataset.f==='alle'?'Alle':STAT[b.dataset.f])+' '+cnt[b.dataset.f])}
+function updChips(build){const cnt={alle:APPS.length};Object.keys(STAT).forEach(k=>cnt[k]=APPS.filter(a=>a.st===k).length);
+  if(build||!$('sfilt').children.length){$('sfilt').innerHTML=[['alle','Alle'],...Object.entries(STAT)].map(([k,l])=>`<button type="button" data-f="${k}" aria-pressed="${FILT===k}" class="${FILT===k?'on':''}">${l} <span>${cnt[k]}</span></button>`).join('');
+    $('sfilt').querySelectorAll('button').forEach(b=>b.onclick=()=>{FILT=b.dataset.f;OPEN='';renderApps()});return}
+  $('sfilt').querySelectorAll('button').forEach(b=>b.querySelector('span').textContent=cnt[b.dataset.f])}
 
 $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
-function tab(t){$('tabs').querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x.dataset.t===t);x.setAttribute('aria-selected',x.dataset.t===t)});['o','s','p','k'].forEach(k=>$('t_'+k).classList.toggle('hidden',k!==t));if(t==='s')renderApps()}
-$('seeall').onclick=()=>tab('s');
+function tab(t){$('tabs').querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x.dataset.t===t);x.setAttribute('aria-selected',x.dataset.t===t)});['o','s','p','k'].forEach(k=>$('t_'+k).classList.toggle('hidden',k!==t));if(t==='s')renderApps();if(t==='o')renderChart()}
+$('seeall').onclick=()=>{OPEN='';tab('s')};
+$('s_q').addEventListener('input',e=>{QS=e.target.value;OPEN='';renderApps()});
+$('s_csv').onclick=csv;
 $('period').querySelectorAll('button').forEach(b=>b.onclick=()=>{PERIOD=b.dataset.p;$('period').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));renderKpis();renderChart();renderFunnel()});
 
 /* ---------- bedriftsprofil ---------- */
@@ -374,7 +417,9 @@ function fillProf(){
 }
 function readProf(){return{open:$('p_open').checked,n:Math.max(0,Math.min(99,parseInt($('p_n').value)||0)),dl:$('p_dl').value,desc:$('p_desc').value.trim(),mail:$('p_mail').value.trim(),tlf:$('p_tlf').value.trim(),
   fag:[...$('p_fag').querySelectorAll('input:checked')].map(i=>i.value)}}
-function drawPrev(){const p=readProf();
+const norm=o=>JSON.stringify([!!o.open,+o.n||0,o.dl||'',(o.desc||'').trim(),(o.mail||'').trim(),(o.tlf||'').trim(),[...(o.fag||[])].sort()]);
+function dirty(){const d=norm(readProf())!==norm(PROF);$('p_dirty').classList.toggle('hidden',!d);return d}
+function drawPrev(){const p=readProf();$('p_dlw').classList.toggle('hidden',!(p.open&&p.dl&&new Date(p.dl+'T23:59')<new Date()));dirty();
   const dl=p.dl?new Date(p.dl+'T12:00').toLocaleDateString('nb-NO',{day:'numeric',month:'long'}):'';
   $('prev').innerHTML=`<div class="h"><div class="av" style="width:44px;height:44px;font-size:16px">${initials(CO.name.replace(' AS',''))}</div><div><b>${esc(CO.name)}</b><div class="meta">${esc(CO.sted)}</div></div></div>
   ${p.open?`<span class="badge">Tar inn lærlinger nå${p.n?' · '+p.n+(p.n===1?' plass':' plasser'):''}</span>`:'<span class="meta">Tar ikke inn lærlinger nå</span>'}
@@ -387,9 +432,11 @@ $('p_fag').addEventListener('change',drawPrev);
 $('pf').onsubmit=e=>{e.preventDefault();const p=readProf();
   if(p.mail&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.mail)){toast('Sjekk e-postadressen');$('p_mail').focus();return}
   if(!p.fag.length){toast('Velg minst ett fag');return}
-  PROF=p;S.set('prof',p);renderFunnel();toast('Profilen er lagret')};
+  PROF=p;S.set('prof',p);renderFunnel();dirty();toast('Profilen er lagret')};
+addEventListener('beforeunload',e=>{if(!$('v_dash').classList.contains('hidden')&&dirty()){e.preventDefault();e.returnValue=''}});
 $('upg').onclick=()=>toast('Fremhevet kommer snart – dere står gratis så lenge');
 
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!$('t_o').classList.contains('hidden'))renderChart()},150)});
 if(S.get('in',false))open();
 </script>
 </body>
