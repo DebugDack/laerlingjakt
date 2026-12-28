@@ -61,20 +61,20 @@ Done:
 - Supabase backend: schema, auth settings and the company register are all in place.
 - Domain bought and DNS set up.
 
-Next, in this order:
-1. **Wait until Resend shows «Verified»**. Then James creates a Resend API key and pastes it into Supabase → Authentication → Emails → SMTP Settings himself. Use host smtp.resend.com, port 465, user `resend`, sender noreply@laerlingjakt.no, sender name Lærlingjakt. Then write the Norwegian email templates, which must include `{{ .Token }}` for the 6-digit code. Also set Supabase → Auth → URL Configuration → Site URL to https://laerlingjakt.no.
-2. **Turn on «Enforce HTTPS»** in GitHub Pages once the certificate is ready.
-3. **Connect the site to the database** (this was started; sb.js is written):
-   - Student app: include sb.js, then use `LJCloud('lj_sb')`.
-   - When a status becomes «sendt» (setST), insert into applications with `on_conflict=student_id,org_no` and ignore-duplicates. Skip this for the demo user «Test Testesen».
-   - Statuses ja/nei → rpc set_outcome (fikk/ikke).
-   - Opening a company page (renderDetail) logs an events «view»; clicking phone, email or web in the detail page logs «contact». Count each once per session.
-   - Show the «Tar inn lærlinger nå» badge from company_profiles (open=true).
-   - «Slett alle data» → rpc delete_me.
-   - Add a privacy page (personvern.html) and a note when sending: «Søknaden lagres også hos Lærlingjakt, så bedriften kan se den».
-   - bedrift.html: real login (org.nr + email → /auth/v1/otp → 6-digit code → /auth/v1/verify → rpc claim_company). Then show real data: applications for that org_no, company_stats, and company_profiles upsert. Status changes go through rpc set_application_status.
-   - Keep the demo as «Se et eksempel-dashbord».
-   - Everything must fail quietly when there is no network or no access (in artifacts, for example).
+Done since then (28 December 2026, evening):
+- Resend is verified. Supabase SMTP goes through Resend (noreply@laerlingjakt.no), and the code emails are in Norwegian, with {{ .Token }} in the subject and body. Site URL is https://laerlingjakt.no.
+- GitHub Pages: the custom domain's DNS check passed and the certificate is being issued. Enforce HTTPS is still to be turned on.
+- The database connection is built and live:
+  - sb.js (LJCloud), which only runs on laerlingjakt.no and debugdack.github.io, never in artifacts.
+  - Student app: «sendt» → applications; views and contacts → events; ja/nei → set_outcome; the «Tar inn lærlinger nå» badge; «Slett alle data» → delete_me.
+  - bedrift.html: real OTP login, claim_company, and real data (applications, company_stats, company_profiles upsert, set_application_status), with the demo still available.
+  - personvern.html.
+- my_companies now also returns fylke (schema v2 in schema.sql).
+
+Next:
+1. Turn on Enforce HTTPS in GitHub Pages once the certificate is ready.
+2. Test the real company login end to end on laerlingjakt.no with James's email.
+3. Add a contact email to personvern.html once James has decided on one (it currently only names James Rivera).
 4. **After that:** pitch to companies and opplæringskontor in January, TikTok marketing, a private stats page, and Pluss payments (149 kr per season, or 59 kr/mnd with 1 free AI letter a week). The Vigo deadline is 1 March, so January–February is the peak.
 
 Note: the old debugdack.github.io address has a different origin, so profiles saved in the browser there do not carry over to laerlingjakt.no.

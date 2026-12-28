@@ -3,7 +3,9 @@
   'use strict';
   var U='https://vkigwbkepjivuscebcgt.supabase.co',K='sb_publishable_tOrKEcuLerjIkV2rRiikRg_f3yPUOmD';
   function now(){return Math.floor(Date.now()/1000)}
+  var HOST_OK=/(^|\.)laerlingjakt\.no$|^debugdack\.github\.io$/.test(location.hostname);
   window.LJCloud=function(KEY){
+    if(!HOST_OK)return null;
     var S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
     function save(){try{S?localStorage.setItem(KEY,JSON.stringify(S)):localStorage.removeItem(KEY)}catch(e){}}
     function setSession(d){

@@ -22,5 +22,6 @@ js=re.findall(r'<script type="text/plain" id="appjs">\n\'use strict\';([\s\S]*?)
 
 import shutil
 for d in ['/home/claude/web','/home/claude/art_james','/home/claude/art_friend']:
-    shutil.copy('/home/claude/all/bedrift.html',d+'/bedrift.html')
+    for f in ('bedrift.html','sb.js','personvern.html'):
+        shutil.copy('/home/claude/all/'+f,d+'/'+f)
 print('bedrift copied')

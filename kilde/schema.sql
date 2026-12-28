@@ -155,3 +155,12 @@ revoke all on function public.claim_company(text), public.my_companies(), public
   public.set_outcome(uuid,text), public.company_stats(text,int), public.delete_me(), public.is_member(text) from public, anon;
 grant execute on function public.claim_company(text), public.my_companies(), public.set_application_status(uuid,text),
   public.set_outcome(uuid,text), public.company_stats(text,int), public.delete_me(), public.is_member(text) to authenticated;
+
+-- v2 (28.12.2026): my_companies returnerer også fylke
+drop function if exists public.my_companies();
+create function public.my_companies() returns table(org_no text, name text, fylke text, verified boolean)
+language sql stable security definer set search_path = public as $$
+  select m.org_no, c.name, c.fylke, m.verified from company_members m join companies c using (org_no) where m.user_id = auth.uid()
+$$;
+revoke all on function public.my_companies() from public, anon;
+grant execute on function public.my_companies() to authenticated;
