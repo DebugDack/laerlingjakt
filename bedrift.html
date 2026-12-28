@@ -286,7 +286,9 @@ function makeApps(){
 function viewsFor(days){const r=rng(days===30?7:9);let v=0;for(let i=0;i<days;i++)v+=18+Math.floor(r()*22);return v}
 const DEF_PROF={open:true,n:2,dl:'2027-03-01',fag:[CO.fag[0],CO.fag[1]],desc:'Vi er 40 ansatte som jobber med elektroinstallasjon i bolig og næringsbygg i Oslo og omegn. Som lærling får du egen fadder og er med ut på oppdrag fra første uke.',mail:'post@eksempel.no',tlf:'22 00 00 00'};
 
-let APPS=S.get('apps',null)||makeApps();
+const DATA_V=2;
+let APPS=S.get('v',0)===DATA_V&&S.get('apps',null)||makeApps();S.set('v',DATA_V);
+if(!Array.isArray(APPS)||APPS.some(a=>!a||!a.tlf||!a.mail||!STAT[a.st]))APPS=makeApps();
 let PROF=Object.assign({},DEF_PROF,S.get('prof',{}));
 let PERIOD='30',FILT='alle',QS='',OPEN='';
 const saveApps=()=>S.set('apps',APPS);
