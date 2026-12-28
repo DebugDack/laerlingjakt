@@ -105,6 +105,9 @@ details.panel[open]>summary:hover{border-radius:var(--r) var(--r) 0 0}
 .dd .menu label{display:flex;align-items:center;gap:10px;padding:10px 8px;margin:0;border-radius:4px;font-weight:400;font-size:15.5px;cursor:pointer}
 .dd .menu label:hover{background:var(--bg2)}
 .dd .menu small{color:var(--muted);margin-left:auto;white-space:nowrap;padding-left:8px}
+.grid>div{min-width:0}select{max-width:100%;text-overflow:ellipsis}
+.hint{font-size:13.5px;color:var(--muted);margin:5px 0 0;line-height:1.4}.hint .lnk{padding:0;font-size:inherit;color:var(--link,var(--prim));font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.dd .menu .mbtn{display:block;width:100%;text-align:left;border:0;background:var(--bg2);border-radius:4px;padding:10px 8px;margin:0 0 4px;font:inherit;font-weight:600;color:var(--text);cursor:pointer}.dd .menu .mbtn:hover{filter:brightness(.97)}
 .dd .menu .mq{margin:4px 0 6px;min-height:40px;padding:8px 10px}
 .dd .menu .sep{border-top:1px solid var(--line);margin-top:4px;padding-top:12px}
 
@@ -564,47 +567,51 @@ details.panel>summary{padding:20px 2px;min-height:64px}
 
 <section id="profil" class="hidden">
   <h2>Profilen din</h2>
-  <p class="sub">Brukes til å finne bedriftene som passer best. Lagres bare på denne enheten.</p>
+  <p class="sub">Bare tre ting trengs: hvor du vil jobbe, hvilket fag, og hvordan bedriftene når deg. Resten er valgfritt. Alt lagres bare på denne enheten.</p>
   <div class="meter" id="meter"></div>
   <div class="gotop hidden" id="go_top_row"><button class="btn" id="go_top" type="button">Vis bedriftene som passer</button></div>
-  <details class="panel" data-fold="p_fag" id="pn_fag"><summary><h3>Hva vil du bli?</h3><span class="val" id="pv_fag"></span></summary><div class="pbody">
+  <details class="panel" data-fold="p_fag" id="pn_fag"><summary><h3>1. Hva vil du bli?</h3><span class="val" id="pv_fag"></span></summary><div class="pbody">
     <div class="grid">
-      <div><label for="p_fylke">Fylke</label><select id="p_fylke"></select></div>
-      <div><label for="p_prog">Utdanningsprogram (Vg1)</label><select id="p_prog"></select></div>
-      <div><label for="p_vg2">Vg2</label><select id="p_vg2"></select></div>
-      <div><span class="lbl">Lærefag</span><details class="dd" id="dd_fag"><summary></summary><div class="menu" id="p_fag"></div></details></div>
-      <div><span class="lbl">Interesser (valgfritt)</span><details class="dd" id="dd_int"><summary></summary><div class="menu" id="p_int"></div></details></div>
+      <div><label for="p_fylke">Hvor vil du jobbe?</label><select id="p_fylke"></select></div>
+      <div><label for="p_prog">Hva går du på?</label><select id="p_prog"></select><p class="hint">Usikker? Velg «Vet ikke», så tar vi med alle fag.</p></div>
+      <div><span class="lbl">Hvilket fag?</span><details class="dd" id="dd_fag"><summary></summary><div class="menu" id="p_fag"></div></details><p class="hint">Velg ett eller flere – eller «Vet ikke».</p></div>
     </div>
+    <details class="fold" style="margin-top:6px"><summary>Finjuster (valgfritt)</summary>
+      <div class="grid" style="margin-top:8px">
+        <div><label for="p_vg2">Hvilken Vg2?</label><select id="p_vg2"></select></div>
+        <div><span class="lbl">Hva liker du?</span><details class="dd" id="dd_int"><summary></summary><div class="menu" id="p_int"></div></details></div>
+      </div>
+    </details>
   </div></details>
-  <details class="panel" data-fold="p_om" id="pn_om"><summary><h3>Om deg</h3><span class="val" id="pv_om"></span></summary><div class="pbody">
+  <details class="panel" data-fold="p_om" id="pn_om"><summary><h3>2. Hvordan når bedriftene deg?</h3><span class="val" id="pv_om"></span></summary><div class="pbody">
     <div class="grid">
       <div><label for="p_navn">Navn</label><input id="p_navn" autocomplete="name" placeholder="Fornavn Etternavn"></div>
-      <div><label for="p_post">Postnummer</label><input id="p_post" inputmode="numeric" maxlength="4" placeholder="0580" autocomplete="postal-code"></div>
       <div><label for="p_tlf">Telefon</label><input id="p_tlf" inputmode="tel" autocomplete="tel" placeholder="412 34 567"></div>
       <div><label for="p_epost">E-post</label><input id="p_epost" type="email" autocomplete="email" placeholder="navn@epost.no"></div>
-      <div><label for="p_status">Status</label>
-        <select id="p_status"><option value="vg2">Går Vg2 nå</option><option value="ferdig">Ferdig med Vg2</option><option value="voksen">Voksen / praksiskandidat</option></select></div>
-      <div><label for="p_skole">Skole</label><input id="p_skole" placeholder="f.eks. Kuben vgs"></div>
     </div>
-    <details class="fold" style="margin-top:8px"><summary>Mer om deg (gir bedre søknader)</summary>
+    <details class="fold" style="margin-top:6px"><summary>Mer om deg (valgfritt – gir bedre søknader)</summary>
       <div class="grid" style="margin-top:8px">
+        <div><label for="p_post">Postnummer</label><input id="p_post" inputmode="numeric" maxlength="4" placeholder="0580" autocomplete="postal-code"></div>
+        <div><label for="p_status">Hvor er du nå?</label>
+          <select id="p_status"><option value="vg2">Går Vg2 nå</option><option value="ferdig">Ferdig med Vg2</option><option value="voksen">Voksen / praksiskandidat</option><option value="annet">Annet / vet ikke</option></select></div>
+        <div><label for="p_skole">Skole</label><input id="p_skole" placeholder="f.eks. Kuben vgs"></div>
         <div><label for="p_fodt">Fødselsår</label><input id="p_fodt" inputmode="numeric" maxlength="4" placeholder="2008"></div>
-        <div><label for="p_forer">Førerkort</label><select id="p_forer"><option value="nei">Nei</option><option value="snart">Tar det nå</option><option value="B">Klasse B</option></select></div>
+        <div><label for="p_forer">Førerkort</label><select id="p_forer"><option value="nei">Nei / ikke ennå</option><option value="snart">Tar det nå</option><option value="B">Klasse B</option></select></div>
         <div><label for="p_fravaer">Fravær siste år (dager)</label><input id="p_fravaer" inputmode="numeric" placeholder="3"></div>
       </div>
       <div class="grid" style="margin-top:16px">
-        <div><label for="p_erf">Erfaring (jobb, utplassering, prosjekter)</label><textarea id="p_erf" placeholder="F.eks. to uker utplassering hos …, sommerjobb på …"></textarea></div>
+        <div><label for="p_erf">Erfaring</label><textarea id="p_erf" placeholder="Sommerjobb, utplassering, ting du har bygd eller fikset …"></textarea></div>
         <div><label for="p_om">Om meg</label><textarea id="p_om" placeholder="F.eks. pålitelig, møter presis, liker å jobbe med hendene"></textarea></div>
       </div>
     </details>
   </div></details>
-  <details class="panel" data-fold="p_cv" id="pn_cv"><summary><h3>CV og bilde</h3><span class="val" id="pv_cv"></span></summary><div class="pbody">
-    <div class="drop" id="cvbox" role="button" tabindex="0">Last opp CV (PDF eller tekstfil)</div>
+  <details class="panel" data-fold="p_cv" id="pn_cv"><summary><h3>3. CV og bilde (valgfritt)</h3><span class="val" id="pv_cv"></span></summary><div class="pbody">
+    <p class="hint" style="margin:0 0 10px">Ingen CV? Helt greit – vi skriver søknaden ut fra profilen din.</p><div class="drop" id="cvbox" role="button" tabindex="0">Last opp CV (PDF eller tekstfil)</div>
     <input type="file" id="cvfile" accept=".pdf,.txt,application/pdf,text/plain" class="hidden">
     <details class="fold"><summary>Lim inn CV-tekst i stedet</summary><textarea id="p_cv" placeholder="Lim inn CV-teksten her" style="min-height:120px"></textarea></details>
     <div class="kw" id="cvkw"></div>
     <div class="sp"></div>
-    <span class="lbl">Bilde (valgfritt – kommer på søknaden)</span>
+    <span class="lbl">Bilde (kommer på søknaden)</span>
     <div class="photo"><img id="photoimg" class="hidden" alt="Ditt bilde"><button class="btn ghost sm" id="photobtn" type="button">Last opp bilde</button><button class="btn ghost sm hidden" id="photorm" type="button">Fjern</button></div>
     <input type="file" id="photofile" accept="image/*" class="hidden">
     <div class="sp"></div>
@@ -827,14 +834,15 @@ function toast(t,act){const e=$('toast');e.textContent=t;e.style.pointerEvents=a
   e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>{e.classList.remove('on');e.style.pointerEvents='none'},act?4500:2200)}
 function saveP(){if(S.set('profil',P))$('saved').textContent='Lagret';else toast('Kunne ikke lagre – lagringsplassen er full');drawMeter()}
 function completeness(){const has=v=>!!String(v||'').trim();
-  const parts=[[P.fag&&P.fag.length,25,'lærefag'],[has(P.navn),10,'navn'],[has(P.tlf)||has(P.epost),10,'telefon eller e-post'],[/^\d{4}$/.test(P.post||''),5,'postnummer'],
-    [has(P.cv),25,'CV'],[has(P.erf),10,'erfaring'],[has(P.om),5,'om meg'],[has(P.skole),5,'skole'],[!!PHOTO,5,'bilde']];
-  return {pct:parts.reduce((s,p)=>s+(p[0]?p[1]:0),0),miss:parts.filter(p=>!p[0]).map(p=>p[2])}}
-function drawMeter(){const m=$('meter');if(!m)return;const {pct,miss}=completeness();
-  m.innerHTML=`<span><b class="pct">${pct} %</b> ferdig</span><div class="bar"><i style="width:${pct}%"></i></div>`+(miss.length?`<span class="miss">Mangler ${esc(miss.slice(0,3).join(', '))}${miss.length>3?' m.m.':''}</span>`:'');
+  const must=[[P.fag&&P.fag.length,30,'fag'],[has(P.navn),20,'navn'],[has(P.tlf)||has(P.epost),20,'telefon eller e-post']];
+  const opt=[[has(P.cv),10,'CV'],[has(P.erf),6,'erfaring'],[has(P.om),5,'om meg'],[has(P.skole),3,'skole'],[/^\d{4}$/.test(P.post||''),3,'postnummer'],[!!PHOTO,3,'bilde']];
+  const all=must.concat(opt);
+  return {pct:all.reduce((s,p)=>s+(p[0]?p[1]:0),0),miss:must.filter(p=>!p[0]).map(p=>p[2]),opt:opt.filter(p=>!p[0]).map(p=>p[2])}}
+function drawMeter(){const m=$('meter');if(!m)return;const {pct,miss,opt}=completeness();
+  m.innerHTML=`<span><b class="pct">${pct} %</b> ferdig</span><div class="bar"><i style="width:${pct}%"></i></div>`+(miss.length?`<span class="miss">Mangler ${esc(miss.join(', '))}</span>`:`<span class="miss">Klar! ${opt.length?'Vil du ha enda bedre søknader, legg til '+esc(opt.slice(0,2).join(' og '))+'.':''}</span>`);
   drawPanelVals();const gt=$('go_top_row');if(gt)gt.classList.toggle('hidden',!P.fag.length)}
 function drawPanelVals(){if(!$('pv_fag'))return;
-  $('pv_fag').textContent=P.fag.length?P.fag.map(f=>FAG[f]).join(', '):'Ikke valgt';
+  $('pv_fag').textContent=P.fag.length?cap1(fagText()):'Ikke valgt';
   $('pv_om').textContent=(P.navn||'').trim()||'Ikke fylt ut';
   $('pv_cv').textContent=[(P.cv||'').trim()?'CV lagt inn':'Ingen CV',PHOTO?'bilde':''].filter(Boolean).join(' · ')}
 let FOLD=S.get('fold',{})||{};
@@ -905,27 +913,35 @@ function markSeen(no){if(SEEN.has(no))return;SEEN.add(no);S.set('seen',[...SEEN]
 function openCo(no){if(CBY[no])show('bedrift/'+no)}
 
 // ---------- profil ----------
-function fillProg(){$('p_prog').innerHTML='<option value="">Velg utdanningsprogram</option>'+PROGS.map(p=>`<option value="${p.c}">${esc(p.n)}</option>`).join('');$('p_prog').value=P.prog||''}
+function fillProg(){$('p_prog').innerHTML='<option value="">Velg …</option>'+PROGS.map(p=>`<option value="${p.c}">${esc(p.n)}</option>`).join('')+'<option value="_">Vet ikke – ta med alle fag</option>';$('p_prog').value=P.prog||(P.allFag?'_':'')}
 function fillVg2(){const p=PROGS.find(x=>x.c===P.prog);const s=$('p_vg2');
-  if(!p){s.innerHTML='<option value="">Velg program først</option>';s.disabled=true;return}
-  s.disabled=false;s.innerHTML='<option value="">Alle i programmet</option>'+p.v.filter(v=>!v.c.startsWith('X')).map(v=>`<option value="${v.c}">${esc(v.n)}</option>`).join('');s.value=P.vg2||''}
+  if(!p){s.innerHTML=P.allFag?'<option value="">Ikke nødvendig</option>':'<option value="">Velg Vg1 først</option>';s.disabled=true;return}
+  s.disabled=false;s.innerHTML='<option value="">Vet ikke ennå – alle i programmet</option>'+p.v.filter(v=>!v.c.startsWith('X')).map(v=>`<option value="${v.c}">${esc(v.n)}</option>`).join('');s.value=P.vg2||''}
+const cap1=s=>s?s[0].toUpperCase()+s.slice(1):s;
+function fagText(low){const n=P.fag.length;if(!n)return '';if(n>=Object.keys(FAG).length)return 'alle fag';if(n>3)return n+' fag';return P.fag.map(f=>low?fagLow(f):FAG[f]).join(', ')}
 function summ(list,none){return !list.length?none:list.length<=2?list.join(', '):list.slice(0,2).join(', ')+` +${list.length-2}`}
 function allowedFag(){if(P.allFag||!P.prog)return Object.keys(FAG).sort(byName);if(P.vg2&&VG2[P.vg2])return VG2[P.vg2].f.slice().sort(byName);return progFags(P.prog).sort(byName)}
 let fagQ='';
 function drawFag(keepFocus){const allowed=allowedFag();
   const list=allowed.filter(f=>!fagQ||FAG[f].toLowerCase().includes(fagQ));
-  $('p_fag').innerHTML=`<input class="mq" id="fagq" type="search" placeholder="Søk fag" value="${esc(fagQ)}" autocomplete="off">`+
+  $('p_fag').innerHTML=`<input class="mq" id="fagq" type="search" placeholder="Søk fag" value="${esc(fagQ)}" autocomplete="off"><button class="mbtn" type="button" id="fagsug">Vet ikke – ta med alle</button>`+
     list.map(f=>`<label><input type="checkbox" data-f="${f}" ${P.fag.includes(f)?'checked':''}> ${esc(FAG[f])} <small>${FAGN[f]}</small></label>`).join('')+
     (list.length?'':'<div class="meta" style="padding:8px">Ingen fag funnet</div>')+
     `<label class="sep"><input type="checkbox" id="allfag" ${P.allFag?'checked':''}> Vis fag fra alle programmer</label>`;
-  $('dd_fag').querySelector('summary').textContent=summ(P.fag.map(f=>FAG[f]),P.prog?'Velg fag':'Velg program først – eller søk fag her');
+  $('dd_fag').querySelector('summary').textContent=fagSumm();
   const q=$('fagq');q.oninput=()=>{fagQ=q.value.trim().toLowerCase();drawFag(true)};
   if(keepFocus){q.focus();q.setSelectionRange(q.value.length,q.value.length)}
-  $('allfag').onchange=e=>{P.allFag=e.target.checked;saveP();drawFag()};
-  $('p_fag').querySelectorAll('input[data-f]').forEach(ch=>ch.onchange=()=>{const f=ch.dataset.f;P.fag=ch.checked?[...new Set([...P.fag,f])]:P.fag.filter(x=>x!==f);saveP();$('dd_fag').querySelector('summary').textContent=summ(P.fag.map(f=>FAG[f]),'Velg fag')})}
+  $('allfag').onchange=e=>{P.allFag=e.target.checked;saveP();drawFag();if(!P.prog)fillProg(),fillVg2()};
+  $('fagsug').onclick=e=>{e.preventDefault();P.fag=allowedFag();saveP();drawFag();$('dd_fag').open=false;drawMeter();toast('Alle fag er med – du ser alle bedriftene')};
+  $('p_fag').querySelectorAll('input[data-f]').forEach(ch=>ch.onchange=()=>{const f=ch.dataset.f;P.fag=ch.checked?[...new Set([...P.fag,f])]:P.fag.filter(x=>x!==f);saveP();$('dd_fag').querySelector('summary').textContent=fagSumm()})}
+function fagSumm(){const al=allowedFag();if(P.fag.length>1&&P.fag.length>=al.length)return P.allFag||!P.prog?'Alle fag ('+P.fag.length+')':'Alle fag i programmet ('+P.fag.length+')';return P.fag.length>3?P.fag.length+' fag valgt':summ(P.fag.map(f=>FAG[f]),'Velg fag')}
 function drawInt(){$('p_int').innerHTML=Object.keys(INTERESTS).map(k=>`<label><input type="checkbox" data-k="${esc(k)}" ${P.int.includes(k)?'checked':''}> ${esc(k)}</label>`).join('');
   const sm=()=>{$('dd_int').querySelector('summary').textContent=summ(P.int,'Velg interesser')};sm();
   $('p_int').querySelectorAll('input').forEach(ch=>ch.onchange=()=>{const k=ch.dataset.k;P.int=ch.checked?[...new Set([...P.int,k])]:P.int.filter(x=>x!==k);saveP();sm()})}
+function suggestFag(){const al=allowedFag();let pool=al;const ws=(P.int||[]).map(k=>INTERESTS[k]&&INTERESTS[k].w).filter(Boolean);
+  if(ws.length){const m=al.filter(f=>ws.some(w=>w.test(FAG[f])));if(m.length)pool=m}
+  P.fag=pool.slice().sort((a,b)=>FAGN[b]-FAGN[a]).slice(0,3);saveP();drawFag();$('dd_fag').open=false;drawMeter();
+  toast(P.fag.length?(ws.length?'Forslag ut fra interessene dine – endre fritt':'Vi valgte fagene med flest bedrifter – endre fritt'):'Fant ingen fag')}
 function autoFag(){if(P.fag.length||!P.prog)return;const al=allowedFag();if(al.length)P.fag=[al.slice().sort((a,b)=>FAGN[b]-FAGN[a])[0]]}
 fillProg();fillVg2();
 $('p_fylke').innerHTML=fylkeOptions();$('p_fylke').onchange=e=>setFylke(e.target.value);
@@ -933,7 +949,7 @@ const FIELDS=['navn','fodt','tlf','epost','post','skole','status','forer','frava
 FIELDS.forEach(f=>{const e=$('p_'+f);if(P[f]!=null)e.value=P[f];e.addEventListener('input',()=>{
   let v=e.value;if(f==='post'||f==='fodt'||f==='fravaer'){const d=v.replace(/\D/g,'');if(d!==v){e.value=d;v=d}}
   P[f]=v;if(f==='cv'){cvKw();drawCv()}if(f==='erf')cvKw();saveP()})});
-$('p_prog').onchange=()=>{P.prog=$('p_prog').value;P.vg2='';P.fag=[];P.allFag=false;fagQ='';fillVg2();autoFag();drawFag();saveP()};
+$('p_prog').onchange=()=>{const v=$('p_prog').value;P.prog=v==='_'?'':v;P.allFag=v==='_';P.vg2='';P.fag=v==='_'?Object.keys(FAG):[];fagQ='';fillVg2();autoFag();drawFag();saveP()};
 $('p_vg2').onchange=()=>{P.vg2=$('p_vg2').value;P.fag=[];fagQ='';autoFag();drawFag();saveP()};
 document.addEventListener('click',e=>{document.querySelectorAll('details.dd[open]').forEach(d=>{if(!d.contains(e.target))d.open=false})});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('details.dd[open]').forEach(d=>d.open=false);const m=document.querySelector('.modal');if(m)m.remove()}});
@@ -1020,7 +1036,7 @@ function heroHtml(){const {days,year}=deadline();const n=sentCount(),goal=20;
 function render(reset){
   if(reset)shown=40;
   $('strip').innerHTML=heroHtml();drawNext();drawAdLinks();updateFilterBtn();
-  $('t_sub').textContent=P.fag.length?P.fag.map(f=>FAG[f]).join(', ')+' i '+FYN:'Velg fag under Profil';
+  $('t_sub').textContent=P.fag.length?cap1(fagText())+' i '+FYN:'Velg fag under Profil';
   document.querySelector('#f_view [data-v=saved]').textContent='Lagret'+(PICK.length?' ('+PICK.length+')':'');
   if(VIEW==='saved'){cur=PICK.map(no=>CBY[no]).filter(Boolean).map(c=>({c,...score(c)}));$('count').textContent='';$('top10').classList.add('hidden');$('more').classList.add('hidden');
     $('list').innerHTML=cur.length?cur.map(card).join(''):'<div class="empty">Ingen lagrede ennå. Trykk på bokmerket på en bedrift for å lagre den.</div>';bindCards();return}
@@ -1060,7 +1076,7 @@ function drawNext(){const items=[];
   rows.filter(([,x])=>needsFollow(x)).slice(0,2).forEach(([no,x])=>items.push([`Følg opp <b>${esc(shortName(CBY[no].name))}</b> – sendt for ${daysSince(x.d)} dager siden`,()=>openCo(no)]));
   const waiting=PICK.filter(no=>!DONE.includes((ST[no]||{}).s)).length;
   if(waiting)items.push([`${waiting} lagrede ${waiting===1?'bedrift venter':'bedrifter venter'} på søknad`,()=>show('send')]);
-  const {pct}=completeness();if(pct<80)items.push([`Gjør ferdig profilen (${pct} %) – da blir søknadene bedre`,()=>show('profil')]);
+  const {miss}=completeness();if(miss.length)items.push([`Gjør ferdig profilen – mangler ${miss.join(', ')}`,()=>show('profil')]);
   const list=items.slice(0,3);
   if($('h_todo'))$('h_todo').classList.toggle('hidden',!list.length);
   const box=$('nextsteps');box.innerHTML=list.map((it,i)=>`<div class="step" role="button" tabindex="0" data-i="${i}"><span>${it[0]}</span><span class="go">›</span></div>`).join('');
@@ -1197,7 +1213,7 @@ const CL=(window.claude&&window.claude.use)?window.claude:null;
 const SAMPLE=CL?CL.use('sample').catch(()=>null):Promise.resolve(null);
 const DLS=CL?CL.use('downloads').catch(()=>null):Promise.resolve(null);
 const MCP=CL?CL.use('mcp').catch(()=>null):Promise.resolve(null);
-const STATUSNAME={vg2:'går Vg2 nå',ferdig:'har fullført Vg2',voksen:'er voksen søker / praksiskandidat'};
+const STATUSNAME={vg2:'går Vg2 nå',ferdig:'har fullført Vg2',voksen:'er voksen søker / praksiskandidat',annet:'ønsker meg læreplass'};
 const vg2Name=()=>P.vg2&&VG2[P.vg2]&&!P.vg2.startsWith('X')?VG2[P.vg2].n:(P.prog?progName(P.prog):'videregående');
 let genCtl=null;
 function fagFor(c){return c.fag.find(f=>P.fag.includes(f))||c.fag[0]}
@@ -1226,7 +1242,7 @@ let tplN=0;
 function templateLetter(c){const f=fagFor(c);const nm=(P.navn||'').trim()||'[Navnet ditt]';const fag=fagLow(f);const short=shortName(c.name);
   const fr=parseInt(P.fravaer,10);const ints=P.int.map(k=>k.replace(/ \(.*\)$/,'').toLowerCase());const big=(c.emp||0)>=100;const prog=vg2Name();
   const where=P.skole?` på ${P.skole.trim()}`:'';
-  const statusTxt={vg2:`går ${prog}${where}`,ferdig:`har fullført ${prog}${where}`,voksen:`har bakgrunn fra ${prog}`}[P.status||'vg2'];
+  const statusTxt={vg2:`går ${prog}${where}`,ferdig:`har fullført ${prog}${where}`,voksen:`har bakgrunn fra ${prog}`,annet:`har lyst til å bli lærling`}[P.status||'vg2']||`går ${prog}${where}`;
   const intro=[`Jeg heter ${nm} og ${statusTxt}. Jeg søker læreplass i ${fag} hos ${short}, og dere er et av stedene jeg helst vil lære faget.`,
     `Mitt navn er ${nm}, og jeg ${statusTxt}. Nå er jeg klar for neste steg, og jeg vil gjerne ta læretiden min i ${fag} hos ${short}.`,
     `Jeg er ${nm}, og jeg søker læreplass i ${fag}. Jeg ${statusTxt}, og jeg vet at dette er faget jeg vil jobbe med – ${short} er et sted jeg tror jeg kan lære mye.`];
@@ -1598,8 +1614,8 @@ function renderHome(){
     }
     return}
   main.classList.remove('hidden');
-  const cp=completeness().pct;
-  top.innerHTML=`<h1 class="hello">${greet()}</h1><p class="sub" style="margin:0">Læreplass i ${esc(P.fag.map(f=>fagLow(f)).join(', '))} · ${esc(FYN)}</p><button class="btn hprof${cp>=80?' ghost':''}" type="button" id="h_prof">${cp>=80?'Endre profilen':'Fyll ut profilen ('+cp+' %)'}</button>`;
+  const cc=completeness(),cp=cc.pct,cdone=!cc.miss.length;
+  top.innerHTML=`<h1 class="hello">${greet()}</h1><p class="sub" style="margin:0">Læreplass i ${esc(fagText(true))} · ${esc(FYN)}</p><button class="btn hprof${cdone?' ghost':''}" type="button" id="h_prof">${cdone?'Endre profilen':'Fyll ut profilen ('+cp+' %)'}</button>`;
   $('h_prof').onclick=()=>show('profil');
   $('strip').innerHTML=heroHtml();drawNext();
   const best=[];for(const c of C){const sc=score(c);if(sc.hit.length&&!DONE.includes((ST[c.no]||{}).s))best.push({c,...sc})}

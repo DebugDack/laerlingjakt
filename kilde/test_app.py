@@ -83,6 +83,7 @@ try:
                 check(f"{tag} kort på hjem åpner bedrift", ev("() => !document.getElementById('detalj').classList.contains('hidden')"))
                 ev("() => show('profil')")
                 F.select_option("#p_prog", cfg["prog"])
+                ev("() => document.querySelectorAll('#profil details.fold').forEach(d=>d.open=true)")
                 if cfg["vg2"]:
                     F.select_option("#p_vg2", cfg["vg2"])
                 auto = ev("() => P.fag.slice()")
