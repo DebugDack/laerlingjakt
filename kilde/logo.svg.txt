@@ -1,0 +1,1 @@
+<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Lærlingjakt"><rect width="40" height="40" rx="10" fill="#135c3e"/><text x="19" y="28.6" text-anchor="middle" font-family="'Schibsted Grotesk',system-ui,sans-serif" font-weight="800" font-size="26" fill="#ffffff">æ</text><circle cx="31.5" cy="10.5" r="3.4" fill="#b7df74"/></svg>
