@@ -724,7 +724,7 @@ details.panel>summary{padding:20px 2px;min-height:64px}
     <div class="setrow"><div class="t"><b>Slett alle data</b><span class="meta">Profil, CV, bilde og søknader på denne enheten</span></div>
       <button class="btn ghost sm" id="reset" type="button" style="color:var(--warn)">Slett alt</button></div>
   </div>
-  <details class="panel" style="margin-top:24px"><summary><h3>Om dataene</h3></summary><div class="pbody meta">Alle aktive godkjente lærebedrifter i hele Norge, i alle lærefag, fra Udirs Nasjonalt lærebedriftsregister. Telefon, e-post, nettside og antall ansatte fra Brønnøysundregistrene. Antall lærlinger og opplæringskontor fra utdanning.no finnes foreløpig bare for Oslo. Hentet 28. desember 2026. At en bedrift er godkjent betyr at den kan ta inn lærling – ikke at den har ledig plass i år.</div></details>
+  <details class="panel" style="margin-top:24px"><summary><h3>Om dataene</h3></summary><div class="pbody meta">Alle aktive godkjente lærebedrifter i hele Norge, i alle lærefag, fra Udirs Nasjonalt lærebedriftsregister. Telefon, e-post, nettside og antall ansatte fra Brønnøysundregistrene. Antall lærlinger og opplæringskontor fra utdanning.no finnes foreløpig bare for Oslo. Hentet 28. desember 2026. At en bedrift er godkjent betyr at den kan ta inn lærling – ikke at den har ledig plass i år. <a href="personvern.html">Personvern og dine data</a>.</div></details>
 </section>
 </main>
 <p class="bizfoot" id="bizlink">Er du lærebedrift? <a href="bedrift.html">Se søkerne og statistikken deres</a></p>
@@ -848,7 +848,30 @@ let FOLD=S.get('fold',{})||{};
 function initFolds(root,defaults){(root||document).querySelectorAll('details.panel[data-fold]').forEach(d=>{const k=d.dataset.fold;
   const def=defaults&&k in defaults?defaults[k]:d.hasAttribute('open');d.open=k in FOLD?!!FOLD[k]:def;
   d.addEventListener('toggle',()=>{FOLD[k]=d.open;S.set('fold',FOLD)})})}
-function setST(no,patch){const cur={...(ST[no]||{}),...patch};const empty=!cur.s&&!cur.n&&!cur.letter&&!cur.mail;if(empty)delete ST[no];else ST[no]=cur;S.set('status',ST)}
+function setST(no,patch){const prev=(ST[no]||{}).s||'';const cur={...(ST[no]||{}),...patch};const empty=!cur.s&&!cur.n&&!cur.letter&&!cur.mail;if(empty)delete ST[no];else ST[no]=cur;S.set('status',ST);if('s' in patch&&(patch.s||'')!==prev)cloudSt(no,prev,patch.s||'')}
+// ---------- sky (Supabase): søknader, visninger og merke ----------
+const CLOUD=(()=>{let cl=null;try{cl=window.LJCloud?LJCloud('lj_sb'):null}catch(e){}
+  const apps=S.get('cloud',{}),done=new Set(),open={};let profLoaded=false;
+  const ok=no=>!!cl&&/^\d{9}$/.test(String(no));
+  const demo=()=>DEMO||(P.navn||'').trim()==='Test Testesen';
+  const fagFor=c=>{const h=c.fag.find(f=>(P.fag||[]).includes(f))||c.fag[0];return FAG[h]||null};
+  const clip=(s,n)=>{s=String(s||'').trim();return s?s.slice(0,n):null};
+  return {
+    ev(no,kind){if(!ok(no)||demo())return;const k=kind+no;if(done.has(k))return;done.add(k);
+      cl.rest('events',{method:'POST',auth:'anon',headers:{Prefer:'return=minimal'},body:{org_no:String(no),kind}}).catch(()=>{})},
+    async apply(no){if(!ok(no)||demo()||apps[no])return;const c=CBY[no];if(!c)return;const st=ST[no]||{};
+      try{const r=await cl.rest('applications?on_conflict=student_id,org_no&select=id',{method:'POST',auth:'anon',headers:{Prefer:'return=representation,resolution=ignore-duplicates'},
+        body:{org_no:String(no),company_name:clip(c.name,200),fag:fagFor(c),student_name:clip(P.navn,120),student_email:clip(P.epost,200),student_phone:clip(P.tlf,40),school:clip(P.skole,120),letter:clip(st.letter,8000)}});
+        if(Array.isArray(r)&&r[0]&&r[0].id){apps[no]=r[0].id;S.set('cloud',apps)}}catch(e){}},
+    outcome(no,o){const id=apps[no];if(!cl||!id)return;cl.rpc('set_outcome',{p_id:id,p_outcome:o},{auth:'anon'}).catch(()=>{})},
+    async forget(){if(!cl)return;try{if(cl.user())await cl.rpc('delete_me',{},{timeout:6000})}catch(e){}cl.clear()},
+    loadProfiles(){if(!cl||profLoaded)return;profLoaded=true;
+      cl.rest('company_profiles?select=org_no,places,deadline&open=eq.true',{auth:false}).then(r=>{(r||[]).forEach(p=>open[p.org_no]=p);if(detailNo)CLOUD.badge(detailNo)}).catch(()=>{})},
+    badge(no){const p=open[no],f=document.querySelector('#d_body .facts');if(!p||!f||f.querySelector('.open'))return;
+      f.insertAdjacentHTML('afterbegin',`<span class="pill g open">Tar inn lærlinger nå${p.places?' · '+p.places+(p.places==1?' plass':' plasser'):''}</span>`)}
+  }})();
+function cloudSt(no,prev,s){try{if(s==='sendt'&&!DONE.includes(prev))CLOUD.apply(no);else if(s==='ja'||s==='nei')CLOUD.outcome(no,s==='ja'?'fikk':'ikke');else if(prev==='ja'||prev==='nei')CLOUD.outcome(no,'')}catch(e){}}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#d_body .cacts a, #d_body dl.kv a');if(a&&detailNo&&!/google\.[a-z]+\/maps/.test(a.href))CLOUD.ev(detailNo,'contact')},true);
 
 // ---------- tema ----------
 function applyTheme(t){const dark=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);
@@ -1147,7 +1170,7 @@ function renderDetail(no){
      <button class="btn" id="d_send" type="button">Åpne e-post</button>
      <button class="btn ghost" id="d_pdf" type="button">Last ned PDF</button>
     </div>
-    <p class="meta" style="margin:12px 0 0">Last ned PDF-en (søknad${CVPDF||P.cv?' + CV':''}${PHOTO?' + bilde':''}), trykk «Åpne e-post» og legg den ved. Les alltid gjennom før du sender.${!(CVPDF||P.cv)?' <b>Tips: last opp CV under Profil.</b>':''}</p>
+    <p class="meta" style="margin:12px 0 0">Last ned PDF-en (søknad${CVPDF||P.cv?' + CV':''}${PHOTO?' + bilde':''}), trykk «Åpne e-post» og legg den ved. Les alltid gjennom før du sender. Søknader du sender lagres også hos Lærlingjakt, så bedriften kan se dem. <a href="personvern.html">Personvern</a>.${!(CVPDF||P.cv)?' <b>Tips: last opp CV under Profil.</b>':''}</p>
    </div></details>
    <details class="panel" data-fold="d_prep"><summary><h3>Forbered deg</h3><span class="val">Ringemanus og intervju</span></summary><div class="pbody">
     <p class="meta" style="margin:0 0 12px">Mange bedrifter ansetter den som tar kontakt selv.</p>
@@ -1168,6 +1191,7 @@ function renderDetail(no){
   $('d_mail').oninput=e=>setST(c.no,{mail:e.target.value.trim()});
   $('d_copy').onclick=async()=>{try{await navigator.clipboard.writeText($('d_letter').value);toast('Kopiert')}catch(e){$('d_letter').select();toast('Marker teksten og kopier')}};
   $('d_send').onclick=()=>sendMail(c);
+  CLOUD.ev(c.no,'view');CLOUD.badge(c.no);
   $('d_pdf').onclick=()=>downloadPdf(c);
   $('d_st').onchange=e=>{setStatus(c.no,e.target.value);$('d_stv').textContent=e.target.value?stName(e.target.value):'Ingen status';$('d_upd').textContent='Sist endret '+fmtDate(today())};
   $('d_note').oninput=e=>{setST(c.no,{n:e.target.value,d:today()})};
@@ -1387,7 +1411,7 @@ $('bk_file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
     S.set('profil',p);S.set('status',j.ST&&typeof j.ST==='object'?j.ST:{});S.set('pick',Array.isArray(j.PICK)?j.PICK:[]);
     if(photo)S.set('photo',photo);else S.del('photo');if(cvpdf)S.set('cvpdf',cvpdf);else S.del('cvpdf');
     toast('Kopi hentet – laster inn på nytt');setTimeout(()=>{location.hash='';location.reload()},800)}catch(err){toast('Fila er ikke en gyldig kopi')}};
-$('reset').onclick=()=>confirmModal('Slette alle data?','Profil, CV, bilde, søknader og notater på denne enheten slettes. Dette kan ikke angres. Ta gjerne en kopi først.','Slett alt',()=>{['profil','status','pick','photo','cvpdf','seen'].forEach(k=>S.del(k));toast('Alt er slettet');setTimeout(()=>{location.hash='';location.reload()},600)});
+$('reset').onclick=()=>confirmModal('Slette alle data?','Profil, CV, bilde, søknader og notater på denne enheten slettes. Dette kan ikke angres. Ta gjerne en kopi først.','Slett alt',async()=>{toast('Sletter …');await CLOUD.forget();['profil','status','pick','photo','cvpdf','seen','cloud'].forEach(k=>S.del(k));toast('Alt er slettet');setTimeout(()=>{location.hash='';location.reload()},600)});
 function confirmModal(title,text,okTxt,onOk){const m=document.createElement('div');m.className='modal';
   m.innerHTML=`<div class="card" role="dialog" aria-modal="true"><h2>${esc(title)}</h2><p class="sub">${esc(text)}</p><div class="row"><button class="btn" id="cm_ok" type="button">${esc(okTxt)}</button><button class="btn ghost" id="cm_no" type="button">Avbryt</button></div></div>`;
   document.body.appendChild(m);m.onclick=e=>{if(e.target===m)m.remove()};m.querySelector('#cm_no').onclick=()=>m.remove();m.querySelector('#cm_ok').onclick=()=>{m.remove();onOk()}}
@@ -1458,7 +1482,7 @@ function confirmBulk(mode){
   if(!ready.length){toast(noMail?'Legg inn e-postadresser først':'Alle er allerede sendt');return}
   const m=document.createElement('div');m.className='modal';
   m.innerHTML=`<div class="card" role="dialog" aria-modal="true"><h2>${mode==='send'?'Sende':'Lage utkast til'} ${ready.length} ${ready.length===1?'søknad':'søknader'}?</h2>
-   <p class="sub">${mode==='send'?'Disse sendes nå fra Gmail-kontoen din, hver med søknad og CV som PDF.':'Disse legges som utkast i Gmail med PDF vedlagt.'}${noMail?` ${noMail} uten e-post hoppes over.`:''} Søknader som ikke er skrevet ennå, skrives først.${!(CVPDF||(P.cv||'').trim())?' <b class="bad">Du har ikke lastet opp CV – den kommer ikke med.</b>':''}</p>
+   <p class="sub">${mode==='send'?'Disse sendes nå fra Gmail-kontoen din, hver med søknad og CV som PDF.':'Disse legges som utkast i Gmail med PDF vedlagt.'}${noMail?` ${noMail} uten e-post hoppes over.`:''} Søknader som ikke er skrevet ennå, skrives først. Søknadene lagres også hos Lærlingjakt, så bedriftene kan se dem (<a href="personvern.html">personvern</a>).${!(CVPDF||(P.cv||'').trim())?' <b class="bad">Du har ikke lastet opp CV – den kommer ikke med.</b>':''}</p>
    <div class="mlist">${ready.map(c=>`<div><b>${esc(c.name)}</b><br><span class="meta">${esc(mailOf(c))}</span></div>`).join('')}</div>
    <label class="chk"><input type="checkbox" id="m_ok"> Jeg har sjekket adressene${mode==='send'?' og lest søknadene':''}</label>
    <div class="sp"></div><div class="row"><button class="btn" id="m_go" type="button" disabled>${mode==='send'?'Send nå':'Lag utkast'}</button><button class="btn ghost" id="m_no" type="button">Avbryt</button></div></div>`;
@@ -1610,8 +1634,10 @@ if(DEMO_ON){try{const c=document.createElement('canvas');c.width=300;c.height=37
   PHOTO=c.toDataURL('image/jpeg',.85);S.set('photo',PHOTO);drawPhoto()}catch(e){}}
 if(S.get('demo_done',null)&&P.navn==='Test Testesen'){const n=document.createElement('div');n.className='note';n.style.marginBottom='14px';
   n.innerHTML='Dette er <b>oppdiktet testdata</b>. Slett den under Innstillinger → «Slett alt».';$('profil').insertBefore(n,$('profil').children[2])}
+try{CLOUD.loadProfiles()}catch(e){}
 (()=>{const h=decodeURIComponent(location.hash.slice(1));if(h&&(SECTIONS.includes(h)||h.startsWith('bedrift/'))&&h!=='detalj')show(h,false);else show('hjem',false)})();
 </script>
+<script src="sb.js"></script>
 <script>
 (function(){
   var fy='03';try{var pp=JSON.parse(localStorage.getItem('lpe_profil')||'null');if(pp&&/^\d{2}$/.test(pp.fylke||''))fy=pp.fylke}catch(e){}

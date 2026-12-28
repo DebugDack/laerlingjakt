@@ -172,6 +172,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--muted);fon
     <form id="lf" novalidate>
       <div><label for="l_org">Organisasjonsnummer</label><input type="text" id="l_org" inputmode="numeric" autocomplete="off" placeholder="9 siffer" maxlength="11" aria-describedby="l_msg"></div>
       <div><label for="l_mail">E-post</label><input type="email" id="l_mail" autocomplete="email" placeholder="navn@bedrift.no"></div>
+      <div id="codewrap" class="hidden"><label for="l_code">Kode fra e-posten</label><input type="text" id="l_code" inputmode="numeric" maxlength="6" placeholder="6 siffer" autocomplete="one-time-code"><p class="meta" style="margin:6px 0 0"><button class="lnk" type="button" id="l_back" style="padding:0">Bruk en annen e-post</button> · <button class="lnk" type="button" id="l_resend" style="padding:0">Send ny kode</button></p></div>
       <button class="btn" type="submit" id="l_btn">Send meg en kode</button>
       <p class="msg" id="l_msg" role="status"></p>
     </form>
@@ -187,7 +188,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--muted);fon
 
 <!-- DASHBOARD -->
 <section id="v_dash" class="hidden">
-  <div class="demo"><span><b>Eksempel.</b> Tallene er oppdiktet. Ekte tall vises når bedriftskontoer åpner.</span><span class="sp"></span><button class="btn ghost sm" type="button" id="d_reset">Nullstill eksempelet</button></div>
+  <div class="demo" id="demobar"><span><b>Eksempel.</b> Tallene er oppdiktet. Ekte tall vises når bedriftskontoer åpner.</span><span class="sp"></span><button class="btn ghost sm" type="button" id="d_reset">Nullstill eksempelet</button></div>
   <div class="top">
     <div class="coid"><div class="av" id="c_av"></div><div><h1 id="c_name"></h1><p class="sub" id="c_sub"></p></div></div>
     <span class="sp"></span>
@@ -255,6 +256,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--muted);fon
 <footer>Lærlingjakt · Data om lærebedrifter fra Udir (NLR) og Brønnøysundregistrene</footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="sb.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -264,7 +266,13 @@ try{const t=localStorage.getItem('lpe_theme');const dark=t?JSON.parse(t)==='dark
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
 
 /* ---------- eksempeldata (oppdiktet bedrift og søkere) ---------- */
-const CO={name:'Nordlys Elektro AS',sted:'Oslo',fag:['Elektrikerfaget','Automatiseringsfaget','Telekommunikasjonsmontørfaget']};
+const DEMO_CO={name:'Nordlys Elektro AS',sted:'Oslo',fag:['Elektrikerfaget','Automatiseringsfaget','Telekommunikasjonsmontørfaget']};
+let CO=DEMO_CO;
+let CB=null;try{CB=window.LJCloud?LJCloud('lj_sbb'):null}catch(e){}
+let MODE='demo',ORG='',STATS={30:{views:0,contacts:0},all:{views:0,contacts:0}};
+const real=()=>MODE==='real';
+const VW=()=>real()?STATS[PERIOD==='all'?'all':30].views:viewsFor(PERIOD==='all'?120:30);
+const CT=v=>real()?STATS[PERIOD==='all'?'all':30].contacts:Math.round(v*.31);
 const FIRST=['Jonas','Emma','Mathias','Nora','Elias','Sara','Oliver','Ingrid','Filip','Thea','Sander','Ida','Magnus','Maja','Aksel','Hedda','Henrik','Live','Tobias','Selma','Jakob','Frida','Kasper','Tiril'];
 const LAST=['Hansen','Johansen','Olsen','Larsen','Andersen','Pedersen','Nilsen','Kristiansen','Jensen','Karlsen','Berg','Haugen','Dahl','Lie','Moen','Bakken'];
 const SKOLE=['Kuben vgs','Etterstad vgs','Sogn vgs','Skedsmo vgs','Rud vgs','Bjørkelangen vgs'];
@@ -284,29 +292,73 @@ function makeApps(){
   return out.sort((a,b)=>b.t-a.t);
 }
 function viewsFor(days){const r=rng(days===30?7:9);let v=0;for(let i=0;i<days;i++)v+=18+Math.floor(r()*22);return v}
-const DEF_PROF={open:true,n:2,dl:'2027-03-01',fag:[CO.fag[0],CO.fag[1]],desc:'Vi er 40 ansatte som jobber med elektroinstallasjon i bolig og næringsbygg i Oslo og omegn. Som lærling får du egen fadder og er med ut på oppdrag fra første uke.',mail:'post@eksempel.no',tlf:'22 00 00 00'};
+const DEF_PROF={open:true,n:2,dl:'2027-03-01',fag:[DEMO_CO.fag[0],DEMO_CO.fag[1]],desc:'Vi er 40 ansatte som jobber med elektroinstallasjon i bolig og næringsbygg i Oslo og omegn. Som lærling får du egen fadder og er med ut på oppdrag fra første uke.',mail:'post@eksempel.no',tlf:'22 00 00 00'};
 
 const DATA_V=2;
 let APPS=S.get('v',0)===DATA_V&&S.get('apps',null)||makeApps();S.set('v',DATA_V);
 if(!Array.isArray(APPS)||APPS.some(a=>!a||!a.tlf||!a.mail||!STAT[a.st]))APPS=makeApps();
 let PROF=Object.assign({},DEF_PROF,S.get('prof',{}));
 let PERIOD='30',FILT='alle',QS='',OPEN='';
-const saveApps=()=>S.set('apps',APPS);
+const saveApps=()=>{if(!real())S.set('apps',APPS)};
 
 /* ---------- innlogging ---------- */
 function orgOk(n){if(!/^\d{9}$/.test(n))return false;const w=[3,2,7,6,5,4,3,2];let s=0;for(let i=0;i<8;i++)s+=w[i]*+n[i];let k=11-s%11;if(k===11)k=0;return k!==10&&k===+n[8]}
 function lmsg(m,err){$('l_msg').textContent=m;$('l_msg').classList.toggle('err',!!err)}
-$('lf').onsubmit=e=>{
+let STEP=1,LMAIL='',LORG='';
+function busy(on,txt){const b=$('l_btn');b.disabled=on;if(txt)b.textContent=txt}
+function errMsg(e){const m=String(e&&e.message||'');
+  if(e&&e.name==='AbortError'||/Failed to fetch|NetworkError|Load failed/i.test(m))return 'Fikk ikke kontakt. Sjekk nettet og prøv igjen.';
+  if(e&&e.status===429||/rate limit|security purposes/i.test(m))return 'For mange forsøk. Vent et minutt og prøv igjen.';
+  if(/expired|invalid|otp/i.test(m)||e&&e.code==='otp_expired')return 'Koden er feil eller har gått ut. Be om en ny kode.';
+  if(e&&e.code==='P0001')return m;
+  return 'Noe gikk galt. Prøv igjen om litt.'}
+function toStep(n){STEP=n;$('codewrap').classList.toggle('hidden',n!==2);$('l_org').disabled=$('l_mail').disabled=n===2;
+  busy(false,n===2?'Logg inn':'Send meg en kode');if(n===2)setTimeout(()=>$('l_code').focus(),50)}
+async function sendCode(){busy(true,'Sender …');try{await CB.otp(LMAIL);toStep(2);lmsg('Vi har sendt en kode til '+LMAIL+'. Sjekk også søppelposten.')}catch(err){busy(false);lmsg(errMsg(err),1)}}
+$('lf').onsubmit=async e=>{
   e.preventDefault();
-  const org=$('l_org').value.replace(/\s/g,''),mail=$('l_mail').value.trim();
+  if(STEP===2){const code=$('l_code').value.replace(/\D/g,'');if(code.length!==6){lmsg('Koden har 6 siffer.',1);$('l_code').focus();return}
+    busy(true,'Logger inn …');
+    try{await CB.verify(LMAIL,code)}catch(err){busy(false,'Logg inn');lmsg(errMsg(err),1);return}
+    try{const r=await CB.rpc('claim_company',{p_org:LORG});
+      if(r&&r.verified){await enterReal(LORG);toStep(1);$('l_code').value='';lmsg('');return}
+      busy(false,'Logg inn');toStep(1);
+      lmsg('Vi fant '+(r&&r.name||'bedriften')+', men '+LMAIL+' står ikke registrert på den. Logg inn med e-posten som står i Brønnøysundregistrene, eller en adresse på bedriftens eget domene.',1)}
+    catch(err){busy(false,'Logg inn');lmsg(errMsg(err),1)}
+    return}
+  const org=$('l_org').value.replace(/\s/g,''),mail=$('l_mail').value.trim().toLowerCase();
   if(!/^\d{9}$/.test(org)){lmsg('Organisasjonsnummeret må være 9 siffer.',1);$('l_org').focus();return}
   if(!orgOk(org)){lmsg('Det finnes ikke noe organisasjonsnummer som dette. Sjekk sifrene.',1);$('l_org').focus();return}
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){lmsg('Skriv inn en gyldig e-postadresse.',1);$('l_mail').focus();return}
-  lmsg('Takk! Bedriftskontoer åpner snart. Inntil da kan du se eksempel-dashbordet.');
+  if(!CB){lmsg('Innlogging fungerer ikke her. Gå til laerlingjakt.no/bedrift.html.',1);return}
+  LORG=org;LMAIL=mail;sendCode();
 };
+$('l_back').onclick=()=>{toStep(1);lmsg('');$('l_mail').focus()};
+$('l_resend').onclick=()=>{if(LMAIL)sendCode()};
+$('l_code').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);if($('l_msg').classList.contains('err'))lmsg('')});
+const titleCase=s=>String(s||'').toLowerCase().replace(/(^|[\s\-\/])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
+async function enterReal(org){
+  const mine=await CB.rpc('my_companies',{});const m=(mine||[]).find(x=>x.org_no===org&&x.verified);if(!m)throw Object.assign(new Error('Ingen tilgang til denne bedriften.'),{code:'P0001'});
+  CO={name:m.name,sted:'',fag:[]};ORG=org;
+  try{const d=await (await fetch('data/f'+(m.fylke||'03')+'.json')).json();const row=(d.co||[]).find(r=>String(r[0])===org);
+    if(row){CO.fag=(row[2]||[]).map(f=>d.fag[f]&&d.fag[f][0]||f).filter(Boolean);const mm=/\d{4}\s+(.+)$/.exec(row[3]||'');CO.sted=mm?titleCase(mm[1]):(d.fyn||'')}else CO.sted=d.fyn||''}catch(e){}
+  await loadReal();if(!CO.fag.length)CO.fag=(PROF.fag||[]).slice();MODE='real';S.set('in','real');S.set('org',org);open();
+}
+async function loadReal(){
+  const [rows,s30,sAll,prof]=await Promise.all([
+    CB.rest('applications?org_no=eq.'+ORG+'&select=id,fag,student_name,student_email,student_phone,school,letter,status,created_at&order=created_at.desc&limit=1000'),
+    CB.rpc('company_stats',{p_org:ORG,p_days:30}),CB.rpc('company_stats',{p_org:ORG,p_days:400}),
+    CB.rest('company_profiles?org_no=eq.'+ORG+'&select=*')]);
+  APPS=(rows||[]).map(r=>({id:r.id,name:(r.student_name||'').trim()||'Uten navn',fag:r.fag||'',skole:r.school||'',t:Date.parse(r.created_at),st:STAT[r.status]?r.status:'ny',mail:r.student_email||'',tlf:r.student_phone||'',letter:r.letter||''}));
+  STATS={30:{views:+(s30&&s30.views)||0,contacts:+(s30&&s30.contacts)||0},all:{views:+(sAll&&sAll.views)||0,contacts:+(sAll&&sAll.contacts)||0}};
+  const p=(prof||[])[0];
+  PROF=p?{open:!!p.open,n:p.places||0,dl:p.deadline||'',fag:p.fag||[],desc:p.description||'',mail:p.contact_mail||'',tlf:p.contact_tlf||''}
+        :{open:false,n:0,dl:'',fag:CO.fag.length===1?CO.fag.slice():[],desc:'',mail:'',tlf:''};
+}
 $('l_org').addEventListener('input',e=>{const d=e.target.value.replace(/\D/g,'').slice(0,9);e.target.value=d.replace(/(\d{3})(?=\d)/g,'$1 ');if($('l_msg').classList.contains('err'))lmsg('')});
-$('l_demo').onclick=()=>{S.set('in',true);open()};
-$('logout').onclick=()=>{S.del('in');$('v_dash').classList.add('hidden');$('v_login').classList.remove('hidden');$('logout').classList.add('hidden');scrollTo(0,0)};
+$('l_demo').onclick=()=>{toDemo();S.set('in',true);open()};
+function toDemo(){MODE='demo';ORG='';CO=DEMO_CO;APPS=S.get('v',0)===DATA_V&&S.get('apps',null)||makeApps();if(!Array.isArray(APPS)||APPS.some(a=>!a||!a.tlf||!a.mail||!STAT[a.st]))APPS=makeApps();PROF=Object.assign({},DEF_PROF,S.get('prof',{}));FILT='alle';QS='';OPEN=''}
+$('logout').onclick=async()=>{if(real()){try{await CB.signOut()}catch(e){}S.del('org')}toDemo();S.del('in');$('v_dash').classList.add('hidden');$('v_login').classList.remove('hidden');$('logout').classList.add('hidden');scrollTo(0,0)};
 $('d_reset').onclick=()=>{S.del('apps');S.del('prof');APPS=makeApps();PROF=Object.assign({},DEF_PROF);FILT='alle';QS='';$('s_q').value='';renderAll();fillProf();toast('Eksempelet er nullstilt')};
 
 /* ---------- dashbord ---------- */
@@ -318,7 +370,8 @@ const nf=n=>n.toLocaleString('nb-NO');
 function open(){
   $('v_login').classList.add('hidden');$('v_dash').classList.remove('hidden');$('logout').classList.remove('hidden');
   $('c_av').textContent=initials(CO.name.replace(' AS',''));$('c_name').textContent=CO.name;
-  $('c_sub').textContent='Eksempelbedrift · '+CO.sted;
+  $('c_sub').textContent=real()?'Org.nr. '+ORG.replace(/(\d{3})(?=\d)/g,'$1 ')+(CO.sted?' · '+CO.sted:''):'Eksempelbedrift · '+CO.sted;
+  $('demobar').classList.toggle('hidden',real());
   renderAll();fillProf();scrollTo(0,0);
 }
 function renderAll(){renderKpis();renderChart();renderFunnel();renderRecent();renderApps();
@@ -326,7 +379,7 @@ function renderAll(){renderKpis();renderChart();renderFunnel();renderRecent();re
 
 function renderKpis(){
   const A=APPS.filter(inPeriod),days=PERIOD==='all'?120:30;
-  const views=viewsFor(days),hired=A.filter(a=>a.st==='ansatt').length,iv=A.filter(a=>a.st==='intervju'||a.st==='ansatt').length;
+  const views=VW(),hired=A.filter(a=>a.st==='ansatt').length,iv=A.filter(a=>a.st==='intervju'||a.st==='ansatt').length;
   const prev=APPS.filter(a=>NOW-a.t>30*DAY&&NOW-a.t<=60*DAY).length;
   const diff=PERIOD==='30'&&prev?Math.round((A.length-prev)/prev*100):null;
   const k=[['Profilvisninger',nf(views),'Søkere som åpnet profilen deres',''],
@@ -348,10 +401,10 @@ function renderChart(){
 }
 function week(t){const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()+3-(d.getDay()+6)%7);const w1=new Date(d.getFullYear(),0,4);return 1+Math.round(((d-w1)/DAY-3+(w1.getDay()+6)%7)/7)}
 function renderFunnel(){
-  const A=APPS.filter(inPeriod),views=viewsFor(PERIOD==='all'?120:30),clicks=Math.round(views*.31);
+  const A=APPS.filter(inPeriod),views=VW(),clicks=CT(views),base=Math.max(1,views,clicks,A.length);
   const st=[['Så profilen',views],['Åpnet kontaktinfo',clicks],['Sendte søknad',A.length],['Intervju',A.filter(a=>a.st==='intervju'||a.st==='ansatt').length],['Ansatt',A.filter(a=>a.st==='ansatt').length]];
   $('funnel').innerHTML=st.map((x,i)=>{const pc=i&&st[i-1][1]?Math.round(x[1]/st[i-1][1]*100):null;
-    return `<div class="fr"><div class="t"><span>${x[0]}${pc!=null?`<span class="c">${pc} % av forrige</span>`:''}</span><b>${nf(x[1])}</b></div><div class="bar"><i style="width:${x[1]?Math.max(3,Math.sqrt(x[1]/views)*100):0}%"></i></div></div>`}).join('');
+    return `<div class="fr"><div class="t"><span>${x[0]}${pc!=null?`<span class="c">${pc} % av forrige</span>`:''}</span><b>${nf(x[1])}</b></div><div class="bar"><i style="width:${x[1]?Math.max(3,Math.sqrt(x[1]/base)*100):0}%"></i></div></div>`}).join('');
   const pf={};A.forEach(a=>pf[a.fag]=(pf[a.fag]||0)+1);const mx=Math.max(1,...Object.values(pf));
   $('perfag').innerHTML=Object.entries(pf).sort((a,b)=>b[1]-a[1]).map(x=>`<div class="fr"><div class="t"><span>${esc(x[0])}</span><b>${x[1]}</b></div><div class="bar"><i style="width:${x[1]/mx*100}%"></i></div></div>`).join('')||'<p class="meta">Ingen søkere i perioden.</p>';
   const ny=APPS.filter(a=>a.st==='ny').length;
@@ -359,12 +412,13 @@ function renderFunnel(){
 }
 const stHtml=s=>`<span class="st ${s}">${STAT[s]}</span>`;
 function renderRecent(){
+  if(!APPS.length){$('recent').innerHTML='<p class="meta" style="margin:0">Ingen søknader ennå. Når elever søker hos dere via Lærlingjakt, dukker de opp her.</p>';return}
   $('recent').innerHTML=APPS.slice(0,5).map(a=>`<div class="row click" role="button" tabindex="0" data-id="${a.id}"><span class="pa">${initials(a.name)}</span><div class="m"><b>${esc(a.name)}</b><span class="meta">${esc(a.fag)} · ${dfmt(a.t)}</span></div>${stHtml(a.st)}</div>`).join('');
   $('recent').querySelectorAll('.row').forEach(r=>{const go=()=>{FILT='alle';QS='';$('s_q').value='';OPEN=r.dataset.id;tab('s')};r.onclick=go;r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
 }
 const WHY=['dere jobber med mye av det jeg liker best – å feilsøke og få ting til å virke','jeg har hørt at dere er flinke til å følge opp lærlingene deres','jeg vil jobbe et sted der jeg får være med ut på oppdrag fra første dag','jeg hadde utplassering i en lignende bedrift og vil lære faget skikkelig'];
 const ME=['Jeg er pliktoppfyllende, møter presis og lærer fort.','Jeg er praktisk anlagt, liker å jobbe med hendene og gir meg ikke før ting fungerer.','Jeg har lite fravær, jobber godt i team og tar ansvar.'];
-function letter(a){const f=a.name.split(' ')[0],i=+a.id.slice(1);return `Hei!\n\nJeg heter ${a.name} og går Vg2 på ${a.skole}. Jeg søker læreplass i ${a.fag.toLowerCase()} hos ${CO.name}, fordi ${WHY[i%WHY.length]}.\n\n${ME[i%ME.length]} CV og karakterer ligger vedlagt.\n\nMed vennlig hilsen\n${f}`}
+function letter(a){if(real())return a.letter||'(Søkeren skrev ingen søknadstekst.)';const f=a.name.split(' ')[0],i=+a.id.slice(1);return `Hei!\n\nJeg heter ${a.name} og går Vg2 på ${a.skole}. Jeg søker læreplass i ${a.fag.toLowerCase()} hos ${CO.name}, fordi ${WHY[i%WHY.length]}.\n\n${ME[i%ME.length]} CV og karakterer ligger vedlagt.\n\nMed vennlig hilsen\n${f}`}
 function mailFor(a){const f=a.name.split(' ')[0],sig='\n\nMed vennlig hilsen\n'+CO.name;let s='Svar på søknad om læreplass – '+CO.name,b='Hei '+f+'!\n\nTakk for søknaden din om læreplass i '+a.fag.toLowerCase()+'.';
   if(a.st==='intervju'){s='Invitasjon til intervju – '+CO.name;b+=' Vi vil gjerne møte deg til en prat. Passer det for deg [dag] [dato] kl. [tid] hos oss?'}
   else if(a.st==='avslag'){b+=' Vi fikk mange gode søknader, og har dessverre ikke plass til deg denne gangen. Lykke til videre – du er velkommen til å søke igjen.'}
@@ -378,10 +432,10 @@ function renderApps(){
   $('s_cnt').textContent=L.length===APPS.length?APPS.length+' søkere':L.length+' av '+APPS.length+' søkere';
   $('apps').innerHTML=L.length?L.map(a=>`<div class="app${OPEN===a.id?' open':''}" data-id="${a.id}"><button type="button" aria-expanded="${OPEN===a.id}"><span class="pa">${initials(a.name)}</span><span class="m"><b>${esc(a.name)}</b><span class="meta">${esc(a.fag)} · ${esc(a.skole)} · ${dfmt(a.t)}</span></span>${stHtml(a.st)}<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
     <div class="body"><div class="letter">${esc(letter(a))}</div>
-    <div class="att"><button type="button" data-att>${ICON_DOC} CV.pdf</button><button type="button" data-att>${ICON_DOC} Karakterer.pdf</button></div>
-    <p class="meta" style="margin:0 0 14px">${esc(a.mail)} · ${esc(a.tlf.replace(/(\d{3})(\d{2})(\d{3})/,'$1 $2 $3'))}</p>
+    ${real()?'':`<div class="att"><button type="button" data-att>${ICON_DOC} CV.pdf</button><button type="button" data-att>${ICON_DOC} Karakterer.pdf</button></div>`}
+    <p class="meta" style="margin:0 0 14px">${[a.mail&&esc(a.mail),a.tlf&&esc(a.tlf.replace(/(\d{3})(\d{2})(\d{3})/,'$1 $2 $3'))].filter(Boolean).join(' · ')||'Ingen kontaktinfo oppgitt'}</p>
     <div class="acts"><a class="btn sm" data-mail href="${mailFor(a)}">${MAILLBL[a.st]||'Svar på e-post'}</a><label class="meta" style="margin:0;font-weight:500">Status <select data-st="${a.id}">${Object.entries(STAT).map(([k,l])=>`<option value="${k}"${a.st===k?' selected':''}>${l}</option>`).join('')}</select></label></div></div></div>`).join('')
-    :`<p class="empty">${q?'Ingen søkere passer søket.':'Ingen søkere med denne statusen.'}</p>`;
+    :`<p class="empty">${q?'Ingen søkere passer søket.':!APPS.length?'Ingen søknader ennå. Når elever søker hos dere via Lærlingjakt, dukker de opp her.':'Ingen søkere med denne statusen.'}</p>`;
   $('apps').querySelectorAll('.app>button').forEach(b=>b.onclick=()=>{const el=b.parentNode,on=!el.classList.contains('open');el.classList.toggle('open',on);b.setAttribute('aria-expanded',on);OPEN=on?el.dataset.id:'';
     const a=APPS.find(x=>x.id===el.dataset.id);if(on&&a.st==='ny')setSt(a,'lest',el,true)});
   $('apps').querySelectorAll('select[data-st]').forEach(s=>s.onchange=()=>{const a=APPS.find(x=>x.id===s.dataset.st);setSt(a,s.value,s.closest('.app'));
@@ -391,7 +445,8 @@ function renderApps(){
 }
 const ICON_DOC='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/></svg>';
 const MAILLBL={intervju:'Inviter til intervju',avslag:'Send svar',ansatt:'Send tilbud'};
-function setSt(a,st,el,quiet){a.st=st;saveApps();
+function setSt(a,st,el,quiet){const old=a.st;a.st=st;saveApps();
+  if(real())CB.rpc('set_application_status',{p_id:a.id,p_status:st}).catch(()=>{a.st=old;toast('Fikk ikke lagret statusen. Prøv igjen.');renderApps();renderKpis();renderFunnel();renderRecent();updNew()});
   const p=el.querySelector('.st');p.className='st '+st;p.textContent=STAT[st];el.querySelector('select').value=st;
   const m=el.querySelector('[data-mail]');m.href=mailFor(a);m.textContent=MAILLBL[st]||'Svar på e-post';
   renderKpis();renderFunnel();renderRecent();renderChart();updNew();updChips()}
@@ -434,12 +489,19 @@ $('p_fag').addEventListener('change',drawPrev);
 $('pf').onsubmit=e=>{e.preventDefault();const p=readProf();
   if(p.mail&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.mail)){toast('Sjekk e-postadressen');$('p_mail').focus();return}
   if(!p.fag.length){toast('Velg minst ett fag');return}
+  if(real()){const b=$('p_save');b.disabled=true;
+    CB.rest('company_profiles?on_conflict=org_no',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},
+      body:{org_no:ORG,open:p.open,places:p.n,deadline:p.dl||null,fag:p.fag,description:p.desc||null,contact_mail:p.mail||null,contact_tlf:p.tlf||null,updated_at:new Date().toISOString()}})
+      .then(()=>{PROF=p;renderFunnel();dirty();toast('Profilen er lagret')}).catch(()=>toast('Fikk ikke lagret. Prøv igjen.')).finally(()=>b.disabled=false);return}
   PROF=p;S.set('prof',p);renderFunnel();dirty();toast('Profilen er lagret')};
 addEventListener('beforeunload',e=>{if(!$('v_dash').classList.contains('hidden')&&dirty()){e.preventDefault();e.returnValue=''}});
 $('upg').onclick=()=>toast('Fremhevet kommer snart – dere står gratis så lenge');
 
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!$('t_o').classList.contains('hidden'))renderChart()},150)});
-if(S.get('in',false))open();
+(async()=>{const st=S.get('in',false);
+  if(st==='real'&&CB&&CB.user()&&!CB.user().anon&&S.get('org','')){
+    try{await enterReal(S.get('org',''));return}catch(e){S.del('in');S.del('org');if(e&&e.status===401)CB.clear()}}
+  else if(st)open()})();
 </script>
 </body>
 </html>
