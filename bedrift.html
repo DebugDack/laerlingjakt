@@ -173,7 +173,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--muted);fon
     <form id="lf" novalidate>
       <div><label for="l_org">Organisasjonsnummer</label><input type="text" id="l_org" inputmode="numeric" autocomplete="off" placeholder="9 siffer" maxlength="11" aria-describedby="l_msg"></div>
       <div><label for="l_mail">E-post</label><input type="email" id="l_mail" autocomplete="email" placeholder="navn@bedrift.no"></div>
-      <div id="codewrap" class="hidden"><label for="l_code">Kode fra e-posten</label><input type="text" id="l_code" inputmode="numeric" maxlength="6" placeholder="6 siffer" autocomplete="one-time-code"><p class="meta" style="margin:6px 0 0"><button class="lnk" type="button" id="l_back" style="padding:0">Bruk en annen e-post</button> · <button class="lnk" type="button" id="l_resend" style="padding:0">Send ny kode</button></p></div>
+      <div id="codewrap" class="hidden"><label for="l_code">Kode fra e-posten</label><input type="text" id="l_code" inputmode="numeric" maxlength="24" placeholder="Bare tall" autocomplete="one-time-code"><p class="meta" style="margin:6px 0 0"><button class="lnk" type="button" id="l_back" style="padding:0">Bruk en annen e-post</button> · <button class="lnk" type="button" id="l_resend" style="padding:0">Send ny kode</button></p></div>
       <button class="btn" type="submit" id="l_btn">Send meg en kode</button>
       <p class="msg" id="l_msg" role="status"></p>
     </form>
@@ -331,7 +331,7 @@ function waitMsg(r){r=r||{};return 'Vi fant '+(r.name||'bedriften')+', men '+LMA
    :'Vi må bekrefte at du jobber der først. Skriv gjerne til kontakt@laerlingjakt.no.')}
 $('lf').onsubmit=async e=>{
   e.preventDefault();
-  if(STEP===2){const code=$('l_code').value.replace(/\D/g,'');if(code.length!==6){lmsg('Koden har 6 siffer.',1);$('l_code').focus();return}
+  if(STEP===2){const code=$('l_code').value.replace(/\D/g,'');if(code.length<6){lmsg('Skriv inn hele koden fra e-posten.',1);$('l_code').focus();return}
     busy(true,'Logger inn …');
     try{await CB.verify(LMAIL,code)}catch(err){busy(false,'Logg inn');lmsg(errMsg(err),1);return}
     try{const r=await CB.rpc('claim_company',{p_org:LORG});
@@ -349,7 +349,7 @@ $('lf').onsubmit=async e=>{
 };
 $('l_back').onclick=()=>{toStep(1);lmsg('');$('l_mail').focus()};
 $('l_resend').onclick=()=>{if(LMAIL)sendCode()};
-$('l_code').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);if($('l_msg').classList.contains('err'))lmsg('')});
+$('l_code').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,10);if($('l_msg').classList.contains('err'))lmsg('')});
 const titleCase=s=>String(s||'').toLowerCase().replace(/(^|[\s\-\/])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
 async function enterReal(org){
   const mine=await CB.rpc('my_companies',{});const m=(mine||[]).find(x=>x.org_no===org&&x.verified);if(!m)throw Object.assign(new Error('Ingen tilgang til denne bedriften.'),{code:'P0001'});
