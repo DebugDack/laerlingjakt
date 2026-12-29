@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lærlingjakt statistikk</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1210);--bg2:light-dark(#f5f6f4,#171c19);--line:light-dark(#e6e8e5,#252c28);--text:light-dark(#18201b,#edf1ee);--muted:light-dark(#5f6a63,#9aa49e);--prim:light-dark(#135c3e,#6fd39b);--primInk:light-dark(#fff,#08180f);--soft:light-dark(#e8f2ec,#183025);--fline:light-dark(#c9cec9,#38413c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--prim);outline-offset:2px}
+header{border-bottom:1px solid var(--line)}
+header>div,main{max-width:1080px;margin:0 auto;padding-inline:20px}
+header>div{display:flex;align-items:center;gap:10px;height:60px}
+header svg{width:32px;flex:none}header b{font-weight:800;font-size:18px;letter-spacing:-.01em}
+.link{background:none;border:0;min-height:44px;padding:0 4px;color:var(--muted);cursor:pointer;font-size:15px}.link:hover{color:var(--text)}
+header .link{margin-left:auto}
+main{padding-block:20px 72px}
+#data{transition:opacity .15s}#data.wait{opacity:.5}
+h1{font-size:32px;line-height:1.1;letter-spacing:-.02em;margin:0}
+h2{font-size:20px;line-height:1.25;letter-spacing:-.01em;margin:0}
+h3{font-size:15px;margin:0 0 10px}
+p{margin:0}.sub{color:var(--muted);font-size:14px;margin-top:2px}
+.top{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between;margin-bottom:20px}
+.filters{display:flex;flex-wrap:wrap;gap:10px}
+.filters label,.login label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
+select,input{min-height:44px;padding:8px 12px;border:1px solid var(--fline);border-radius:10px;background:var(--bg);color:var(--text);font-size:16px;font-weight:400;width:100%}
+.filters label{width:200px}
+.seg{display:flex;border:1px solid var(--fline);border-radius:10px;overflow:hidden;align-self:end}
+.seg button{flex:1;background:none;border:0;min-height:42px;padding:0 14px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--prim);color:var(--primInk)}.seg button:focus-visible{outline-offset:-4px}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:28px}
+.kpis button{text-align:left;background:none;border:1px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start}
+.kpis button:hover:not(:disabled){border-color:var(--fline)}
+.kpis button[aria-pressed=true]{background:var(--soft);border-color:var(--prim)}
+.kpis button:disabled{cursor:default}
+.kpis span{font-size:14px;color:var(--muted);font-weight:500}
+.kpis b{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.kpis small{font-size:13px;line-height:1.35;color:var(--muted)}
+section{border-top:1px solid var(--line);padding-top:20px;margin-bottom:32px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px}
+.plot{position:relative;margin-top:14px}
+.plot svg{display:block;width:100%;height:250px;touch-action:pan-y}
+.plot text{fill:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+#tip{position:absolute;top:0;pointer-events:none;background:var(--text);color:var(--bg);border-radius:8px;padding:6px 10px;font-size:13px;line-height:1.35;white-space:nowrap}
+#tip b{display:block;font-size:16px}
+.bars{margin-top:12px}
+.bars>*{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;width:100%;padding:7px 0;background:none;border:0;text-align:left;font-size:15px;line-height:1.3}
+.bars>button{cursor:pointer;min-height:44px}.bars>button:hover span{text-decoration:underline;text-underline-offset:3px}
+.bars b{font-weight:600;font-variant-numeric:tabular-nums}
+.bars i{grid-column:1/-1;height:8px;border-radius:0 4px 4px 0;background:var(--bg2)}
+.bars i::before{content:"";display:block;height:100%;width:var(--w);border-radius:0 4px 4px 0;background:var(--prim)}
+.bars .no{color:var(--muted);font-weight:400}
+details{margin-top:12px}summary{cursor:pointer;color:var(--prim);font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center}
+summary::before{content:"+";width:18px}details[open]>summary::before{content:"–"}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;color:var(--muted)}th:first-child,td:first-child{text-align:left;padding-left:0;position:sticky;left:0;background:var(--bg);white-space:normal;min-width:104px}
+dl{margin:0;display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px 16px;font-size:15px}dt{font-weight:600}dd{margin:0;color:var(--muted);max-width:66ch}
+.empty{padding:48px 0;text-align:center;color:var(--muted)}.empty h2{color:var(--text);margin-bottom:4px}
+.login{max-width:400px;margin:40px auto}.login form{display:grid;gap:16px;margin-top:24px}.login .sub{font-size:16px}
+.btn{min-height:46px;border-radius:10px;border:0;background:var(--prim);color:var(--primInk);font-weight:700;cursor:pointer}
+@media(max-width:860px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.top>*{width:100%}.filters label{flex:1;width:auto}}
+@media(max-width:640px){.cols{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.filters label{flex:1 1 40%}.seg{flex:1 1 100%}.plot svg{height:210px}h3{margin-top:16px}dl{grid-template-columns:minmax(0,1fr);gap:0}dd{margin-bottom:10px}}
+</style>
+</head>
+<body>
+<header><div>
+<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#135c3e"/><text x="19" y="28.6" text-anchor="middle" font-family="'Schibsted Grotesk',system-ui,sans-serif" font-weight="800" font-size="26" fill="#fff">æ</text><circle cx="31.5" cy="10.5" r="3.4" fill="#b7df74"/></svg>
+<b>Lærlingjakt</b><button class="link" id="logout" hidden>Logg ut</button></div></header>
+<main>
+<div id="app" hidden>
+<div class="top"><div><h1>Statistikk</h1><p class="sub" id="range"></p></div>
+<div class="filters">
+<label for="f_fylke">Bedriftens fylke<select id="f_fylke"><option value="">Hele landet</option></select></label>
+<label for="f_fag">Fag<select id="f_fag"><option value="">Alle fag</option></select></label>
+<div class="seg" id="period" role="group" aria-label="Periode"><button data-d="30">30 dager</button><button data-d="91">3 måneder</button><button data-d="364">12 måneder</button></div>
+</div></div>
+<div id="few" class="empty" hidden><h2>For få elever til å vise tall</h2><p>Utvalget har færre enn fem elever. Velg et større område eller en lengre periode.</p></div>
+<p id="err" role="alert" class="empty" hidden></p>
+<div id="data">
+<div class="kpis" id="kpis" role="group" aria-label="Velg tall som vises under"></div>
+<section><h2 id="c_h"></h2><p class="sub" id="c_s"></p>
+<div class="plot"><svg id="chart" role="img" tabindex="0"></svg><div id="tip" hidden></div></div>
+<details><summary>Vis som tabell</summary><div class="scroll"><table id="t_tid"></table></div></details></section>
+<div class="cols">
+<section><h2>Fylker</h2><p class="sub" id="fy_s"></p><div class="bars" id="b_fylke"></div><details><summary>Alle fylker og tall</summary><div class="scroll"><table id="t_fylke"></table></div></details></section>
+<section><h2>Fag</h2><p class="sub" id="fa_s"></p><div class="bars" id="b_fag"></div><details><summary>Alle fag og tall</summary><div class="scroll"><table id="t_fag"></table></div></details></section>
+</div>
+<section><h2>Hva skjer med søknadene</h2><p class="sub" id="o_s"></p>
+<div class="cols" style="margin-top:18px"><div><h3>Status satt av bedriften</h3><div class="bars" id="b_status"></div></div><div><h3>Resultat meldt av eleven</h3><div class="bars" id="b_outcome"></div></div></div></section>
+</div>
+<section><h2>Slik teller vi</h2><dl style="margin-top:14px">
+<dt>Elever</dt><dd>Anonyme brukere som har åpnet en bedriftsside, trykket på kontaktinfo eller sendt en søknad. Samme elev på to enheter telles to ganger. En elev kan telle med i flere fylker og fag.</dd>
+<dt>Visninger</dt><dd>Åpnede bedriftssider. Databasen lagrer ikke fag for visninger og kontaktklikk.</dd>
+<dt>Kontaktklikk</dt><dd>Trykk på telefon, e-post eller nettside hos en bedrift.</dd>
+<dt>Søknader</dt><dd>Søknader eleven har merket som sendt i appen. Faget er det eleven har valgt i profilen, eller bedriftens første fag hvis ingen passer.</dd>
+<dt>Svar</dt><dd>Bedriften har satt intervju, ansatt eller ikke aktuell, eller eleven har meldt resultat. Svar på e-post som ingen registrerer, er ikke med.</dd>
+<dt>Fått plass</dt><dd>Bedriften har satt ansatt, eller eleven har meldt «fikk plassen». Svar og plasser telles på datoen søknaden ble sendt, så de siste ukene vil alltid ligge lavt.</dd>
+<dt>Små grupper</dt><dd>Fylker og fag med færre enn fem elever slås sammen, for å beskytte enkeltelever.</dd>
+</dl></section>
+</div>
+<div id="login" class="login" hidden><h1>Logg inn</h1><p class="sub" id="l_txt">Siden er bare for eieren av Lærlingjakt.</p>
+<form id="lf"><label for="l_mail" id="lw_mail">E-post<input id="l_mail" type="email" autocomplete="email" required></label>
+<label for="l_code" id="lw_code" hidden>Kode<input id="l_code" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="Koden fra e-posten"></label>
+<button class="btn" id="l_btn">Send meg en kode</button></form><p id="l_msg" role="status" style="margin-top:16px"></p><button class="link" id="l_back" hidden>Bruk en annen e-post</button></div>
+</main>
+<script src="sb.js"></script>
+<script>
+{
+const FYLKER={'42':'Agder','32':'Akershus','33':'Buskerud','56':'Finnmark','34':'Innlandet','15':'Møre og Romsdal','18':'Nordland','03':'Oslo','11':'Rogaland','21':'Svalbard','40':'Telemark','55':'Troms','50':'Trøndelag','39':'Vestfold','46':'Vestland','31':'Østfold'};
+const $=i=>document.getElementById(i),nf=n=>n==null?'–':n.toLocaleString('nb-NO');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const M=[['students','Elever'],['views','Visninger'],['contacts','Kontaktklikk'],['apps','Søknader'],['replies','Svar'],['got','Fått plass']],NAME=Object.fromEntries(M);
+const Q={days:30,fylke:'',fag:'',m:'apps'};
+let R,PT=[],AT=-1;
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)},plus=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const kort=d=>d.toLocaleDateString('nb-NO',{day:'numeric',month:'short'}),lang=d=>d.toLocaleDateString('nb-NO',{day:'numeric',month:'long',year:'numeric'});
+const fyn=k=>k===''?'Øvrige fylker':FYLKER[k]||'Ukjent fylke',fan=k=>k===''?'Øvrige fag':k;
+const span=r=>{const a=pd(r.d);return Q.days===30?kort(a):kort(a)+' – '+kort(plus(a,6))};
+const pst=(a,b)=>b?(100*a/b).toLocaleString('nb-NO',{maximumFractionDigits:a/b<.1?1:0})+' %':'–';
+const load=()=>CB.rpc('owner_stats',{p_days:Q.days,p_fylke:Q.fylke||null,p_fag:Q.fag||null});let nr=0;const FAGS=new Set();
+const fagvalg=()=>{$('f_fag').innerHTML='<option value="">Alle fag</option>'+[...FAGS].sort((a,b)=>a.localeCompare(b,'nb')).map(n=>`<option>${esc(n)}</option>`).join('')};
+
+$('f_fylke').innerHTML+=Object.entries(FYLKER).sort((a,b)=>a[1].localeCompare(b[1],'nb')).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
+
+function change(k){
+  if(R.now[k]==null)return'Måles ikke per fag';
+  const p=R.prev?.[k];if(!p)return'Ingen tall før dette';
+  const c=Math.round(100*(R.now[k]-p)/p);return(c>0?'+':c<0?'−':'')+Math.abs(c)+' %'}
+function bars(el,rows,m,name,pick){
+  const max=Math.max(1,...rows.map(r=>r[m]||0));
+  rows=rows.slice().sort((a,b)=>(a.k==='')-(b.k==='')||b[m]-a[m]);
+  const rest=rows.filter(r=>r.k===''),top=rows.filter(r=>r.k!=='').slice(0,8);
+  el.innerHTML=[...top,...rest].map(r=>{const t=r.k===''||!pick?'div':'button';
+    return`<${t} ${t==='button'?`data-k="${esc(r.k)}"`:''}><span>${esc(name(r.k))}</span>${r.few?'<b class="no">færre enn 5 elever</b>':`<b>${nf(r[m])}</b><i style="--w:${100*r[m]/max}%"></i>`}</${t}>`}).join('')||'<div><span class="no">Ingen tall i perioden</span></div>';
+  if(pick)el.onclick=e=>{const b=e.target.closest('button');if(b)pick(b.dataset.k)}}
+const table=(el,head,rows)=>el.innerHTML=`<thead><tr>${head.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+
+function draw(){
+  const s=$('chart'),W=s.clientWidth,H=s.clientHeight;if(!W||!R||R.few)return;
+  const v=R.series.map(r=>r[Q.m]||0),mx=Math.max(...v,1),e=10**Math.floor(Math.log10(mx/3||1)),st=Math.max(1,[1,2,5,10].map(x=>x*e).find(x=>mx/x<=4)||10*e),top=Math.ceil(mx/st)*st;
+  const L=String(nf(top)).length*8+10,r=14,b=26,t=12,x=i=>L+(W-L-r)*(v.length>1?i/(v.length-1):.5),y=n=>H-b-(H-b-t)*n/top;
+  PT=v.map((n,i)=>[x(i),y(n)]);let o='';
+  for(let n=0;n<=top;n+=st)o+=`<line x1="${L}" x2="${W-r}" y1="${y(n)}" y2="${y(n)}" stroke="var(--line)"/><text x="${L-8}" y="${y(n)+4}" text-anchor="end">${nf(n)}</text>`;
+  const hop=Math.ceil(v.length/Math.max(2,Math.floor((W-L)/90)));
+  for(let i=v.length-1;i>=0;i-=hop){if(x(i)-L<20&&i)break;o+=`<text x="${x(i)}" y="${H-6}" text-anchor="${i===v.length-1?'end':i?'middle':'start'}">${kort(pd(R.series[i].d))}</text>`}
+  const p=PT.map(q=>q.join(' ')).join('L'),l=PT.at(-1);
+  o+=`<path d="M${p}L${l[0]} ${y(0)}L${PT[0][0]} ${y(0)}Z" fill="var(--prim)" opacity=".1"/><path d="M${p}" fill="none" stroke="var(--prim)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  o+=`<line id="cross" y1="${t}" y2="${H-b}" stroke="var(--fline)" visibility="hidden"/><circle id="dot" r="5" cx="${l[0]}" cy="${l[1]}" fill="var(--prim)" stroke="var(--bg)" stroke-width="2"/>`;
+  s.innerHTML=o;s.setAttribute('aria-label',`${NAME[Q.m]} over tid. Bruk piltastene for å lese hvert punkt, eller åpne tabellen under.`)}
+function at(i){
+  AT=i;const on=i>=0,l=PT[on?i:PT.length-1];if(!l||!$('dot'))return;
+  $('dot').setAttribute('cx',l[0]);$('dot').setAttribute('cy',l[1]);$('cross').setAttribute('visibility',on?'visible':'hidden');$('tip').hidden=!on;if(!on)return;
+  $('cross').setAttribute('x1',l[0]);$('cross').setAttribute('x2',l[0]);
+  $('tip').innerHTML=`<b>${nf(R.series[i][Q.m])}</b>${span(R.series[i])}`;
+  const w=$('tip').offsetWidth,W=$('chart').clientWidth;$('tip').style.left=(l[0]+12+w>W?l[0]-12-w:l[0]+12)+'px'}
+$('chart').onpointermove=$('chart').onpointerdown=e=>{const x=e.clientX-$('chart').getBoundingClientRect().left;at(PT.reduce((b,p,i)=>Math.abs(p[0]-x)<Math.abs(PT[b][0]-x)?i:b,0))};
+$('chart').onpointerleave=$('chart').onblur=()=>at(-1);
+$('chart').onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(!d)return;e.preventDefault();at(Math.max(0,Math.min(PT.length-1,(AT<0?PT.length:AT)+d)))};
+
+async function render(){
+  $('f_fylke').value=Q.fylke;$('f_fag').value=Q.fag;const min=++nr;$('data').classList.add('wait');$('err').hidden=true;
+  document.querySelectorAll('#period button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d===Q.days));
+  const now=new Date();$('range').textContent=lang(plus(now,1-Q.days))+' til '+lang(now)+'. Endring mot perioden før.';
+  let ny;try{ny=await load()}catch(e){if(min!==nr)return;
+    if(!CB.user())return steg(1);
+    if(e.status===401||e.status===403||e.code==='42501'){steg(1);return msg('Denne kontoen har ikke tilgang til statistikken.')}
+    $('data').hidden=true;$('few').hidden=true;$('err').hidden=false;$('err').textContent='Fikk ikke hentet tallene. Last siden på nytt.';return}
+  if(min!==nr)return;R=ny;$('data').classList.remove('wait');
+  (R.fag||[]).forEach(r=>r.k&&FAGS.add(r.k));fagvalg();$('f_fag').value=Q.fag;$('few').hidden=!R.few;$('data').hidden=R.few;if(R.few)return;
+  if(R.now?.[Q.m]==null)Q.m='apps';const m=Q.m;
+  R.now??={students:0,views:0,contacts:0,apps:0,replies:0,got:0};
+  $('kpis').innerHTML=M.map(([k,n])=>`<button data-m="${k}" aria-pressed="${k===m}" ${R.now[k]==null?'disabled':''}><span>${n}</span><b>${nf(R.now[k])}</b><small>${change(k)}</small></button>`).join('');
+  $('c_h').textContent=NAME[m]+(Q.days===30?' per dag':' per uke');
+  $('c_s').textContent=[Q.fylke?fyn(Q.fylke):'Hele landet',Q.fag||'alle fag'].join(', ')+(m==='replies'||m==='got'?'. Vist på datoen søknaden ble sendt.':'');
+  const fm=m==='views'||m==='contacts'?'apps':m;
+  $('fy_s').textContent=NAME[m]+' etter bedriftens fylke';
+  $('fa_s').textContent=fm!==m?`${NAME[m]} måles ikke per fag. Viser søknader.`:m==='students'?'Elever som har sendt søknad':NAME[m]+' per fag';
+  bars($('b_fylke'),R.fylke,m,fyn,Q.fylke?null:k=>set({fylke:k}));bars($('b_fag'),R.fag,fm,fan,Q.fag?null:k=>set({fag:k}));
+  const nm=M.map(x=>x[1].replace('klikk','')),cells=(r,ks)=>r.few?ks.map(()=>'–'):ks.map(k=>nf(r[k])),ks=M.map(x=>x[0]),k2=['students','apps','replies','got'],so=(a,b)=>(a.k==='')-(b.k==='')||b.apps-a.apps;
+  table($('t_tid'),[Q.days===30?'Dag':'Uke',...nm],R.series.slice().reverse().map(r=>[span(r),...cells(r,ks)]));
+  table($('t_fylke'),['Fylke',...nm],R.fylke.slice().sort(so).map(r=>[fyn(r.k),...cells(r,ks)]));
+  table($('t_fag'),['Fag','Søkere','Søknader','Svar','Fått plass'],R.fag.slice().sort(so).map(r=>[fan(r.k),...cells(r,k2)]));
+  const a=R.now.apps;$('o_s').textContent=a?`Av ${nf(a)} søknader har ${pst(R.now.replies,a)} fått svar og ${pst(R.now.got,a)} ført til læreplass.`:'Ingen søknader i perioden.';
+  const li=(o,n)=>n.map(([k,t])=>`<div><span>${t}</span><b>${nf(o[k]||0)}</b><i style="--w:${a?100*(o[k]||0)/a:0}%"></i></div>`).join('');
+  $('b_status').innerHTML=li(R.status,[['ny','Ny'],['lest','Lest'],['intervju','Intervju'],['ansatt','Ansatt'],['avslag','Ikke aktuell']]);
+  $('b_outcome').innerHTML=li(R.outcome,[['fikk','Fikk plassen'],['ikke','Fikk den ikke'],['ingen','Ikke meldt']]);
+  draw();at(-1)}
+const set=p=>{Object.assign(Q,p);return render()};
+$('f_fylke').onchange=e=>set({fylke:e.target.value});$('f_fag').onchange=e=>set({fag:e.target.value});
+$('period').onclick=e=>{const b=e.target.closest('button');if(b)set({days:+b.dataset.d})};
+$('kpis').onclick=e=>{const b=e.target.closest('button');if(b){set({m:b.dataset.m}).then(()=>document.querySelector(`[data-m=${b.dataset.m}]`)?.focus({preventScroll:true}))}};
+
+const CB=window.LJCloud?LJCloud('lj_sbo'):null;let step=1,mail='';
+const view=v=>{$('app').hidden=v!=='app';$('login').hidden=v!=='login';$('logout').hidden=!CB?.user()};
+const msg=t=>$('l_msg').textContent=t;
+const steg=n=>{step=n;$('lw_mail').hidden=n===2;$('lw_code').hidden=n!==2;$('l_back').hidden=n!==2;$('l_code').value='';$('l_btn').disabled=false;$('l_btn').textContent=n===2?'Logg inn':'Send meg en kode';$('l_txt').textContent=n===2?'Skriv inn koden vi sendte til '+mail+'.':'Siden er bare for eieren av Lærlingjakt.';msg('');view('login');$(n===2?'l_code':'l_mail').focus()};
+const feil=e=>e.status===429?'For mange forsøk. Vent litt og prøv igjen.':/expired|invalid/i.test(e.message)?'Koden er feil eller utløpt.':'Noe gikk galt. Sjekk nettet og prøv igjen.';
+$('logout').onclick=async()=>{R=null;$('kpis').innerHTML=$('b_fylke').innerHTML=$('b_fag').innerHTML='';document.querySelectorAll('table').forEach(t=>t.innerHTML='');await CB.signOut();steg(1)};
+$('l_back').onclick=()=>steg(1);
+$('lf').noValidate=true;
+$('lf').onsubmit=async e=>{e.preventDefault();msg('');
+  if(!CB)return msg('Innlogging fungerer bare på laerlingjakt.no.');
+  if(step===1){mail=$('l_mail').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail))return msg('Skriv inn en gyldig e-postadresse.')}
+  const kode=$('l_code').value.replace(/\D/g,'');if(step===2&&!/^\d{6,10}$/.test(kode))return msg('Skriv inn hele koden fra e-posten.');
+  $('l_btn').disabled=true;
+  try{if(step===1){await CB.otp(mail);steg(2)}else{await CB.verify(mail,kode);await start()}}catch(x){msg(feil(x))}
+  $('l_btn').disabled=false};
+async function start(){if(!CB?.user())return steg(1);view('app');await render()}
+const ro=new ResizeObserver(()=>{draw();at(-1)});ro.observe($('chart'));
+start();
+}
+</script>
+</body>
+</html>
