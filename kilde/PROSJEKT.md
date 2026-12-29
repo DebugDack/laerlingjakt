@@ -110,3 +110,8 @@ The agents write in English for James. The app itself is in Norwegian first; see
 - A company with «Vi tar inn lærlinger nå» on, a deadline that has not passed and a trade the pupil is looking at comes first in the default sorting. It is free and the same for all. It stops at the deadline, and for a company the pupil has already contacted. Other sortings are not affected.
 - The paid plan «Fremhevet» does not exist yet, so its button says «Kommer snart».
 - `test_bedriftsinfo.py` tests this from saving in the dashboard to what the pupil sees, with an imitation of Supabase, or a local PostgREST with `LJ_PGRST` and `LJ_JWT`.
+
+## Who sees applicants (29 December 2026)
+- Straight in: the company's registered email (always, and nobody can remove it), people the company has let in, and, if no email is registered, the first person on the company's own unshared website domain. Everyone else becomes a request and sees nothing.
+- The person who is confirmed first manages access under «Tilgang» in bedrift.html: let in, refuse, invite by email, remove. Nobody gets an email about it. James answers only when nobody at the company is confirmed: `select * from private.company_requests;` and `select private.approve_company('ORG-NUMBER', 'EMAIL');` in the SQL Editor.
+- Database part: v3 in schema.sql. The page works without it, and then hides «Tilgang».

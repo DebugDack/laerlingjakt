@@ -708,7 +708,7 @@
 "Anonymous statistics",
 "We count when a company page is opened, and when someone taps the phone number, email or website there. The count is linked to the anonymous ID, not to your name. The company only sees numbers. We do not use advertising cookies, and we do not sell any data.",
 "Who can see the information?",
-"Only the company you applied to, and only after it has confirmed that the email address belongs to the company. Other companies cannot see your application. The person who runs Lærlingjakt has access in order to keep the service running.",
+"Only the company you applied to, and there only people who are confirmed or whom the company itself has let in. Other companies cannot see your application. The person who runs Lærlingjakt has access in order to keep the service running.",
 "Where the information is stored",
 "Database: Supabase, with servers in Stockholm (EU/EEA).",
 "Login codes for companies are sent through Resend, with servers in Ireland (EU/EEA).",
@@ -718,7 +718,7 @@
 "Your rights",
 "You have the right to see, correct and delete the information about you. Write to <a href=\"mailto:kontakt@laerlingjakt.no\">kontakt@laerlingjakt.no</a>. If you disagree with how we handle it, you can complain to <a href=\"https://www.datatilsynet.no\" target=\"_blank\" rel=\"noopener\">Datatilsynet</a> (the Norwegian Data Protection Authority).",
 "For companies",
-"When a company logs in, we store the email address and which company it belongs to. The email address is only used for logging in. What the company writes in its profile, including email and phone, can be seen by everyone.",
+"When someone from a company logs in or is given access by a colleague, we store the email address and which company it belongs to. The email address is only used for logging in and access. What the company writes in its profile, including email and phone, can be seen by everyone.",
 "About the training companies",
 "The list of approved training companies comes from the National Register of Training Companies (Udir). Contact details come from the Brønnøysund Register Centre. Both are public registers.",
 "Responsible: Lærlingjakt, James Rivera · Last updated 29 December 2026 · This is a translation. The Norwegian text applies."

@@ -137,6 +137,7 @@ input:focus,select:focus,textarea:focus,.btn:focus-visible,button:focus-visible{
 .plan .btn{margin-top:auto}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:12px 18px;border-radius:var(--r);font-size:15px;opacity:0;transition:.25s;pointer-events:none;z-index:20;max-width:calc(100% - 32px)}
 .toast.on{opacity:1;transform:translateX(-50%)}
+.tm .m b{white-space:normal;overflow-wrap:anywhere}.tm .acts{justify-content:flex-end}
 .msg.err{color:var(--warn);font-weight:500}
 .sbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 14px}
 .sbar input{flex:1;min-width:200px}
@@ -198,6 +199,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--muted);fon
     <button type="button" data-t="o" class="on" role="tab">Oversikt</button>
     <button type="button" data-t="s" role="tab">Søkere<span class="n" id="newn"></span></button>
     <button type="button" data-t="p" role="tab">Profil</button>
+    <button type="button" data-t="t" role="tab" id="tab_t">Tilgang<span class="n hidden" id="askn"></span></button>
     <button type="button" data-t="k" role="tab">Pakke</button>
   </nav>
 
@@ -243,6 +245,13 @@ footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--muted);fon
       </form>
       <div><p class="lbl">Slik ser søkerne profilen deres</p><div class="prev" id="prev"></div></div>
     </div>
+  </div>
+
+  <div id="t_t" class="hidden">
+    <h2>Hvem ser søkerne?</h2><p class="sub" id="tm_sub" style="margin-bottom:18px"></p>
+    <form class="sbar hidden" id="tm_f" novalidate><input type="email" id="tm_mail" autocomplete="off" placeholder="E-posten til en kollega" aria-label="E-posten til en kollega"><button class="btn sm" type="submit" id="tm_btn">Gi tilgang</button></form>
+    <p class="msg" id="tm_msg" role="status"></p>
+    <div class="list" id="tm_list"></div>
   </div>
 
   <div id="t_k" class="hidden">
@@ -316,6 +325,10 @@ function errMsg(e){const m=String(e&&e.message||'');
 function toStep(n){STEP=n;$('codewrap').classList.toggle('hidden',n!==2);$('l_org').disabled=$('l_mail').disabled=n===2;
   busy(false,n===2?'Logg inn':'Send meg en kode');if(n===2)setTimeout(()=>$('l_code').focus(),50)}
 async function sendCode(){busy(true,'Sender …');try{await CB.otp(LMAIL);toStep(2);lmsg('Vi har sendt en kode til '+LMAIL+'. Sjekk også søppelposten.')}catch(err){busy(false);lmsg(errMsg(err),1)}}
+function waitMsg(r){r=r||{};return 'Vi fant '+(r.name||'bedriften')+', men '+LMAIL+' har ikke tilgang ennå. Vi har lagret at du ber om det. '+
+  (r.mail?'Bedriften er registrert med '+r.mail+'. Logg inn med den, så kommer du rett inn og kan gi tilgang til kolleger.'
+   :r.managed?'Be den som styrer tilgangen hos dere, om å slippe deg inn under «Tilgang».'
+   :'Vi må bekrefte at du jobber der først. Skriv gjerne til kontakt@laerlingjakt.no.')}
 $('lf').onsubmit=async e=>{
   e.preventDefault();
   if(STEP===2){const code=$('l_code').value.replace(/\D/g,'');if(code.length!==6){lmsg('Koden har 6 siffer.',1);$('l_code').focus();return}
@@ -324,7 +337,7 @@ $('lf').onsubmit=async e=>{
     try{const r=await CB.rpc('claim_company',{p_org:LORG});
       if(r&&r.verified){await enterReal(LORG);toStep(1);$('l_code').value='';lmsg('');return}
       busy(false,'Logg inn');toStep(1);
-      lmsg('Vi fant '+(r&&r.name||'bedriften')+', men '+LMAIL+' står ikke registrert på den. Logg inn med e-posten som står i Brønnøysundregistrene, eller en adresse på bedriftens eget domene.',1)}
+      lmsg(waitMsg(r))}
     catch(err){busy(false,'Logg inn');lmsg(errMsg(err),1)}
     return}
   const org=$('l_org').value.replace(/\s/g,''),mail=$('l_mail').value.trim().toLowerCase();
@@ -343,7 +356,7 @@ async function enterReal(org){
   CO={name:m.name,sted:'',fag:[]};ORG=org;
   try{const d=await (await fetch('data/f'+(m.fylke||'03')+'.json')).json();const row=(d.co||[]).find(r=>String(r[0])===org);
     if(row){CO.fag=(row[2]||[]).map(f=>d.fag[f]&&d.fag[f][0]||f).filter(Boolean);const mm=/\d{4}\s+(.+)$/.exec(row[3]||'');CO.sted=mm?titleCase(mm[1]):(d.fyn||'')}else CO.sted=d.fyn||''}catch(e){}
-  await loadReal();if(!CO.fag.length)CO.fag=(PROF.fag||[]).slice();MODE='real';S.set('in','real');S.set('org',org);open();
+  await Promise.all([loadReal(),loadTeam()]);if(!CO.fag.length)CO.fag=(PROF.fag||[]).slice();MODE='real';S.set('in','real');S.set('org',org);open();
 }
 async function loadReal(){
   const [rows,s30,sAll,prof]=await Promise.all([
@@ -357,10 +370,35 @@ async function loadReal(){
         :{open:false,n:0,dl:'',fag:CO.fag.length===1?CO.fag.slice():[],desc:'',mail:'',tlf:''};
 }
 $('l_org').addEventListener('input',e=>{const d=e.target.value.replace(/\D/g,'').slice(0,9);e.target.value=d.replace(/(\d{3})(?=\d)/g,'$1 ');if($('l_msg').classList.contains('err'))lmsg('')});
+/* ---------- tilgang ---------- */
+const DEMO_TEAM=()=>({admin:true,people:[{email:'kari@eksempel.no',st:'ber'},{email:'post@eksempel.no',st:'styrer',me:true,fast:true},{email:'ola@eksempel.no',st:'inne'}]});
+let TEAM=DEMO_TEAM();
+async function loadTeam(){try{TEAM=await CB.rpc('company_team',{p_org:ORG})}catch(e){TEAM=null}}
+const TST={ber:'Ber om tilgang',styrer:'Styrer tilgangen',inne:'Har tilgang',invitert:'Kan logge inn'};
+function tmsg(m,err){$('tm_msg').textContent=m;$('tm_msg').classList.toggle('err',!!err)}
+function renderTeam(){
+  $('tab_t').classList.toggle('hidden',!TEAM);if(!TEAM)return;
+  const L=TEAM.people||[],n=TEAM.admin?L.filter(x=>x.st==='ber').length:0;$('askn').textContent=n;$('askn').classList.toggle('hidden',!n);
+  $('tm_sub').textContent=TEAM.admin?'Bare de du slipper inn, kan se søkerne og endre profilen.':'Du har tilgang. Vil dere slippe inn flere, spør den som styrer tilgangen:';
+  $('tm_f').classList.toggle('hidden',!TEAM.admin);
+  $('tm_list').innerHTML=L.map((x,i)=>`<div class="row tm"><div class="m"><b>${esc(x.email)}</b><span class="meta">${x.me?'Deg · ':''}${TST[x.st]||''}</span></div>${!TEAM.admin||x.me||x.fast?'':`<div class="acts">${x.st==='ber'?`<button class="btn sm" type="button" data-on="1" data-i="${i}">Slipp inn</button>`:''}<button class="btn ghost sm" type="button" data-i="${i}">${x.st==='ber'?'Avslå':'Fjern'}</button></div>`}</div>`).join('');
+  $('tm_list').querySelectorAll('button').forEach(b=>b.onclick=()=>{const x=L[+b.dataset.i],on=!!b.dataset.on;
+    if(!on&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Er du sikker?';return}
+    b.disabled=true;setAccess(x.email,on)});
+}
+async function setAccess(mail,on){
+  try{
+    if(real()){await CB.rpc('company_access',{p_org:ORG,p_email:mail,p_on:on});await loadTeam()}
+    else{const x=TEAM.people.find(p=>p.email===mail);if(!on)TEAM.people=TEAM.people.filter(p=>p!==x);else if(!x)TEAM.people.push({email:mail,st:'invitert'});else if(x.st==='ber')x.st='inne'}
+    tmsg(on?mail+' kan nå logge inn her med organisasjonsnummeret og sin egen e-post. Si gjerne fra til kollegaen.':mail+' har ikke lenger tilgang.');renderTeam();return true
+  }catch(e){renderTeam();tmsg(e&&e.code==='P0001'?e.message:'Fikk ikke lagret. Prøv igjen.',1)}}
+$('tm_f').onsubmit=async e=>{e.preventDefault();const m=$('tm_mail').value.trim().toLowerCase();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){tmsg('Skriv inn en gyldig e-postadresse.',1);$('tm_mail').focus();return}
+  $('tm_btn').disabled=true;if(await setAccess(m,true))$('tm_mail').value='';$('tm_btn').disabled=false};
 $('l_demo').onclick=()=>{toDemo();S.set('in',true);open()};
-function toDemo(){MODE='demo';ORG='';CO=DEMO_CO;APPS=S.get('v',0)===DATA_V&&S.get('apps',null)||makeApps();if(!Array.isArray(APPS)||APPS.some(a=>!a||!a.tlf||!a.mail||!STAT[a.st]))APPS=makeApps();PROF=Object.assign({},DEF_PROF,S.get('prof',{}));FILT='alle';QS='';OPEN=''}
+function toDemo(){MODE='demo';TEAM=DEMO_TEAM();ORG='';CO=DEMO_CO;APPS=S.get('v',0)===DATA_V&&S.get('apps',null)||makeApps();if(!Array.isArray(APPS)||APPS.some(a=>!a||!a.tlf||!a.mail||!STAT[a.st]))APPS=makeApps();PROF=Object.assign({},DEF_PROF,S.get('prof',{}));FILT='alle';QS='';OPEN=''}
 $('logout').onclick=async()=>{if(real()){try{await CB.signOut()}catch(e){}S.del('org')}toDemo();S.del('in');$('v_dash').classList.add('hidden');$('v_login').classList.remove('hidden');$('logout').classList.add('hidden');scrollTo(0,0)};
-$('d_reset').onclick=()=>{S.del('apps');S.del('prof');APPS=makeApps();PROF=Object.assign({},DEF_PROF);FILT='alle';QS='';$('s_q').value='';renderAll();fillProf();toast('Eksempelet er nullstilt')};
+$('d_reset').onclick=()=>{TEAM=DEMO_TEAM();tmsg('');renderTeam();S.del('apps');S.del('prof');APPS=makeApps();PROF=Object.assign({},DEF_PROF);FILT='alle';QS='';$('s_q').value='';renderAll();fillProf();toast('Eksempelet er nullstilt')};
 
 /* ---------- dashbord ---------- */
 const inPeriod=a=>PERIOD==='all'||NOW-a.t<=30*DAY;
@@ -373,7 +411,7 @@ function open(){
   $('c_av').textContent=initials(CO.name.replace(' AS',''));$('c_name').textContent=CO.name;
   $('c_sub').textContent=real()?'Org.nr. '+ORG.replace(/(\d{3})(?=\d)/g,'$1 ')+(CO.sted?' · '+CO.sted:''):'Eksempelbedrift · '+CO.sted;
   $('demobar').classList.toggle('hidden',real());
-  renderAll();fillProf();scrollTo(0,0);
+  tmsg('');$('tm_mail').value='';renderTeam();tab('o');renderAll();fillProf();scrollTo(0,0);
 }
 function renderAll(){renderKpis();renderChart();renderFunnel();renderRecent();renderApps();
   const n=APPS.filter(a=>a.st==='ny').length;$('newn').textContent=n;$('newn').classList.toggle('hidden',!n)}
@@ -461,7 +499,7 @@ function updChips(build){const cnt={alle:APPS.length};Object.keys(STAT).forEach(
   $('sfilt').querySelectorAll('button').forEach(b=>b.querySelector('span').textContent=cnt[b.dataset.f])}
 
 $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
-function tab(t){$('tabs').querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x.dataset.t===t);x.setAttribute('aria-selected',x.dataset.t===t)});['o','s','p','k'].forEach(k=>$('t_'+k).classList.toggle('hidden',k!==t));if(t==='s')renderApps();if(t==='o')renderChart()}
+function tab(t){$('tabs').querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x.dataset.t===t);x.setAttribute('aria-selected',x.dataset.t===t)});['o','s','p','t','k'].forEach(k=>$('t_'+k).classList.toggle('hidden',k!==t));if(t==='s')renderApps();if(t==='o')renderChart()}
 $('seeall').onclick=()=>{OPEN='';tab('s')};
 $('s_q').addEventListener('input',e=>{QS=e.target.value;OPEN='';renderApps()});
 $('s_csv').onclick=csv;

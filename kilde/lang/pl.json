@@ -730,7 +730,7 @@
 "Anonimowa statystyka",
 "Liczymy otwarcia strony firmy oraz kliknięcia w telefon, e-mail lub stronę internetową. Dane te są powiązane z anonimowym identyfikatorem, a nie z Twoim nazwiskiem. Firma widzi tylko liczby. Nie używamy reklamowych plików cookie i nie sprzedajemy danych.",
 "Kto może zobaczyć dane?",
-"Tylko firma, do której aplikujesz, i dopiero po potwierdzeniu, że adres e-mail należy do tej firmy. Inne firmy nie widzą Twojego podania. Osoba prowadząca Lærlingjakt ma dostęp, aby utrzymać działanie serwisu.",
+"Tylko firma, do której aplikujesz, a w niej tylko osoby potwierdzone lub te, którym firma sama dała dostęp. Inne firmy nie widzą Twojego podania. Osoba prowadząca Lærlingjakt ma dostęp, aby utrzymać działanie serwisu.",
 "Gdzie przechowujemy dane",
 "Baza danych: Supabase, serwery w Sztokholmie (UE/EOG).",
 "Kody logowania dla firm wysyłamy przez Resend, serwery w Irlandii (UE/EOG).",
@@ -740,7 +740,7 @@
 "Twoje prawa",
 "Masz prawo do wglądu w swoje dane, ich poprawienia i usunięcia. Napisz na adres <a href=\"mailto:kontakt@laerlingjakt.no\">kontakt@laerlingjakt.no</a>. Jeśli nie zgadzasz się z tym, jak je przetwarzamy, możesz złożyć skargę do <a href=\"https://www.datatilsynet.no\" target=\"_blank\" rel=\"noopener\">Datatilsynet</a> (norweskiego urzędu ochrony danych).",
 "Dla firm",
-"Gdy firma się loguje, zapisujemy adres e-mail i firmę, do której należy. Adres e-mail służy tylko do logowania. To, co firma wpisze w swoim profilu, także e-mail i telefon, jest widoczne dla wszystkich.",
+"Gdy ktoś z firmy się loguje lub dostaje dostęp od współpracownika, zapisujemy adres e-mail i firmę, do której należy. Adres e-mail służy tylko do logowania i dostępu. To, co firma wpisze w swoim profilu, także e-mail i telefon, jest widoczne dla wszystkich.",
 "O firmach szkoleniowych",
 "Lista zatwierdzonych firm szkoleniowych pochodzi z krajowego rejestru firm szkoleniowych (Udir). Dane kontaktowe pochodzą z rejestru w Brønnøysund. Oba rejestry są publiczne.",
 "Odpowiedzialny: Lærlingjakt, James Rivera · Ostatnia aktualizacja: 29 grudnia 2026 · To jest tłumaczenie. Obowiązuje tekst norweski."
