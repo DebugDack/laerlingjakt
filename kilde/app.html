@@ -1080,9 +1080,9 @@ $('photorm').onclick=()=>{PHOTO=null;S.del('photo');drawPhoto();drawMeter()};
 function loadScript(src,test){return new Promise((res,rej)=>{if(test())return res();const s=document.createElement('script');s.src=src;s.onload=()=>test()?res():rej(new Error('lib'));s.onerror=rej;document.head.appendChild(s)})}
 async function readCvFile(f){
   const isPdf=/\.pdf$/i.test(f.name)||f.type==='application/pdf';let txt='';
-  if(isPdf){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',()=>!!window.pdfjsLib);
-    pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-    const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;
+  if(isPdf){const lib=n=>new URL('pdfjs/'+n,document.baseURI).href,pdfjsLib=await import(lib('pdf.min.mjs'));
+    pdfjsLib.GlobalWorkerOptions.workerSrc=lib('pdf.worker.min.mjs');
+    const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;
     for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i);const tc=await pg.getTextContent();let line='';tc.items.forEach(it=>{line+=it.str+(it.hasEOL?'\n':' ')});txt+=line+'\n'}}
   else txt=await f.text();
   return {txt:txt.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim(),isPdf};

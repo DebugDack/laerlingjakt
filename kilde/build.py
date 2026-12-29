@@ -19,12 +19,12 @@ w=b.replace('__DEMO__','false').replace('<!--PWA-->\n',pwa).replace('</body>',"<
 open(os.path.join(ROOT,'index.html'),'w',encoding='utf8').write(w)
 FILES=[f for f in ('bedrift.html','sb.js','personvern.html','qr.js','statistikk.html') if os.path.exists(os.path.join(K,f))]
 for f in FILES: shutil.copy(os.path.join(K,f),os.path.join(ROOT,f))
-shutil.copytree(os.path.join(K,'lang'),os.path.join(ROOT,'lang'),dirs_exist_ok=True)
+for m in ('lang','pdfjs'): shutil.copytree(os.path.join(K,m),os.path.join(ROOT,m),dirs_exist_ok=True)
 for d,demo in (('art_james','true'),('art_friend','false')):
     d=os.path.join(OUT,d);shutil.rmtree(d,ignore_errors=True);os.makedirs(d)
     open(d+'/index.html','w',encoding='utf8').write(art.replace('__DEMO__',demo))
     shutil.copytree(os.path.join(ROOT,'data'),d+'/data')
-    shutil.copytree(os.path.join(K,'lang'),d+'/lang')
+    for m in ('lang','pdfjs'): shutil.copytree(os.path.join(K,m),d+'/'+m)
     for f in FILES:
         if f!='statistikk.html': shutil.copy(os.path.join(K,f),d+'/'+f)
 print('Bygget:',ROOT,OUT)

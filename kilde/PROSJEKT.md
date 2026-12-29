@@ -32,6 +32,7 @@ Lærlingjakt is a Norwegian web app (PWA) that helps students find and apply for
   - Placeholders: `__LOGO__` (logo.svg.txt), `__DATE__` (date.txt), `__DEMO__` (true only in James's artifact), and `<!--PWA-->`.
 - **`build.py`** (`python3 kilde/build.py [out dir]`) writes index.html and the copied files to the repo root, and art_james/ (demo data) and art_friend/ to the out dir.
 - **`build_nat.py`** builds the per-county data files from NLR (nlr.udir.no) and Brreg data. The raw input files are not in the repo; the built data/*.json is.
+- **CV reading:** `kilde/pdfjs/` is Mozilla's PDF.js 4.10.38 (legacy build, unchanged from npm), served from our own site and loaded only when a pupil uploads a PDF. Keep it updated.
 - **Tests:**
   - `test_app.py` drives the student app: `python3 kilde/test_app.py .`. Uses the artifact emulator if installed, otherwise plain Chromium. `LJ_ITER=1|2|3` runs one of the three pupils, so they can run at the same time.
   - `sprak.py` checks that every language file has every text (instant). `test_sprak.py` walks through every screen in all seven languages on phone and PC (about 35 s; `LJ_LANG=pl` for one language).
