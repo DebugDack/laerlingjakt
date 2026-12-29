@@ -103,4 +103,4 @@ The agents write in English for James. The app itself is in Norwegian first; see
   4. In personvern.html: put `data-t` on the element and add the paragraph at the same place in every `pv`.
   5. Run `sprak.py`, `build.py`, `test_sprak.py`, and bump the cache name in sw.js.
 - CSS: use logical properties (`margin-inline-start`, `inset-inline-end`), never left/right, because Arabic and Dari are right to left.
-- The translations are written by Claude and have not been read by native speakers. Tigrinya was left out because the quality could not be vouched for.
+- The translations are written by Claude and have not been read by native speakers. Polish, Ukrainian, Russian, Arabic and Dari were translated back to English with Mozilla's Firefox translation models and compared, 29 December 2026. Somali had no such check. Tigrinya was left out because the quality could not be vouched for.
