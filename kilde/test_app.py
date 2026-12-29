@@ -72,6 +72,7 @@ try:
                 F.click(f"#h_top .ptile[data-p='{cfg['prog']}']")
                 nf = ev("() => document.querySelectorAll('#h_top .flist [data-f]').length")
                 check(f"{tag} fagliste for programmet", nf >= 1, nf)
+                check(f"{tag} lang fagliste viser åtte først", ev("() => { const v=[...document.querySelectorAll('#h_top .flist [data-f]')], s=v.filter(b=>b.offsetParent).length, m=document.getElementById('h_more'); if(v.length<=10) return !m&&s===v.length; if(!m||s!==8) return false; m.click(); return v.every(b=>b.offsetParent)&&!document.getElementById('h_more') }"))
                 F.click("#h_back")
                 check(f"{tag} tilbake til programmer", ev("() => document.querySelectorAll('#h_top .ptile').length") == 10)
                 F.click(f"#h_top .ptile[data-p='{cfg['prog']}']")
@@ -288,7 +289,7 @@ try:
                 check(f"{tag} oppfølging-påminnelse", "ikke svart" in ev("() => document.getElementById('followup').textContent") and ev("() => !!document.querySelector('.flag')"))
                 # ---------- ALLE ----------
                 ev("() => show('alle')")
-                check(f"{tag} alle bedrifter: {1619}", ev("() => document.getElementById('a_count').textContent").startswith(str(ev("() => C.length"))))
+                check(f"{tag} alle bedrifter vises i tallet", ev("() => document.getElementById('a_count').textContent.replace(/\u00a0/g,'')").startswith(str(ev("() => C.length"))))
                 F.select_option("#a_prog", cfg["prog"]); pc = ev("() => document.querySelectorAll('#a_list .r[data-no]').length")
                 check(f"{tag} alle: programfilter", 0 < pc <= 150)
                 fopt = ev("() => document.querySelectorAll('#a_fag option')[1].value")

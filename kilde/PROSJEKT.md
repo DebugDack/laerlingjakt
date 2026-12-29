@@ -116,3 +116,9 @@ The agents write in English for James. The app itself is in Norwegian first; see
 - Straight in: the company's registered email (always, and nobody can remove it), people the company has let in, and, if no email is registered, the first person on the company's own unshared website domain. Everyone else becomes a request and sees nothing.
 - The person who is confirmed first manages access under «Tilgang» in bedrift.html: let in, refuse, invite by email, remove. Nobody gets an email about it. James answers only when nobody at the company is confirmed: `select * from private.company_requests;` and `select private.approve_company('ORG-NUMBER', 'EMAIL');` in the SQL Editor.
 - Database part: v3 in schema.sql. The page works without it, and then hides «Tilgang».
+
+## Polish for phones (29 December 2026)
+- `pentNavn`, `pentKontor` and `pentTlf` in app.html correct register names («Gk Norge As» → «GK Norge AS») and phone numbers when they are shown. The data files are unchanged. Never use regex lookbehind in the app: iPhones before iOS 16.4 then fail to start it.
+- The trade list shows eight first when there are more than ten, then «Vis flere».
+- Link preview: tags in build.py, picture `deling.png` (1200 × 630), only on the live site.
+- The county file starts downloading from the script in `<head>` (`window.__DP`).
