@@ -110,5 +110,8 @@ begin
 end $$;
 revoke all on all functions in schema private from public, anon, authenticated;
 
--- Kode til venner som tester: 20 enheter, ut august 2027.
-select private.new_code(20, '2027-08-31', 'Venner som tester') as "Kode til venner";
+-- Kode til venner som tester: 20 enheter, ut august 2027. Lages bare én gang.
+select private.new_code(20, '2027-08-31', 'Venner som tester')
+where not exists (select 1 from private.pluss_codes where note = 'Venner som tester');
+select substr(code,1,5) || '-' || substr(code,6) as "Kode til venner" from private.pluss_codes
+where note = 'Venner som tester' order by created_at limit 1;

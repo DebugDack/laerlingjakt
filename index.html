@@ -17,7 +17,10 @@
 <script>
 (function(){var t='system';try{t=localStorage.getItem('lpe_theme')||'system'}catch(e){}
 var dark=t==='dark'||(t==='system'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
-document.documentElement.setAttribute('data-theme',dark?'dark':'light');})();
+document.documentElement.setAttribute('data-theme',dark?'dark':'light');
+var l='no';try{var q=/[?&]lang=(\w+)/.exec(location.search);if(q)localStorage.setItem('lpe_lang',q[1]);l=localStorage.getItem('lpe_lang')||'no'}catch(e){}
+if(['en','pl','uk','ru','ar','fa','so'].indexOf(l)<0)l='no';window.__LC=l;
+if(l!=='no'){var h=document.documentElement;h.lang=l;h.dir=l==='ar'||l==='fa'?'rtl':'ltr';h.classList.add('lw')}})();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -40,7 +43,7 @@ header{position:sticky;top:0;z-index:20;background:var(--hdr);border-bottom:1px 
 .logo span{display:none}
 .bolt{width:34px;height:34px;display:grid;place-items:center;flex:none}
 .bolt svg{width:34px;height:34px}
-nav.tabs{display:flex;gap:4px;margin-left:auto;height:100%}
+nav.tabs{display:flex;gap:4px;margin-inline-start:auto;height:100%}
 nav.tabs button{background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);padding:0 12px;cursor:pointer;font-weight:600;height:100%}
 nav.tabs button:hover{color:var(--text)}
 nav.tabs button.on{color:var(--text);border-bottom-color:var(--prim)}
@@ -72,7 +75,7 @@ textarea{min-height:96px;resize:vertical}
 .sp{height:16px}
 .meta{color:var(--muted);font-size:14.5px}
 .ok{color:var(--prim)}.bad{color:var(--warn)}
-.note{font-size:15px;padding:12px 14px;background:var(--bg2);border-left:4px solid var(--prim);border-radius:0 4px 4px 0}
+.note{font-size:15px;padding:12px 14px;background:var(--bg2);border-inline-start:4px solid var(--prim);border-radius:0 4px 4px 0}
 .empty{padding:40px 8px;text-align:center;color:var(--muted)}
 details.fold>summary{cursor:pointer;color:var(--link);font-weight:600;padding:10px 0;list-style:none;text-decoration:underline;text-underline-offset:2px}
 details.fold>summary::-webkit-details-marker{display:none}
@@ -91,11 +94,11 @@ details.fold>summary::-webkit-details-marker{display:none}
 details.panel{border:1px solid var(--line);border-radius:var(--r);background:var(--bg);margin-bottom:12px}
 details.panel>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:16px 18px;min-height:58px;user-select:none}
 details.panel>summary::-webkit-details-marker{display:none}
-details.panel>summary h3{flex:none}
-details.panel>summary .val{color:var(--muted);font-size:15px;margin-left:auto;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+details.panel>summary h3{flex:0 1 auto;min-width:0;overflow-wrap:anywhere}
+details.panel>summary .val{color:var(--muted);font-size:15px;margin-inline-start:auto;text-align:end;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1 1 60px}
 details.panel>summary::after{content:'';flex:none;width:9px;height:9px;border-right:2px solid var(--text);border-bottom:2px solid var(--text);transform:rotate(45deg);margin:-4px 4px 0 0;transition:transform .15s}
-details.panel>summary .val+*{margin-left:0}
-details.panel>summary:not(:has(.val))::after{margin-left:auto}
+details.panel>summary .val+*{margin-inline-start:0}
+details.panel>summary:not(:has(.val))::after{margin-inline-start:auto}
 details.panel[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
 details.panel>summary:hover{background:var(--bg2);border-radius:var(--r)}
 details.panel[open]>summary:hover{border-radius:var(--r) var(--r) 0 0}
@@ -105,15 +108,15 @@ details.panel[open]>summary:hover{border-radius:var(--r) var(--r) 0 0}
 .dd{position:relative}
 .dd>summary{list-style:none;background:var(--field);border:1px solid var(--fline);border-radius:4px;padding:10px 36px 10px 12px;min-height:46px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative}
 .dd>summary::-webkit-details-marker{display:none}
-.dd>summary::after{content:'';position:absolute;right:15px;top:50%;width:7px;height:7px;border-right:2px solid var(--text);border-bottom:2px solid var(--text);transform:translateY(-70%) rotate(45deg)}
+.dd>summary::after{content:'';position:absolute;inset-inline-end:15px;top:50%;width:7px;height:7px;border-right:2px solid var(--text);border-bottom:2px solid var(--text);transform:translateY(-70%) rotate(45deg)}
 .dd[open]>summary{border-color:var(--prim);box-shadow:0 0 0 2px var(--prim)}
 .dd .menu{position:absolute;z-index:30;left:0;top:calc(100% + 4px);width:max(100%,min(340px,calc(100vw - 32px)));background:var(--bg);border:1px solid var(--fline);border-radius:6px;padding:4px;max-height:320px;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .dd .menu label{display:flex;align-items:center;gap:10px;padding:10px 8px;margin:0;border-radius:4px;font-weight:400;font-size:15.5px;cursor:pointer}
 .dd .menu label:hover{background:var(--bg2)}
-.dd .menu small{color:var(--muted);margin-left:auto;white-space:nowrap;padding-left:8px}
+.dd .menu small{color:var(--muted);margin-inline-start:auto;white-space:nowrap;padding-inline-start:8px}
 .grid>div{min-width:0}select{max-width:100%;text-overflow:ellipsis}
 .hint{font-size:13.5px;color:var(--muted);margin:5px 0 0;line-height:1.4}.hint .lnk{padding:0;font-size:inherit;color:var(--link,var(--prim));font-weight:600;text-decoration:underline;text-underline-offset:2px}
-.dd .menu .mbtn{display:block;width:100%;text-align:left;border:0;background:var(--bg2);border-radius:4px;padding:10px 8px;margin:0 0 4px;font:inherit;font-weight:600;color:var(--text);cursor:pointer}.dd .menu .mbtn:hover{filter:brightness(.97)}
+.dd .menu .mbtn{display:block;width:100%;text-align:start;border:0;background:var(--bg2);border-radius:4px;padding:10px 8px;margin:0 0 4px;font:inherit;font-weight:600;color:var(--text);cursor:pointer}.dd .menu .mbtn:hover{filter:brightness(.97)}
 .dd .menu .mq{margin:4px 0 6px;min-height:40px;padding:8px 10px}
 .dd .menu .sep{border-top:1px solid var(--line);margin-top:4px;padding-top:12px}
 
@@ -137,8 +140,8 @@ details.panel[open]>summary:hover{border-radius:var(--r) var(--r) 0 0}
 .steps2{display:grid}
 .step{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer;color:var(--text);font-size:15.5px}
 .step:hover span:first-child{text-decoration:underline}
-.step .go{margin-left:auto;color:var(--muted);font-size:20px;line-height:1}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--prim);margin-right:6px;vertical-align:middle}
+.step .go{margin-inline-start:auto;color:var(--muted);font-size:20px;line-height:1}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--prim);margin-inline-end:6px;vertical-align:middle}
 .filters{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:8px}
 .filters.f4{grid-template-columns:2fr 1.2fr 1.2fr 1fr}
 .more-filters{display:grid;grid-template-columns:repeat(2,1fr);gap:12px 16px;padding:16px;border:1px solid var(--line);border-radius:var(--r);margin-bottom:12px;background:var(--bg2)}
@@ -146,7 +149,7 @@ details.panel[open]>summary:hover{border-radius:var(--r) var(--r) 0 0}
 .chk{display:flex;gap:10px;align-items:center;font-weight:400;margin:0;font-size:15.5px}
 #f_more .n{background:var(--prim);color:var(--primInk);border-radius:10px;padding:0 7px;font-size:13px;line-height:20px}
 .listhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0 0;border-bottom:1px solid var(--line)}
-.listhead .meta{margin-left:auto}
+.listhead .meta{margin-inline-start:auto}
 .list{display:grid}
 .co{display:grid;grid-template-columns:1fr auto 44px;gap:12px;align-items:center;padding:14px 2px;border-bottom:1px solid var(--line);cursor:pointer}
 .co:hover h4{text-decoration:underline}
@@ -154,7 +157,7 @@ details.panel[open]>summary:hover{border-radius:var(--r) var(--r) 0 0}
 .co .why{font-size:14.5px;color:var(--muted);margin-top:2px}
 .co .mt{font-size:13.5px;font-weight:700;color:var(--prim);margin-bottom:2px}
 .co.seen h4{color:var(--muted)}
-.co.seen h4::after{content:' · sett';font-weight:400;font-size:13px}
+.co.seen h4::after{content:var(--sett,' · sett');font-weight:400;font-size:13px}
 .score{font-weight:700;color:var(--prim);white-space:nowrap}
 .pick{width:44px;height:44px;border-radius:6px;border:0;display:grid;place-items:center;background:none;cursor:pointer;padding:0;color:var(--text)}
 .pick:hover{background:var(--bg2)}
@@ -174,8 +177,8 @@ details.panel[open]>summary:hover{border-radius:var(--r) var(--r) 0 0}
 .seg button{border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);padding:10px 12px;cursor:pointer;font-weight:600;margin-bottom:-1px}
 .seg button.on{color:var(--text);border-bottom-color:var(--prim)}
 #themeSeg{border:1px solid var(--fline);border-radius:6px;overflow:hidden}
-#themeSeg button{border:0;margin:0;padding:8px 14px;border-right:1px solid var(--fline)}
-#themeSeg button:last-child{border-right:0}
+#themeSeg button{border:0;margin:0;padding:8px 14px;border-inline-end:1px solid var(--fline)}
+#themeSeg button:last-child{border-inline-end:0}
 #themeSeg button.on{background:var(--prim);color:var(--primInk)}
 
 /* alle */
@@ -199,10 +202,10 @@ details.panel[open]>summary:hover{border-radius:var(--r) var(--r) 0 0}
 .kv dt{color:var(--muted)}.kv dd{margin:0;word-break:break-word}
 .links{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:14.5px;margin-top:14px}
 .lhead{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
-.lhead .row{margin-left:auto}
+.lhead .row{margin-inline-start:auto}
 .paper{min-height:420px;font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:1.65;background:var(--paper);color:var(--paperInk);border-color:var(--fline);padding:22px 24px}
 .sendrow{display:grid;grid-template-columns:minmax(200px,1fr) auto auto;gap:8px;margin-top:12px}
-.pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--prim);margin-right:6px;animation:pl 1s infinite;vertical-align:middle}
+.pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--prim);margin-inline-end:6px;animation:pl 1s infinite;vertical-align:middle}
 @keyframes pl{50%{opacity:.25}}
 .ai{white-space:pre-wrap;background:var(--bg2);border-radius:6px;padding:16px;margin-top:12px;font-size:15.5px;line-height:1.6}
 .ai:empty{display:none}
@@ -225,7 +228,7 @@ details.panel[open]>summary:hover{border-radius:var(--r) var(--r) 0 0}
 .chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;border:1px solid var(--fline);background:var(--bg);border-radius:6px;padding:6px 12px;font-weight:600;font-size:14.5px;cursor:pointer;min-height:38px}
 .chips button.on{background:var(--text);color:var(--bg);border-color:var(--text)}
-.chips button small{opacity:.7;margin-left:6px;font-weight:700}
+.chips button small{opacity:.7;margin-inline-start:6px;font-weight:700}
 .sumline{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:0 0 16px;font-size:15.5px}
 .sumline .bar{flex:1;min-width:140px;max-width:320px}
 
@@ -249,7 +252,7 @@ details.panel[open]>summary:hover{border-radius:var(--r) var(--r) 0 0}
 .welcome .meta{margin-top:12px;text-align:center}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--text);color:var(--bg);font-weight:600;padding:10px 16px;border-radius:6px;opacity:0;transition:.2s;pointer-events:none;z-index:60;max-width:calc(100vw - 32px);text-align:center}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
-.toast .tbtn{background:none;border:0;color:inherit;font-weight:700;margin-left:12px;cursor:pointer;padding:2px;text-decoration:underline}
+.toast .tbtn{background:none;border:0;color:inherit;font-weight:700;margin-inline-start:12px;cursor:pointer;padding:2px;text-decoration:underline}
 
 nav.tabbar{display:none}
 @media (max-width:860px){
@@ -263,7 +266,7 @@ nav.tabbar{display:none}
 @media (max-width:720px){
   .top{padding:0 14px;height:56px}
   nav.tabs{display:none}
-  .iconbtn.set{margin-left:auto}
+  .iconbtn.set{margin-inline-start:auto}
   main{padding:20px 14px calc(100px + env(safe-area-inset-bottom))}
   h2{font-size:23px}
   .dh h2{font-size:24px}
@@ -276,7 +279,7 @@ nav.tabbar{display:none}
   .actions .wide{grid-column:1/-1}
   .kv{grid-template-columns:120px 1fr}
   .paper{padding:16px;min-height:340px}
-  .lhead .row{margin-left:0;width:100%}.lhead .row .btn{flex:1}
+  .lhead .row{margin-inline-start:0;width:100%}.lhead .row .btn{flex:1}
   details.panel>summary{padding:14px 14px}
   .pbody{padding:4px 14px 18px}
   nav.tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;bottom:0;left:0;right:0;z-index:30;background:var(--hdr);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
@@ -307,7 +310,7 @@ details.panel{background:var(--surface);border:0;border-radius:16px;box-shadow:v
 details.panel>summary:hover{background:transparent}
 .card{background:var(--surface);border:0;border-radius:16px;box-shadow:var(--shadow)}
 [data-theme=dark] .card{border:1px solid var(--line)}
-.note{background:var(--primSoft);border-left:0;border-radius:12px}
+.note{background:var(--primSoft);border-inline-start:0;border-radius:12px}
 .more-filters{background:var(--surface);border:0;border-radius:16px;box-shadow:var(--shadow)}
 .drop{border-radius:12px}
 
@@ -336,7 +339,7 @@ details.panel>summary:hover{background:transparent}
 .seg button{border-radius:999px;border:0;padding:8px 14px;margin:0}
 .seg button.on{background:var(--text);color:var(--bg)}
 .seg{gap:4px}
-.filters input{border-radius:12px;min-height:50px;padding-left:42px;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%235f6862' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 14px center}
+.filters input{border-radius:12px;min-height:50px;padding-inline-start:42px;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%235f6862' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 14px center}
 #f_more{min-height:50px}
 .rows{background:var(--surface);border-radius:16px;box-shadow:var(--shadow);border-top:0;overflow:hidden}
 .r{padding:12px 16px;grid-template-columns:34px 1fr 200px 130px 80px 14px}
@@ -360,7 +363,7 @@ details.panel>summary:hover{background:transparent}
 .sec-h a,.sec-h button{font-weight:700;font-size:15px;background:none;border:0;color:var(--link);cursor:pointer;padding:0}
 .hs{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;margin:0 -2px;scrollbar-width:none}
 .hs::-webkit-scrollbar{display:none}
-.hcard{flex:none;width:220px;scroll-snap-align:start;background:var(--surface);border-radius:16px;box-shadow:var(--shadow);padding:16px;cursor:pointer;display:flex;flex-direction:column;gap:10px;text-align:left;border:0;color:var(--text)}
+.hcard{flex:none;width:220px;scroll-snap-align:start;background:var(--surface);border-radius:16px;box-shadow:var(--shadow);padding:16px;cursor:pointer;display:flex;flex-direction:column;gap:10px;text-align:start;border:0;color:var(--text)}
 [data-theme=dark] .hcard{border:1px solid var(--line)}
 .hcard{gap:8px}.hcard b{font-size:16px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .hcard .pill{margin-top:auto}
@@ -371,14 +374,14 @@ details.panel>summary:hover{background:transparent}
 .todo .step:first-child{border-top:0}
 .todo .step:hover{background:var(--bg2)}
 .qgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.qtile{background:var(--surface);border-radius:16px;box-shadow:var(--shadow);padding:16px;cursor:pointer;border:0;text-align:left;color:var(--text);display:flex;flex-direction:column;gap:2px}
+.qtile{background:var(--surface);border-radius:16px;box-shadow:var(--shadow);padding:16px;cursor:pointer;border:0;text-align:start;color:var(--text);display:flex;flex-direction:column;gap:2px}
 [data-theme=dark] .qtile{border:1px solid var(--line)}
 .qtile .ic{width:38px;height:38px;border-radius:11px;background:var(--primSoft);color:var(--prim);display:grid;place-items:center;margin-bottom:10px}
 .qtile .ic svg{width:21px;height:21px}
 .qtile b{font-size:16px}
 .qtile span{color:var(--muted);font-size:14px}
 .ptiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:18px}
-.ptile{background:var(--surface);border:0;border-radius:16px;box-shadow:var(--shadow);padding:16px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:4px;color:var(--text);min-height:132px;transition:transform .12s}
+.ptile{background:var(--surface);border:0;border-radius:16px;box-shadow:var(--shadow);padding:16px;text-align:start;cursor:pointer;display:flex;flex-direction:column;gap:4px;color:var(--text);min-height:132px;transition:transform .12s}
 [data-theme=dark] .ptile{border:1px solid var(--line)}
 .ptile:active{transform:scale(.98)}
 .ptile .pic{width:42px;height:42px;border-radius:12px;background:var(--primSoft);color:var(--prim);display:grid;place-items:center;margin-bottom:8px}
@@ -386,10 +389,10 @@ details.panel>summary:hover{background:transparent}
 .ptile b{font-size:15.5px;line-height:1.25}
 .ptile small{color:var(--muted);font-size:13px}
 .flist{background:var(--surface);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;margin-top:16px}
-.flist button{display:flex;width:100%;align-items:center;gap:12px;background:none;border:0;border-bottom:1px solid var(--line);padding:16px;text-align:left;cursor:pointer;font-size:16px;color:var(--text)}
+.flist button{display:flex;width:100%;align-items:center;gap:12px;background:none;border:0;border-bottom:1px solid var(--line);padding:16px;text-align:start;cursor:pointer;font-size:16px;color:var(--text)}
 .flist button:last-child{border-bottom:0}
 .flist button:hover{background:var(--bg2)}
-.flist small{margin-left:auto;color:var(--muted);white-space:nowrap}
+.flist small{margin-inline-start:auto;color:var(--muted);white-space:nowrap}
 .flist .chev{color:var(--muted);font-size:20px}
 
 /* bedriftsside */
@@ -400,7 +403,7 @@ details.panel>summary:hover{background:transparent}
 .dcard .meta{margin-top:4px}
 .facts{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 .dmatch{font-size:14.5px;margin:12px auto 0;max-width:520px}
-.cacts{display:flex;justify-content:center;gap:4px;margin-top:18px;max-width:420px;margin-left:auto;margin-right:auto}
+.cacts{display:flex;justify-content:center;gap:4px;margin-top:18px;max-width:420px;margin-inline-start:auto;margin-inline-end:auto}
 .cact{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--text);text-decoration:none;background:none;border:0;cursor:pointer;padding:0}
 .cact span.i{width:48px;height:48px;border-radius:50%;background:var(--primSoft);color:var(--prim);display:grid;place-items:center}
 .cact span.i svg{width:21px;height:21px}
@@ -464,7 +467,7 @@ details.panel>summary{padding:20px 2px;min-height:64px}
 .pill,.pill.g{background:none;padding:0;border-radius:0;font-size:14px;font-weight:500;color:var(--muted)}
 .pill.g{color:var(--prim);font-weight:700}
 .co .tags{gap:0 8px}
-.co .tags .pill+.pill::before,.facts .pill+.pill::before{content:'·';margin-right:8px;color:var(--muted);font-weight:400}
+.co .tags .pill+.pill::before,.facts .pill+.pill::before{content:'·';margin-inline-end:8px;color:var(--muted);font-weight:400}
 .rows{background:transparent;border-radius:0;box-shadow:none;border-top:1px solid var(--line)}
 .r:hover{background:transparent}.r:hover .n{text-decoration:underline}
 .seg button{border-radius:8px;padding:8px 14px}
@@ -480,12 +483,12 @@ details.panel>summary{padding:20px 2px;min-height:64px}
 [data-theme=dark] .hero .btn{color:var(--primInk)}
 .hero .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--fline)}
 .hsearch{display:flex;gap:8px;margin:22px 0 0}
-.hsearch input{flex:1;min-height:52px;border-radius:10px;padding-left:44px;font-size:16.5px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%235d6561' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 15px center}
+.hsearch input{flex:1;min-height:52px;border-radius:10px;padding-inline-start:44px;font-size:16.5px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%235d6561' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 15px center}
 .hsearch .btn{min-height:52px}
 .sec-h{margin:40px 0 14px}
 .sec-h h3{font-size:20px}
 .todo{background:transparent;border-radius:0;box-shadow:none;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-[data-theme=dark] .todo{border-left:0;border-right:0}
+[data-theme=dark] .todo{border-inline-start:0;border-inline-end:0}
 .todo .step{padding:16px 2px}
 .todo .step:hover{background:transparent}
 .hcard{box-shadow:none;border:1px solid var(--line);border-radius:12px;padding:18px}
@@ -498,10 +501,10 @@ details.panel>summary{padding:20px 2px;min-height:64px}
 .qtile .ic{margin:0;background:none;width:auto;height:auto}
 .qtile .ic svg{width:24px;height:24px}
 .qtile>b{flex:none}
-.qtile span:last-child{margin-left:auto}
-.ptiles{gap:0;border-top:1px solid var(--line);border-left:1px solid var(--line);grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
-.ptile{box-shadow:none;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;background:transparent;min-height:120px;padding:20px}
-[data-theme=dark] .ptile{border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.qtile span:last-child{margin-inline-start:auto}
+.ptiles{gap:0;border-top:1px solid var(--line);border-inline-start:1px solid var(--line);grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.ptile{box-shadow:none;border:0;border-inline-end:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;background:transparent;min-height:120px;padding:20px}
+[data-theme=dark] .ptile{border:0;border-inline-end:1px solid var(--line);border-bottom:1px solid var(--line)}
 .ptile:hover{background:var(--bg2)}
 .ptile .pic{background:none;width:auto;height:auto;margin-bottom:10px;justify-content:start}
 .ptile .pic svg{width:28px;height:28px}
@@ -509,7 +512,7 @@ details.panel>summary{padding:20px 2px;min-height:64px}
 .flist button{padding:18px 2px}
 .flist button:hover{background:transparent;text-decoration:underline}
 /* bedriftsside */
-.dcard{background:transparent;box-shadow:none;border:0;border-radius:0;padding:0 0 22px;text-align:left;border-bottom:1px solid var(--line);margin-bottom:0}
+.dcard{background:transparent;box-shadow:none;border:0;border-radius:0;padding:0 0 22px;text-align:start;border-bottom:1px solid var(--line);margin-bottom:0}
 [data-theme=dark] .dcard{border:0;border-bottom:1px solid var(--line)}
 .dcard .av{margin:0 0 14px}
 .dcard h2{font-size:30px}
@@ -541,7 +544,7 @@ details.panel>summary{padding:20px 2px;min-height:64px}
   .dcard h2{font-size:25px}
 }
 /* enklere forside */
-.hstart{text-align:left;padding:0}
+.hstart{text-align:start;padding:0}
 .hstart .fysel{margin:18px 0 0}
 .hstart .fysel select{min-height:50px;font-weight:600}
 .lblq{font-weight:700;font-size:17px;margin:22px 0 10px}
@@ -553,23 +556,23 @@ details.panel>summary{padding:20px 2px;min-height:64px}
 .anyfag{width:100%;margin-top:12px}
 .free{color:var(--muted);font-size:15px;margin:16px 0 0;text-align:center}
 .hcta{width:100%;max-width:420px;min-height:56px;font-size:17.5px;border-radius:12px;margin-top:18px}
-.frist{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--primSoft);border:0;border-radius:14px;padding:16px 18px;margin:24px 0 0;cursor:pointer;color:var(--text)}
+.frist{display:flex;align-items:center;gap:14px;width:100%;text-align:start;background:var(--primSoft);border:0;border-radius:14px;padding:16px 18px;margin:24px 0 0;cursor:pointer;color:var(--text)}
 .frist .d{font-size:30px;font-weight:800;letter-spacing:-1px;color:var(--prim);line-height:1}
 .frist b,.frist small{display:block}.frist small{color:var(--muted);font-size:14.5px}
-.frist .go{margin-left:auto;color:var(--muted);font-size:22px}
+.frist .go{margin-inline-start:auto;color:var(--muted);font-size:22px}
 .sec-h{margin:32px 0 10px}
 .crow{display:flex;align-items:center;gap:12px;padding:14px 2px;border-bottom:1px solid var(--line)}
-.sec-h button{padding:12px 0;margin:-12px 0}.bizfoot a,.links.col a{display:inline-block;padding:7px 4px}.links.col{gap:2px}.links.col a{padding-left:0}
+.sec-h button{padding:12px 0;margin:-12px 0}.bizfoot a,.links.col a{display:inline-block;padding:7px 4px}.links.col{gap:2px}.links.col a{padding-inline-start:0}
 .calls{border-top:1px solid var(--line)}
-.crow .w{min-width:0;flex:1;cursor:pointer;background:none;border:0;padding:0;text-align:left;color:var(--text)}
+.crow .w{min-width:0;flex:1;cursor:pointer;background:none;border:0;padding:0;text-align:start;color:var(--text)}
 .crow .w b{display:block;line-height:1.3;overflow-wrap:anywhere}.crow .w span{color:var(--muted);font-size:14.5px}
 .crow .btn{min-height:44px;min-width:78px}
 .crow.ok b{color:var(--muted);font-weight:600}
 .crow .chk2{color:var(--prim);font-weight:700;font-size:15px}
 .opts{display:grid;gap:8px;margin-top:14px}
 .opts .btn{justify-content:flex-start;width:100%}
-.pltag{font-size:11px;font-weight:700;line-height:1;padding:3px 6px;border-radius:6px;background:#b7df74;color:#12301f;margin-left:6px}
-.pllist{margin:10px 0 16px;padding-left:20px;font-size:16px}.pllist li{margin:8px 0}.plprice{font-size:18px;margin:0 0 4px}#pl_form{margin:14px 0}#pl_err{min-height:22px;font-size:14px;margin-top:6px}
+.pltag{font-size:11px;font-weight:700;line-height:1;padding:3px 6px;border-radius:6px;background:#b7df74;color:#12301f;margin-inline-start:6px}
+.pllist{margin:10px 0 16px;padding-inline-start:20px;font-size:16px}.pllist li{margin:8px 0}.plprice{font-size:18px;margin:0 0 4px}#pl_form{margin:14px 0}#pl_err{min-height:22px;font-size:14px;margin-top:6px}
 .script{white-space:pre-wrap;font-size:16px;line-height:1.55;margin:12px 0 18px}
 .qrbox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;width:220px;height:220px;margin:22px 0 14px}
 .qrbox svg{width:100%;height:100%;display:block}
@@ -580,6 +583,28 @@ details.panel>summary{padding:20px 2px;min-height:64px}
 @media (max-width:720px){nav.tabbar{grid-template-columns:repeat(4,1fr)}nav.tabbar button{font-size:13px}.ptiles{grid-template-columns:1fr 1fr;gap:8px}.ptile{padding:10px 12px;gap:10px}.ptile b{font-size:14.5px;line-height:1.2}}
 .bizfoot{display:none}body[data-page=hjem] .bizfoot,body[data-page=innst] .bizfoot{display:block}
 .bizfoot{max-width:1080px;margin:0 auto;padding:8px 20px 96px;color:var(--muted);font-size:14px;text-align:center}.bizfoot a{color:var(--link,var(--prim));font-weight:600}
+/* språk */
+html.lw body{visibility:hidden}
+.langbtn{display:flex;align-items:center;gap:6px;background:none;border:0;color:var(--muted);height:40px;padding:0 8px;border-radius:6px;font-weight:600;font-size:15px;cursor:pointer;flex:none}
+.langbtn:hover{color:var(--text);background:var(--bg2)}
+.langbtn svg{width:21px;height:21px}
+.langs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.langs .btn{width:100%;min-height:52px}
+.langs .on{border-color:var(--prim);color:var(--prim);box-shadow:inset 0 0 0 1px var(--prim)}
+.gl{display:block;color:var(--muted);font-weight:400;font-size:14px;line-height:1.3}
+.btn{white-space:normal}
+.flist button>span:first-child{min-width:0;overflow-wrap:anywhere}
+html:not([lang=no]) .flist small{white-space:normal;text-align:end;flex:0 1000 auto;min-width:min-content}
+html:not([lang=no]) h1,html:not([lang=no]) h2{overflow-wrap:break-word}
+@media (max-width:720px){html:not([lang=no]) .ptile{flex-direction:column;align-items:flex-start;gap:6px;padding:12px;min-height:0}html:not([lang=no]) .ptile b{hyphens:auto;width:100%}}
+.scriptno{white-space:pre-wrap}
+[dir=rtl] .note{border-radius:4px 0 0 4px}
+[dir=rtl] .dd>summary{padding:10px 12px 10px 36px}
+[dir=rtl] .filters input{padding:10px 42px 10px 12px;background-position:right 14px center}
+[dir=rtl] a[href^="tel:"]:not(.btn):not(.cact),[dir=rtl] a[href^="mailto:"]:not(.cact){direction:ltr;unicode-bidi:isolate;display:inline-block}
+[dir=rtl] .co h4,[dir=rtl] .co .why,[dir=rtl] .crow .w b,[dir=rtl] .dcard h2,[dir=rtl] .dcard h2+.meta,[dir=rtl] .srow .n,[dir=rtl] .r .n,[dir=rtl] .hcard b,[dir=rtl] .klurl,[dir=rtl] input[type=email],[dir=rtl] input[inputmode=tel],[dir=rtl] input[inputmode=numeric]{direction:ltr;text-align:right}
+[dir=rtl] .r .n,[dir=rtl] .ti .n{unicode-bidi:isolate}[dir=rtl] .ti .n{direction:ltr;display:inline-block;text-align:right}
+[dir=rtl] .hello,[dir=rtl] h2,[dir=rtl] h3,[dir=rtl] .logo{letter-spacing:0}
 </style>
 </head>
 <body>
@@ -592,6 +617,7 @@ details.panel>summary{padding:20px 2px;min-height:64px}
     <button data-tab="sok">Søknader</button>
     <button data-tab="profil">Profil</button>
   </nav>
+  <button class="langbtn" id="langbtn" type="button" aria-label="Språk / Language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg><span id="langname">Norsk</span></button>
   <button class="iconbtn set" data-tab="innst" aria-label="Innstillinger" title="Innstillinger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
 </div></header>
 
@@ -613,7 +639,7 @@ details.panel>summary{padding:20px 2px;min-height:64px}
   <details class="panel" data-fold="p_fag" id="pn_fag"><summary><h3>1. Hva vil du bli?</h3><span class="val" id="pv_fag"></span></summary><div class="pbody">
     <div class="grid">
       <div><label for="p_fylke">Hvor vil du jobbe?</label><select id="p_fylke"></select></div>
-      <div><label for="p_prog">Hva går du på?</label><select id="p_prog"></select></div>
+      <div><label for="p_prog">Hvilken linje går du på?</label><select id="p_prog"></select></div>
       <div><span class="lbl">Hvilket fag?</span><details class="dd" id="dd_fag"><summary></summary><div class="menu" id="p_fag"></div></details></div>
     </div>
     <details class="fold" style="margin-top:6px"><summary>Finjuster (valgfritt)</summary>
@@ -625,20 +651,21 @@ details.panel>summary{padding:20px 2px;min-height:64px}
   </div></details>
   <details class="panel" data-fold="p_om" id="pn_om"><summary><h3>2. Hvordan når bedriftene deg?</h3><span class="val" id="pv_om"></span></summary><div class="pbody">
     <div class="grid">
-      <div><label for="p_navn">Navn</label><input id="p_navn" autocomplete="name" placeholder="Fornavn Etternavn"></div>
+      <div><label for="p_navn">Navn</label><input id="p_navn" autocomplete="name" placeholder="Fornavn Etternavn"><p class="hint hidden" id="latin">Skriv navnet med latinske bokstaver, som i passet.</p></div>
       <div><label for="p_tlf">Telefon</label><input id="p_tlf" inputmode="tel" autocomplete="tel" placeholder="412 34 567"></div>
       <div><label for="p_epost">E-post</label><input id="p_epost" type="email" autocomplete="email" placeholder="navn@epost.no"></div>
     </div>
-    <details class="fold" style="margin-top:6px"><summary>Mer om deg (valgfritt – gir bedre søknader)</summary>
+    <details class="fold" style="margin-top:6px"><summary>Mer om deg (valgfritt, gir bedre søknader)</summary>
       <div class="grid" style="margin-top:8px">
         <div><label for="p_post">Postnummer</label><input id="p_post" inputmode="numeric" maxlength="4" placeholder="0580" autocomplete="postal-code"></div>
-        <div><label for="p_status">Hvor er du nå?</label>
+        <div><label for="p_status">Hvor langt har du kommet?</label>
           <select id="p_status"><option value="vg2">Går Vg2 nå</option><option value="ferdig">Ferdig med Vg2</option><option value="voksen">Voksen / praksiskandidat</option><option value="annet">Annet / vet ikke</option></select></div>
-        <div><label for="p_skole">Skole</label><input id="p_skole" placeholder="f.eks. Kuben vgs"></div>
+        <div><label for="p_skole">Skole</label><input id="p_skole" placeholder="F.eks. Kuben vgs"></div>
         <div><label for="p_fodt">Fødselsår</label><input id="p_fodt" inputmode="numeric" maxlength="4" placeholder="2008"></div>
         <div><label for="p_forer">Førerkort</label><select id="p_forer"><option value="nei">Nei / ikke ennå</option><option value="snart">Tar det nå</option><option value="B">Klasse B</option></select></div>
         <div><label for="p_fravaer">Fravær siste år (dager)</label><input id="p_fravaer" inputmode="numeric" placeholder="3"></div>
       </div>
+      <p class="hint hidden" id="skrivno" style="margin-top:16px">Skriv på norsk hvis du kan. Teksten kommer rett inn i søknaden.</p>
       <div class="grid" style="margin-top:16px">
         <div><label for="p_erf">Erfaring</label><textarea id="p_erf" placeholder="Sommerjobb, utplassering, ting du har bygd eller fikset …"></textarea></div>
         <div><label for="p_om">Om meg</label><textarea id="p_om" placeholder="F.eks. pålitelig, møter presis, liker å jobbe med hendene"></textarea></div>
@@ -646,7 +673,7 @@ details.panel>summary{padding:20px 2px;min-height:64px}
     </details>
   </div></details>
   <details class="panel" data-fold="p_cv" id="pn_cv"><summary><h3>3. CV og bilde (valgfritt)</h3><span class="val" id="pv_cv"></span></summary><div class="pbody">
-    <p class="hint" style="margin:0 0 10px">Ingen CV? Helt greit – vi skriver søknaden ut fra profilen din.</p><div class="drop" id="cvbox" role="button" tabindex="0">Last opp CV (PDF eller tekstfil)</div>
+    <p class="hint" style="margin:0 0 10px">Ingen CV? Helt greit. Vi skriver søknaden ut fra profilen din.</p><div class="drop" id="cvbox" role="button" tabindex="0">Last opp CV (PDF eller tekstfil)</div>
     <input type="file" id="cvfile" accept=".pdf,.txt,application/pdf,text/plain" class="hidden">
     <details class="fold"><summary>Lim inn CV-tekst i stedet</summary><textarea id="p_cv" placeholder="Lim inn CV-teksten her" style="min-height:120px"></textarea></details>
     <div class="kw" id="cvkw"></div>
@@ -691,7 +718,7 @@ details.panel>summary{padding:20px 2px;min-height:64px}
   <h2>Alle bedrifter</h2>
   <p class="sub" id="a_sub">Alle godkjente lærebedrifter, i alle fag.</p>
   <div class="filters f4">
-    <input id="a_q" type="search" placeholder="Søk navn, gate eller org.nr">
+    <input id="a_q" type="search" placeholder="Søk på navn, gate eller org.nr.">
     <select id="a_prog" aria-label="Utdanningsprogram"></select>
     <select id="a_fag" aria-label="Fag"></select>
     <select id="a_sort" aria-label="Sortering"><option value="navn">Navn A–Å</option><option value="laer">Flest lærlinger</option><option value="ans">Flest ansatte</option></select>
@@ -707,10 +734,10 @@ details.panel>summary{padding:20px 2px;min-height:64px}
 <!-- SEND -->
 <section id="send" class="hidden">
   <button class="back" id="s_back" type="button">Tilbake</button>
-  <h2>Søk på alle lagrede</h2>
+  <h2>Søk hos alle lagrede</h2>
   <p class="sub">Én egen søknad til hver bedrift.</p>
   <div class="checks" id="s_chk"></div>
-  <div class="row"><button class="btn ghost sm" id="s_write" type="button">Skriv alle søknader</button><button class="btn ghost sm hidden" id="s_find" type="button">Finn manglende e-poster med AI</button><button class="btn sm hidden" id="s_ai" type="button"></button></div>
+  <div class="row"><button class="btn ghost sm" id="s_write" type="button">Skriv alle søknader</button><button class="btn ghost sm hidden" id="s_find" type="button">Finn manglende e-postadresser med KI</button><button class="btn sm hidden" id="s_ai" type="button"></button></div>
   <div class="meta" id="s_prog" style="min-height:22px;margin:10px 0 4px"></div>
   <div id="s_rows" style="border-top:1px solid var(--line)"></div>
   <div class="sp"></div>
@@ -767,6 +794,8 @@ details.panel>summary{padding:20px 2px;min-height:64px}
   <div style="border-top:1px solid var(--line)">
     <div class="setrow"><div class="t"><b>Utseende</b><span class="meta">Lys, mørk eller som telefonen</span></div>
       <div class="seg" id="themeSeg"><button data-th="light" type="button">Lys</button><button data-th="dark" type="button">Mørk</button><button data-th="system" type="button">Auto</button></div></div>
+    <div class="setrow"><div class="t"><b>Språk</b><span class="meta" id="set_lang">Norsk</span></div>
+      <button class="btn ghost sm" id="lang_open" type="button">Bytt språk</button></div>
     <div class="setrow"><div class="t"><b>Sikkerhetskopi</b><span class="meta">Flytt profil og søknader til en annen enhet</span></div>
       <div class="row"><button class="btn ghost sm" id="bk_save" type="button">Lagre kopi</button><button class="btn ghost sm" id="bk_load" type="button">Hent kopi</button></div></div>
     <div class="setrow hidden" id="pl_row"><div class="t"><b>Pluss</b><span class="meta" id="pl_txt"></span></div>
@@ -776,7 +805,7 @@ details.panel>summary{padding:20px 2px;min-height:64px}
     <div class="setrow"><div class="t"><b>Slett alle data</b><span class="meta">Profil, CV, bilde og søknader på denne enheten</span></div>
       <button class="btn ghost sm" id="reset" type="button" style="color:var(--warn)">Slett alt</button></div>
   </div>
-  <details class="panel" style="margin-top:24px"><summary><h3>Om dataene</h3></summary><div class="pbody meta">Alle aktive godkjente lærebedrifter i hele Norge, i alle lærefag, fra Udirs Nasjonalt lærebedriftsregister. Telefon, e-post, nettside og antall ansatte fra Brønnøysundregistrene. Antall lærlinger og opplæringskontor fra utdanning.no finnes foreløpig bare for Oslo. Hentet 28. desember 2026. At en bedrift er godkjent betyr at den kan ta inn lærling – ikke at den har ledig plass i år. <a href="personvern.html">Personvern og dine data</a>.</div></details>
+  <details class="panel" style="margin-top:24px"><summary><h3>Om dataene</h3></summary><div class="pbody meta">Alle aktive godkjente lærebedrifter i hele Norge, i alle lærefag, fra Nasjonalt lærebedriftsregister (Udir). Telefon, e-post, nettside og antall ansatte fra Brønnøysundregistrene. Antall lærlinger og opplæringskontor fra utdanning.no finnes foreløpig bare for Oslo. Hentet 28. desember 2026. At en bedrift er godkjent, betyr at den kan ta inn lærlinger, ikke at den har ledig plass i år. <a href="personvern.html">Personvern og dine data</a>.</div></details>
 </section>
 </main>
 <p class="bizfoot" id="bizlink"><a href="#klasse" id="kl_foot">For lærere</a> &nbsp;·&nbsp; <a href="bedrift.html">For bedrifter</a></p>
@@ -787,13 +816,36 @@ details.panel>summary{padding:20px 2px;min-height:64px}
   <button data-tab="sok" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>Søknader</button>
   <button data-tab="profil" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Profil</button>
 </nav>
-<div class="pickbar hidden" id="pickbar"><span id="pb_n"></span><span class="row" style="gap:2px"><button class="x" id="pb_clear" type="button">Tøm</button><button class="go" id="pb_go" type="button">Søk på alle →</button></span></div>
+<div class="pickbar hidden" id="pickbar"><span id="pb_n"></span><span class="row" style="gap:2px"><button class="x" id="pb_clear" type="button">Tøm</button><button class="go" id="pb_go" type="button">Søk hos alle →</button></span></div>
 <div id="plakat"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script type="text/plain" id="appjs">
 'use strict';
 const D=window.__D;
+// ---------- språk ----------
+// Norsk tekst er nøkkelen. T(tekst, felt) slår opp i lang/<kode>.json, TN velger entall/flertall. Se «Languages» i PROSJEKT.md.
+const LANGS=[['no','Norsk'],['en','English'],['pl','Polski'],['uk','Українська'],['ru','Русский'],['ar','العربية'],['fa','دری'],['so','Soomaali']];
+const LX=window.__L||null,LC=LX?window.__LC:'no',RTL=LC==='ar'||LC==='fa',MISSING=new Set();
+const fillT=(s,v)=>v?s.replace(/\{(\w+)\}/g,(m,k)=>k in v?v[k]:m):s;
+function lookT(k){if(!LX)return null;const x=LX.s[k];if(x==null){MISSING.add(k);return null}return x}
+const T=(k,v)=>fillT(lookT(k)??k,v);
+const PLR=LX?new Intl.PluralRules(LC):null;
+function TN(one,many,n,v){v={n,...v};const x=lookT(many);if(x==null)return fillT(n===1?one:many,v);return fillT(typeof x==='string'?x:x[PLR.select(n)]??x.other,v)}
+const iso=s=>RTL?'\u2068'+s+'\u2069':s;
+const gloss=n=>LX&&LX.f[n]||'';
+const withGloss=n=>gloss(n)?iso(n)+' – '+iso(gloss(n)):n;
+const glHtml=n=>gloss(n)?`<span class="gl">${esc(gloss(n))}</span>`:'';
+if(LX){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,{acceptNode:n=>/^(SCRIPT|STYLE)$/.test(n.nodeName)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  while(w.nextNode()){const n=w.currentNode;
+    if(n.nodeType===3){const k=n.data.trim().replace(/\s+/g,' ');if(LX.s[k]!=null)n.data=n.data.replace(/\S[\s\S]*\S|\S/,()=>LX.s[k])}
+    else for(const a of ['placeholder','title','aria-label'])if(n.hasAttribute(a)&&LX.s[n.getAttribute(a)]!=null)n.setAttribute(a,LX.s[n.getAttribute(a)])}
+  document.title=T('Lærlingjakt – finn læreplass');
+  document.documentElement.style.setProperty('--sett',JSON.stringify(' · '+T('sett')))}
+document.documentElement.classList.remove('lw');
+function setLang(c){try{localStorage.setItem('lpe_lang',c)}catch(e){}location.reload()}
+function pickLang(){const m=sheet('Språk · Language',`<div class="langs">${LANGS.map(([c,n])=>`<button class="btn ghost${c===LC?' on':''}" type="button" data-l="${c}" lang="${c==='no'?'nb':c}">${n}</button>`).join('')}</div>`);
+  m.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>b.dataset.l===LC?m.remove():setLang(b.dataset.l))}
 const FY=D.fy||'03',FYN=D.fyn||'Oslo',FYLKER=D.fylker||[];
 const titleCase=s=>String(s||'').toLowerCase().replace(/(^|[\s-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
 const shortAddr=a=>String(a||'').replace(/,?\s*(\d{4})\s+(.+)$/,(m,z,p)=>', '+titleCase(p)).replace(/^,\s*/,'');
@@ -824,11 +876,11 @@ const INTERESTS={
   'Natur og dyr':{w:/gartner|park|skog|landbruk|dyr|hage|golf|idrett/i}
 };
 const CVKW=[['barn','Helse og omsorg'],['eldre','Helse og omsorg'],['omsorg','Helse og omsorg'],['kunde','Handel og kundeservice'],['butikk','Handel og kundeservice'],['salg','Handel og kundeservice'],['kafé','Mat og servering'],['kafe','Mat og servering'],['kokk','Mat og servering'],['servering','Mat og servering'],['bilverksted','Bil og transport'],['verksted','Bil og transport'],['lager','Bil og transport'],['data','IT og media'],['nettverk','IT og media'],['video','IT og media'],['design','Kreativt og design'],['bygg','Bygg og anlegg'],['snekker','Bygg og anlegg'],['tømrer','Bygg og anlegg'],['elektr','Teknologi og industri'],['sveis','Teknologi og industri'],['industri','Teknologi og industri'],['dyr','Natur og dyr'],['hage','Natur og dyr'],['gartner','Natur og dyr']];
-const C=D.co.map(r=>({no:r[0],name:r[1],fag:r[2],addr:r[3],zip:r[4],tlf:r[5],mail:r[6],msrc:r[7],web:r[8],emp:r[9],laer:r[10],off:r[11],self:r[12],nace:r[13]||''}));
-const CBY={};C.forEach(c=>{c.laerN=c.laer==='1 til 3'?2:(parseInt(c.laer,10)||0);c.fagTxt=c.fag.map(f=>FAG[f]).join(' ');c.search=(c.name+' '+c.addr+' '+c.no+' '+c.nace+' '+c.fagTxt).toLowerCase();CBY[c.no]=c});
+const C=D.co.map(r=>({no:r[0],name:r[1],fag:r[2],addr:r[3],zip:r[4],tlf:r[5],mail:r[6],msrc:r[7],web:r[8],emp:r[9],laer:String(r[10]||'').replace(' til ','–'),off:r[11],self:r[12],nace:r[13]||''}));
+const CBY={};C.forEach(c=>{c.laerN=c.laer==='1–3'?2:(parseInt(c.laer,10)||0);c.fagTxt=c.fag.map(f=>FAG[f]).join(' ');c.search=(c.name+' '+c.addr+' '+c.no+' '+c.nace+' '+c.fagTxt).toLowerCase();CBY[c.no]=c});
 const DONE=['sendt','ringt','intervju','ja','nei'];
 const STATUS=[['','Ingen status'],['skal','Skal søke'],['sendt','Søknad sendt'],['ringt','Ringt / møtt opp'],['intervju','Intervju'],['ja','Fått plass'],['nei','Avslag']];
-const stName=s=>(STATUS.find(x=>x[0]===s)||['',''])[1];
+const stName=s=>s?T((STATUS.find(x=>x[0]===s)||['',''])[1]):'';
 
 // ---------- lagring ----------
 const S={get(k,d){try{const v=localStorage.getItem('lpe_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
@@ -884,19 +936,19 @@ let toastT=0;
 function toast(t,act){const e=$('toast');e.textContent=t;e.style.pointerEvents=act?'auto':'none';
   if(act){const b=document.createElement('button');b.className='tbtn';b.type='button';b.textContent=act.label;b.onclick=()=>{e.classList.remove('on');act.fn()};e.appendChild(b)}
   e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>{e.classList.remove('on');e.style.pointerEvents='none'},act?4500:2200)}
-function saveP(){if(S.set('profil',P))$('saved').textContent='Lagret';else toast('Kunne ikke lagre – lagringsplassen er full');drawMeter()}
+function saveP(){if(S.set('profil',P))$('saved').textContent=T('Lagret');else toast(T('Kunne ikke lagre. Lagringsplassen er full.'));drawMeter()}
 function completeness(){const has=v=>!!String(v||'').trim();
-  const must=[[P.fag&&P.fag.length,30,'fag'],[has(P.navn),20,'navn'],[has(P.tlf)||has(P.epost),20,'telefon eller e-post']];
-  const opt=[[has(P.cv),10,'CV'],[has(P.erf),6,'erfaring'],[has(P.om),5,'om meg'],[has(P.skole),3,'skole'],[/^\d{4}$/.test(P.post||''),3,'postnummer'],[!!PHOTO,3,'bilde']];
+  const must=[[P.fag&&P.fag.length,30,T('fag')],[has(P.navn),20,T('navn')],[has(P.tlf)||has(P.epost),20,T('telefon eller e-post')]];
+  const opt=[[has(P.cv),10,'CV'],[has(P.erf),6,T('erfaring')],[has(P.om),5,T('litt om deg selv')],[has(P.skole),3,T('skole')],[/^\d{4}$/.test(P.post||''),3,T('postnummer')],[!!PHOTO,3,T('bilde')]];
   const all=must.concat(opt);
   return {pct:all.reduce((s,p)=>s+(p[0]?p[1]:0),0),miss:must.filter(p=>!p[0]).map(p=>p[2]),opt:opt.filter(p=>!p[0]).map(p=>p[2])}}
 function drawMeter(){const m=$('meter');if(!m)return;const {pct,miss,opt}=completeness();
-  m.innerHTML=`<span class="miss">${miss.length?'Mangler '+esc(miss.join(', ')):'<b>Klar til å søke</b>'+(opt.length?' · '+esc(cap1(opt[0]))+' gjør søknaden bedre':'')}</span><div class="bar"><i style="width:${pct}%"></i></div>`;
+  m.innerHTML=`<span class="miss">${miss.length?esc(T('Mangler: {x}',{x:miss.join(', ')})):'<b>'+T('Klar til å søke')+'</b>'+(opt.length?' · '+esc(T('Legg til {x} for en bedre søknad',{x:opt[0]})):'')}</span><div class="bar"><i style="width:${pct}%"></i></div>`;
   drawPanelVals();}
 function drawPanelVals(){if(!$('pv_fag'))return;
-  $('pv_fag').textContent=P.fag.length?cap1(fagText()):'Ikke valgt';
-  $('pv_om').textContent=(P.navn||'').trim()||'Ikke fylt ut';
-  $('pv_cv').textContent=[(P.cv||'').trim()?'CV lagt inn':'Ingen CV',PHOTO?'bilde':''].filter(Boolean).join(' · ')}
+  $('pv_fag').textContent=P.fag.length?cap1(fagText()):T('Ikke valgt');
+  $('pv_om').textContent=(P.navn||'').trim()||T('Ikke fylt ut');
+  $('pv_cv').textContent=[(P.cv||'').trim()?T('CV lagt inn'):T('Ingen CV'),PHOTO?T('bilde'):''].filter(Boolean).join(' · ')}
 let FOLD=S.get('fold',{})||{};
 function initFolds(root,defaults){(root||document).querySelectorAll('details.panel[data-fold]').forEach(d=>{const k=d.dataset.fold;
   const def=defaults&&k in defaults?defaults[k]:d.hasAttribute('open');d.open=k in FOLD?!!FOLD[k]:def;
@@ -924,7 +976,7 @@ const CLOUD=(()=>{let cl=null;try{cl=window.LJCloud?LJCloud('lj_sb'):null}catch(
     loadProfiles(){if(!cl||profLoaded)return;profLoaded=true;
       cl.rest('company_profiles?select=org_no,places,deadline&open=eq.true',{auth:false}).then(r=>{(r||[]).forEach(p=>open[p.org_no]=p);if(detailNo)CLOUD.badge(detailNo)}).catch(()=>{})},
     badge(no){const p=open[no],f=document.querySelector('#d_body .facts');if(!p||!f||f.querySelector('.open'))return;
-      f.insertAdjacentHTML('afterbegin',`<span class="pill g open">Tar inn lærlinger nå${p.places?' · '+p.places+(p.places==1?' plass':' plasser'):''}</span>`)}
+      f.insertAdjacentHTML('afterbegin',`<span class="pill g open">${T('Tar inn lærlinger nå')}${p.places?' · '+TN('{n} plass','{n} plasser',+p.places):''}</span>`)}
   }})();
 function cloudSt(no,prev,s){try{if(s==='sendt'&&!DONE.includes(prev))CLOUD.apply(no);else if(s==='ja'||s==='nei')CLOUD.outcome(no,s==='ja'?'fikk':'ikke');else if(prev==='ja'||prev==='nei')CLOUD.outcome(no,'')}catch(e){}}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#d_body .cacts a, #d_body dl.kv a');if(a&&detailNo&&!/google\.[a-z]+\/maps/.test(a.href))CLOUD.ev(detailNo,'contact')},true);
@@ -970,35 +1022,32 @@ function markSeen(no){if(SEEN.has(no))return;SEEN.add(no);S.set('seen',[...SEEN]
 function openCo(no){if(CBY[no])show('bedrift/'+no)}
 
 // ---------- profil ----------
-function fillProg(){$('p_prog').innerHTML='<option value="">Velg …</option>'+PROGS.map(p=>`<option value="${p.c}">${esc(p.n)}</option>`).join('')+'<option value="_">Vet ikke – ta med alle fag</option>';$('p_prog').value=P.prog||(P.allFag?'_':'')}
+function fillProg(){$('p_prog').innerHTML=`<option value="">${T('Velg …')}</option>`+PROGS.map(p=>`<option value="${p.c}">${esc(withGloss(p.n))}</option>`).join('')+`<option value="_">${T('Vet ikke, ta med alle fag')}</option>`;$('p_prog').value=P.prog||(P.allFag?'_':'')}
 function fillVg2(){const p=PROGS.find(x=>x.c===P.prog);const s=$('p_vg2');
-  if(!p){s.innerHTML=P.allFag?'<option value="">Ikke nødvendig</option>':'<option value="">Velg Vg1 først</option>';s.disabled=true;return}
-  s.disabled=false;s.innerHTML='<option value="">Vet ikke ennå – alle i programmet</option>'+p.v.filter(v=>!v.c.startsWith('X')).map(v=>`<option value="${v.c}">${esc(v.n)}</option>`).join('');s.value=P.vg2||''}
+  if(!p){s.innerHTML=`<option value="">${P.allFag?T('Ikke nødvendig'):T('Velg linje først')}</option>`;s.disabled=true;return}
+  s.disabled=false;s.innerHTML=`<option value="">${T('Vet ikke ennå')}</option>`+p.v.filter(v=>!v.c.startsWith('X')).map(v=>`<option value="${v.c}">${esc(withGloss(v.n))}</option>`).join('');s.value=P.vg2||''}
+const listT=l=>l.length<2?l.join(''):T('{a} og {b}',{a:l.slice(0,-1).join(', '),b:l[l.length-1]});
 const cap1=s=>s?s[0].toUpperCase()+s.slice(1):s;
-function fagText(low){const n=P.fag.length;if(!n)return '';if(n>=Object.keys(FAG).length)return 'alle fag';if(n>3)return n+' fag';return P.fag.map(f=>low?fagLow(f):FAG[f]).join(', ')}
+function fagText(low){const n=P.fag.length;if(!n)return '';if(n>=Object.keys(FAG).length)return T('alle fag');if(n>3)return TN('{n} fag','{n} fag',n);if(LX)return P.fag.length===1?withGloss(FAG[P.fag[0]]):P.fag.map(f=>iso(FAG[f])).join(', ');return P.fag.map(f=>low?fagLow(f):FAG[f]).join(', ')}
 function summ(list,none){return !list.length?none:list.length<=2?list.join(', '):list.slice(0,2).join(', ')+` +${list.length-2}`}
 function allowedFag(){if(P.allFag||!P.prog)return Object.keys(FAG).sort(byName);if(P.vg2&&VG2[P.vg2])return VG2[P.vg2].f.slice().sort(byName);return progFags(P.prog).sort(byName)}
 let fagQ='';
 function drawFag(keepFocus){const allowed=allowedFag();
-  const list=allowed.filter(f=>!fagQ||FAG[f].toLowerCase().includes(fagQ));
-  $('p_fag').innerHTML=`<input class="mq" id="fagq" type="search" placeholder="Søk fag" value="${esc(fagQ)}" autocomplete="off"><button class="mbtn" type="button" id="fagsug">Vet ikke – ta med alle</button>`+
-    list.map(f=>`<label><input type="checkbox" data-f="${f}" ${P.fag.includes(f)?'checked':''}> ${esc(FAG[f])} <small>${FAGN[f]}</small></label>`).join('')+
-    (list.length?'':'<div class="meta" style="padding:8px">Ingen fag funnet</div>')+
-    `<label class="sep"><input type="checkbox" id="allfag" ${P.allFag?'checked':''}> Vis fag fra alle programmer</label>`;
+  const list=allowed.filter(f=>!fagQ||(FAG[f]+' '+gloss(FAG[f])).toLowerCase().includes(fagQ));
+  $('p_fag').innerHTML=`<input class="mq" id="fagq" type="search" placeholder="${T('Søk etter fag')}" value="${esc(fagQ)}" autocomplete="off"><button class="mbtn" type="button" id="fagsug">${T('Vet ikke, ta med alle')}</button>`+
+    list.map(f=>`<label><input type="checkbox" data-f="${f}" ${P.fag.includes(f)?'checked':''}> <span>${esc(FAG[f])}${glHtml(FAG[f])}</span> <small>${FAGN[f]}</small></label>`).join('')+
+    (list.length?'':`<div class="meta" style="padding:8px">${T('Ingen fag funnet')}</div>`)+
+    `<label class="sep"><input type="checkbox" id="allfag" ${P.allFag?'checked':''}> ${T('Vis fag fra alle programmer')}</label>`;
   $('dd_fag').querySelector('summary').textContent=fagSumm();
   const q=$('fagq');q.oninput=()=>{fagQ=q.value.trim().toLowerCase();drawFag(true)};
   if(keepFocus){q.focus();q.setSelectionRange(q.value.length,q.value.length)}
   $('allfag').onchange=e=>{P.allFag=e.target.checked;saveP();drawFag();if(!P.prog)fillProg(),fillVg2()};
-  $('fagsug').onclick=e=>{e.preventDefault();P.fag=allowedFag();saveP();drawFag();$('dd_fag').open=false;drawMeter();toast('Alle fag er med – du ser alle bedriftene')};
+  $('fagsug').onclick=e=>{e.preventDefault();P.fag=allowedFag();saveP();drawFag();$('dd_fag').open=false;drawMeter();toast(T('Alle fag er med. Du ser alle bedriftene.'))};
   $('p_fag').querySelectorAll('input[data-f]').forEach(ch=>ch.onchange=()=>{const f=ch.dataset.f;P.fag=ch.checked?[...new Set([...P.fag,f])]:P.fag.filter(x=>x!==f);saveP();$('dd_fag').querySelector('summary').textContent=fagSumm()})}
-function fagSumm(){const al=allowedFag();if(P.fag.length>1&&P.fag.length>=al.length)return P.allFag||!P.prog?'Alle fag ('+P.fag.length+')':'Alle fag i programmet ('+P.fag.length+')';return P.fag.length>3?P.fag.length+' fag valgt':summ(P.fag.map(f=>FAG[f]),'Velg fag')}
-function drawInt(){$('p_int').innerHTML=Object.keys(INTERESTS).map(k=>`<label><input type="checkbox" data-k="${esc(k)}" ${P.int.includes(k)?'checked':''}> ${esc(k)}</label>`).join('');
-  const sm=()=>{$('dd_int').querySelector('summary').textContent=summ(P.int,'Velg interesser')};sm();
+function fagSumm(){const al=allowedFag();if(P.fag.length>1&&P.fag.length>=al.length)return P.allFag||!P.prog?T('Alle fag')+' ('+P.fag.length+')':T('Alle fag i programmet')+' ('+P.fag.length+')';return P.fag.length>3?T('Valgte fag: {n}',{n:P.fag.length}):P.fag.length===1?withGloss(FAG[P.fag[0]]):summ(P.fag.map(f=>FAG[f]),T('Velg fag'))}
+function drawInt(){$('p_int').innerHTML=Object.keys(INTERESTS).map(k=>`<label><input type="checkbox" data-k="${esc(k)}" ${P.int.includes(k)?'checked':''}> ${esc(T(k))}</label>`).join('');
+  const sm=()=>{$('dd_int').querySelector('summary').textContent=summ(P.int.map(k=>T(k)),T('Velg interesser'))};sm();
   $('p_int').querySelectorAll('input').forEach(ch=>ch.onchange=()=>{const k=ch.dataset.k;P.int=ch.checked?[...new Set([...P.int,k])]:P.int.filter(x=>x!==k);saveP();sm()})}
-function suggestFag(){const al=allowedFag();let pool=al;const ws=(P.int||[]).map(k=>INTERESTS[k]&&INTERESTS[k].w).filter(Boolean);
-  if(ws.length){const m=al.filter(f=>ws.some(w=>w.test(FAG[f])));if(m.length)pool=m}
-  P.fag=pool.slice().sort((a,b)=>FAGN[b]-FAGN[a]).slice(0,3);saveP();drawFag();$('dd_fag').open=false;drawMeter();
-  toast(P.fag.length?(ws.length?'Forslag ut fra interessene dine – endre fritt':'Vi valgte fagene med flest bedrifter – endre fritt'):'Fant ingen fag')}
 function autoFag(){if(P.fag.length||!P.prog)return;const al=allowedFag();if(al.length)P.fag=[al.slice().sort((a,b)=>FAGN[b]-FAGN[a])[0]]}
 fillProg();fillVg2();
 $('p_fylke').innerHTML=fylkeOptions();$('p_fylke').onchange=e=>setFylke(e.target.value);
@@ -1011,16 +1060,16 @@ $('p_vg2').onchange=()=>{P.vg2=$('p_vg2').value;P.fag=[];fagQ='';autoFag();drawF
 document.addEventListener('click',e=>{document.querySelectorAll('details.dd[open]').forEach(d=>{if(!d.contains(e.target))d.open=false})});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('details.dd[open]').forEach(d=>d.open=false);const m=document.querySelector('.modal');if(m)m.remove()}});
 function cvTopics(){const t=((P.cv||'')+' '+(P.erf||'')).toLowerCase();const s=new Set();CVKW.forEach(([w,k])=>{if(t.includes(w))s.add(k)});return [...s]}
-function cvKw(){const k=cvTopics();$('cvkw').innerHTML=k.length?'<span class="meta">Fra CV-en din:</span> '+k.map(x=>`<span class="tag">${esc(x)}</span>`).join(''):''}
-function drawCv(){const b=$('cvbox');if(P.cvName){b.textContent='CV: '+P.cvName+' – trykk for å bytte';b.classList.add('ok')}else if((P.cv||'').trim()){b.textContent='CV-tekst lagt inn – trykk for å laste opp fil';b.classList.add('ok')}else{b.textContent='Last opp CV (PDF eller tekstfil)';b.classList.remove('ok')}}
+function cvKw(){const k=cvTopics();$('cvkw').innerHTML=k.length?`<span class="meta">${T('Fra CV-en din:')}</span> `+k.map(x=>`<span class="tag">${esc(T(x))}</span>`).join(''):''}
+function drawCv(){const b=$('cvbox');if(P.cvName){b.textContent=T('CV: {x}. Trykk for å bytte',{x:P.cvName});b.classList.add('ok')}else if((P.cv||'').trim()){b.textContent=T('CV-tekst er lagt inn. Trykk for å laste opp fil');b.classList.add('ok')}else{b.textContent=T('Last opp CV (PDF eller tekstfil)');b.classList.remove('ok')}}
 function fileToDataUrl(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)})}
 async function shrinkPhoto(f){const url=await fileToDataUrl(f);const im=new Image();await new Promise((r,j)=>{im.onload=r;im.onerror=j;im.src=url});
   const max=600,s=Math.min(1,max/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(im.width*s));cv.height=Math.max(1,Math.round(im.height*s));
   const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height);return cv.toDataURL('image/jpeg',.85)}
-function drawPhoto(){setTimeout(drawPanelVals,0);const has=!!PHOTO;$('photoimg').classList.toggle('hidden',!has);if(has)$('photoimg').src=PHOTO;$('photorm').classList.toggle('hidden',!has);$('photobtn').textContent=has?'Bytt bilde':'Last opp bilde'}
+function drawPhoto(){setTimeout(drawPanelVals,0);const has=!!PHOTO;$('photoimg').classList.toggle('hidden',!has);if(has)$('photoimg').src=PHOTO;$('photorm').classList.toggle('hidden',!has);$('photobtn').textContent=has?T('Bytt bilde'):T('Last opp bilde')}
 $('photobtn').onclick=()=>$('photofile').click();
 $('photofile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{const d=await shrinkPhoto(f);if(!S.set('photo',d)){toast('Bildet er for stort til å lagres');return}PHOTO=d;drawPhoto();drawMeter();toast('Bilde lagt til')}catch(err){toast('Klarte ikke lese bildet')}};
+  try{const d=await shrinkPhoto(f);if(!S.set('photo',d)){toast(T('Bildet er for stort til å lagres'));return}PHOTO=d;drawPhoto();drawMeter();toast(T('Bilde lagt til'))}catch(err){toast(T('Klarte ikke å lese bildet'))}};
 $('photorm').onclick=()=>{PHOTO=null;S.del('photo');drawPhoto();drawMeter()};
 function loadScript(src,test){return new Promise((res,rej)=>{if(test())return res();const s=document.createElement('script');s.src=src;s.onload=()=>test()?res():rej(new Error('lib'));s.onerror=rej;document.head.appendChild(s)})}
 async function readCvFile(f){
@@ -1032,23 +1081,23 @@ async function readCvFile(f){
   else txt=await f.text();
   return {txt:txt.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim(),isPdf};
 }
-async function handleCv(f){if(!f)return;$('cvbox').textContent='Leser CV…';
+async function handleCv(f){if(!f)return;$('cvbox').textContent=T('Leser CV …');
   try{const {txt,isPdf}=await readCvFile(f);
     P.cv=txt.slice(0,20000);P.cvName=f.name;$('p_cv').value=P.cv;
     CVPDF=null;S.del('cvpdf');
     if(isPdf){if(f.size<2500000){const d=await fileToDataUrl(f);if(S.set('cvpdf',d))CVPDF=d}}
     saveP();drawCv();cvKw();
-    if(!txt)toast('Fant ingen tekst i PDF-en – lim inn teksten under');
-    else if(isPdf&&!CVPDF)toast('CV lest inn (fila var for stor til å legges ved – teksten brukes i stedet)');
-    else toast('CV lest inn');
-  }catch(err){drawCv();toast('Klarte ikke lese fila – lim inn teksten i stedet')}}
+    if(!txt)toast(T('Fant ingen tekst i PDF-en. Lim inn teksten under.'));
+    else if(isPdf&&!CVPDF)toast(T('CV lest inn. Filen var for stor til å legges ved, så teksten brukes i stedet.'));
+    else toast(T('CV lest inn'));
+  }catch(err){drawCv();toast(T('Klarte ikke å lese filen. Lim inn teksten i stedet.'))}}
 $('cvbox').onclick=()=>$('cvfile').click();
 $('cvbox').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('cvfile').click()}};
 ['dragover','dragenter'].forEach(ev=>$('cvbox').addEventListener(ev,e=>{e.preventDefault();$('cvbox').classList.add('over')}));
 ['dragleave','drop'].forEach(ev=>$('cvbox').addEventListener(ev,()=>$('cvbox').classList.remove('over')));
 $('cvbox').addEventListener('drop',e=>{e.preventDefault();handleCv(e.dataTransfer.files[0])});
 $('cvfile').onchange=e=>{const f=e.target.files[0];e.target.value='';handleCv(f)};
-$('go').onclick=()=>{saveP();if(!P.fag.length){toast('Velg minst ett lærefag først');$('dd_fag').scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>{$('dd_fag').open=true},0);return}show('treff')};
+$('go').onclick=()=>{saveP();if(!P.fag.length){toast(T('Velg minst ett lærefag først'));$('dd_fag').scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>{$('dd_fag').open=true},0);return}show('treff')};
 drawPhoto();drawCv();drawFag();drawInt();cvKw();drawMeter();
 initFolds($('profil'),{p_fag:!P.fag.length,p_om:!(P.navn||'').trim(),p_cv:false});initFolds($('treff'),{ov:false});
 
@@ -1058,47 +1107,47 @@ function score(c){
   const why=[];let s=0;const hit=c.fag.filter(f=>P.fag.includes(f));
   if(!hit.length)return {s:0,why:[],hit};
   s+=45;
-  if(c.laerN>=10){s+=20;why.push(c.laer+' lærlinger nå')}else if(c.laerN>=4){s+=14;why.push(c.laer+' lærlinger nå')}else if(c.laerN>0){s+=8;why.push('Har lærling nå')}
+  if(c.laerN>=10){s+=20;why.push(T('{x} lærlinger nå',{x:iso(c.laer)}))}else if(c.laerN>=4){s+=14;why.push(T('{x} lærlinger nå',{x:iso(c.laer)}))}else if(c.laerN>0){s+=8;why.push(T('Har lærling nå'))}
   const ints=[...new Set([...P.int,...cvTopics()])];const blob=c.nace+' '+c.name+' '+c.fagTxt;let ib=0;
-  ints.forEach(k=>{const I=INTERESTS[k];if(!I)return;let m=false;if(I.w&&I.w.test(blob))m=true;if(I.small&&c.emp&&c.emp<30)m=true;if(I.big&&c.emp>=100)m=true;if(I.laer&&c.laerN>=4)m=true;if(m){ib+=8;why.push(k.replace(/ \(.*\)$/,'').toLowerCase())}});
+  ints.forEach(k=>{const I=INTERESTS[k];if(!I)return;let m=false;if(I.w&&I.w.test(blob))m=true;if(I.small&&c.emp&&c.emp<30)m=true;if(I.big&&c.emp>=100)m=true;if(I.laer&&c.laerN>=4)m=true;if(m){ib+=8;why.push(LX?T(k).replace(/ \(.*\)$/,''):k.replace(/ \(.*\)$/,'').toLowerCase())}});
   s+=Math.min(ib,16);
   if(c.off.length)s+=4;
   if(!OFF.length)s+=10;
   if(c.mail)s+=5;else if(c.tlf)s+=3;
   if(c.web)s+=2;
-  const d=dist(c);if(d!=null){if(d<=30){s+=8;why.push('nær deg')}else if(d<=120)s+=4}
+  const d=dist(c);if(d!=null){if(d<=30){s+=8;why.push(T('nær deg'))}else if(d<=120)s+=4}
   const st=(ST[c.no]||{}).s;if(st==='nei')s-=30;
   return {s:Math.max(1,Math.min(99,s)),why,hit};
 }
 
 // ---------- treff ----------
-function fagOptions(){return PROGS.map(p=>`<optgroup label="${esc(p.n)}">${progFags(p.c).sort(byName).map(f=>`<option value="${f}">${esc(FAG[f])} (${FAGN[f]})</option>`).join('')}</optgroup>`).join('')}
+function fagOptions(){return PROGS.map(p=>`<optgroup label="${esc(withGloss(p.n))}">${progFags(p.c).sort(byName).map(f=>`<option value="${f}">${esc(withGloss(FAG[f]))} (${FAGN[f]})</option>`).join('')}</optgroup>`).join('')}
 function initFilters(){
-  $('f_fag').innerHTML='<option value="">Mine fag</option><option value="P">Hele programmet mitt</option><option value="*">Alle fag</option>'+fagOptions();
+  $('f_fag').innerHTML=`<option value="">${T('Mine fag')}</option><option value="P">${T('Hele programmet mitt')}</option><option value="*">${T('Alle fag')}</option>`+fagOptions();
   if(!OFF.length){$('f_kontor').closest('div').classList.add('hidden');const lo=$('f_sort').querySelector('option[value=laer]');if(lo)lo.remove()}
   const offs={};C.forEach(c=>c.off.forEach(o=>{offs[o]=(offs[o]||0)+1}));
-  $('f_kontor').innerHTML='<option value="">Alle opplæringskontor</option><option value="_none">Uten opplæringskontor</option>'+Object.entries(offs).sort((a,b)=>b[1]-a[1]).filter(x=>x[1]>1).map(([o,n])=>`<option value="${o}">${esc(OFF[o].short)} (${n})</option>`).join('');
+  $('f_kontor').innerHTML=`<option value="">${T('Alle opplæringskontorer')}</option><option value="_none">${T('Uten opplæringskontor')}</option>`+Object.entries(offs).sort((a,b)=>b[1]-a[1]).filter(x=>x[1]>1).map(([o,n])=>`<option value="${o}">${esc(OFF[o].short)} (${n})</option>`).join('');
   ['f_q','f_fag','f_kontor','f_type','f_sort','f_skjul'].forEach(id=>$(id).addEventListener(id==='f_q'?'input':'change',()=>render(true)));
   document.querySelectorAll('#f_view button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='alle')return show('alle');VIEW=b.dataset.v;document.querySelectorAll('#f_view button').forEach(x=>x.classList.toggle('on',x===b));render(true)});
   $('f_more').onclick=()=>{const h=$('morebox').classList.toggle('hidden');$('f_more').setAttribute('aria-expanded',String(!h))};
 }
 let shown=40,cur=[],VIEW='all';
 function updateFilterBtn(){const n=[$('f_fag').value!=='',$('f_sort').value!=='score',$('f_kontor').value!=='',$('f_type').value!=='',$('f_skjul').checked].filter(Boolean).length;
-  $('f_more').innerHTML='Filter'+(n?` <span class="n">${n}</span>`:'')}
+  $('f_more').innerHTML=T('Filter')+(n?` <span class="n">${n}</span>`:'')}
 function stripHtml(){const {days}=deadline();const n=sentCount(),goal=20;
-  const goalTxt=`<span>${n} av ${goal} bedrifter kontaktet</span><div class="bar"><i style="width:${Math.min(100,n/goal*100)}%"></i></div>`;
-  return (late()?'':`<span><b>${days} ${days===1?'dag':'dager'}</b> til fristen 1. mars</span>`)+goalTxt}
+  const goalTxt=`<span>${T('{n} av {g} bedrifter kontaktet',{n,g:goal})}</span><div class="bar"><i style="width:${Math.min(100,n/goal*100)}%"></i></div>`;
+  return (late()?'':`<span>${TN('<b>{n} dag</b> til fristen 1. mars','<b>{n} dager</b> til fristen 1. mars',days)}</span>`)+goalTxt}
 function fristHtml(){const {days}=deadline();
-  if(late())return '<span><b>Det er ikke for sent</b><small>Bedrifter kan ta inn lærlinger hele året</small></span><span class="go">›</span>';
-  return `<span class="d">${days}</span><span><b>${days===1?'dag':'dager'} til Vigo-fristen</b><small>${early()?'1. mars. For noen er den 1. februar':'1. mars'}</small></span><span class="go">›</span>`}
+  if(late())return `<span><b>${T('Det er ikke for sent')}</b><small>${T('Bedrifter kan ta inn lærlinger hele året')}</small></span><span class="go">›</span>`;
+  return `<span class="d">${days}</span><span><b>${TN('dag til Vigo-fristen','dager til Vigo-fristen',days)}</b><small>${early()?T('1. mars. For noen er den 1. februar'):T('1. mars')}</small></span><span class="go">›</span>`}
 function render(reset){
   if(reset)shown=40;
   drawAdLinks();updateFilterBtn();
-  $('t_sub').textContent=P.fag.length?cap1(fagText())+' i '+FYN:'Velg fag under Profil';
-  document.querySelector('#f_view [data-v=saved]').textContent='Lagret'+(PICK.length?' ('+PICK.length+')':'');
+  $('t_sub').textContent=P.fag.length?T('{fag} i {sted}',{fag:cap1(fagText()),sted:FYN}):T('Velg fag under Profil');
+  document.querySelector('#f_view [data-v=saved]').textContent=T('Lagret')+(PICK.length?' ('+PICK.length+')':'');
   if(VIEW==='saved'){cur=PICK.map(no=>CBY[no]).filter(Boolean).map(c=>({c,...score(c)}));$('count').textContent='';$('top10').classList.add('hidden');$('more').classList.add('hidden');
-    $('list').innerHTML=cur.length?cur.map(card).join(''):'<div class="empty">Ingen lagrede ennå. Trykk på bokmerket på en bedrift for å lagre den.</div>';bindCards();return}
-  if(!P.fag.length&&$('f_fag').value===''){cur=[];$('list').innerHTML='<div class="empty"><a href="#hjem" data-go="hjem">Velg fag</a> først, så viser vi bedriftene.</div>';$('count').textContent='';$('more').classList.add('hidden');$('top10').classList.add('hidden');bindGo($('list'));return}
+    $('list').innerHTML=cur.length?cur.map(card).join(''):`<div class="empty">${T('Ingen lagrede ennå. Trykk på bokmerket på en bedrift for å lagre den.')}</div>`;bindCards();return}
+  if(!P.fag.length&&$('f_fag').value===''){cur=[];$('list').innerHTML=`<div class="empty">${T('<a>Velg fag</a> først, så viser vi bedriftene.').replace('<a>','<a href="#hjem" data-go="hjem">')}</div>`;$('count').textContent='';$('more').classList.add('hidden');$('top10').classList.add('hidden');bindGo($('list'));return}
   $('top10').classList.toggle('hidden',$('f_fag').value!=='');
   const q=$('f_q').value.trim().toLowerCase(),ff=$('f_fag').value,fk=$('f_kontor').value,ft=$('f_type').value,so=$('f_sort').value,skj=$('f_skjul').checked;
   const PF=new Set(progFags(P.prog));
@@ -1115,8 +1164,8 @@ function render(reset){
   }
   const by={score:(a,b)=>b.s-a.s||b.c.laerN-a.c.laerN||a.c.name.localeCompare(b.c.name,'no'),laer:(a,b)=>b.c.laerN-a.c.laerN||b.s-a.s,naer:(a,b)=>(dist(a.c)??9999)-(dist(b.c)??9999)||b.s-a.s,navn:(a,b)=>a.c.name.localeCompare(b.c.name,'no')};
   arr.sort(by[so]||by.score);cur=arr;
-  $('count').textContent=arr.length+(arr.length===1?' bedrift':' bedrifter');
-  $('list').innerHTML=arr.length?arr.slice(0,shown).map(card).join(''):'<div class="empty">Ingen treff. Prøv et annet søk, eller velg «Alle fag».</div>';
+  $('count').textContent=TN('{n} bedrift','{n} bedrifter',arr.length);
+  $('list').innerHTML=arr.length?arr.slice(0,shown).map(card).join(''):`<div class="empty">${T('Ingen treff. Prøv et annet søk, eller velg «Alle fag».')}</div>`;
   $('more').classList.toggle('hidden',arr.length<=shown);
   bindCards();
 }
@@ -1124,23 +1173,23 @@ function bindCards(){
   $('list').querySelectorAll('.co').forEach(el=>el.onclick=e=>{if(e.target.closest('.pick'))return;openCo(el.dataset.no)});
   $('list').querySelectorAll('.pick').forEach(el=>el.onclick=e=>{e.stopPropagation();const no=el.dataset.no;const was=PICK.includes(no);togglePick(no);
     const on=PICK.includes(no);el.classList.toggle('on',on);el.setAttribute('aria-pressed',on);
-    document.querySelector('#f_view [data-v=saved]').textContent='Lagret'+(PICK.length?' ('+PICK.length+')':'');
-    if(was&&!on){toast('Fjernet fra lagrede',{label:'Angre',fn:()=>{if(!PICK.includes(no)){PICK.push(no);savePick();render(false)}}});if(VIEW==='saved')render(false)}
-    else if(on)toast('Lagret')});
+    document.querySelector('#f_view [data-v=saved]').textContent=T('Lagret')+(PICK.length?' ('+PICK.length+')':'');
+    if(was&&!on){toast(T('Fjernet fra lagrede'),{label:T('Angre'),fn:()=>{if(!PICK.includes(no)){PICK.push(no);savePick();render(false)}}});if(VIEW==='saved')render(false)}
+    else if(on)toast(T('Lagret'))});
 }
 function drawNext(){const items=[];
   const rows=Object.entries(ST).filter(([no])=>CBY[no]);
-  rows.filter(([,x])=>x.s==='intervju').slice(0,2).forEach(([no])=>items.push([`Forbered intervjuet hos <b>${esc(shortName(CBY[no].name))}</b>`,()=>openCo(no)]));
-  rows.filter(([,x])=>needsFollow(x)).slice(0,2).forEach(([no,x])=>items.push([`Følg opp <b>${esc(shortName(CBY[no].name))}</b> – sendt for ${daysSince(x.d)} dager siden`,()=>openCo(no)]));
+  rows.filter(([,x])=>x.s==='intervju').slice(0,2).forEach(([no])=>items.push([T('Forbered intervjuet hos <b>{x}</b>',{x:iso(esc(shortName(CBY[no].name)))}),()=>openCo(no)]));
+  rows.filter(([,x])=>needsFollow(x)).slice(0,2).forEach(([no,x])=>items.push([TN('Følg opp <b>{x}</b>, sendt for {n} dag siden','Følg opp <b>{x}</b>, sendt for {n} dager siden',daysSince(x.d),{x:iso(esc(shortName(CBY[no].name)))}),()=>openCo(no)]));
   const waiting=PICK.filter(no=>!DONE.includes((ST[no]||{}).s)).length;
-  if(waiting)items.push([`Søk hos ${waiting===1?'bedriften':'de '+waiting+' bedriftene'} du har lagret`,()=>show('send')]);
-  const {miss}=completeness();if(miss.length)items.push([`Legg inn ${miss.join(' og ')}`,()=>{show('profil');$('pn_fag').open=!P.fag.length;$('pn_om').open=!!P.fag.length}]);
+  if(waiting)items.push([TN('Søk hos bedriften du har lagret','Søk hos de {n} bedriftene du har lagret',waiting),()=>show('send')]);
+  const {miss}=completeness();if(miss.length)items.push([T('Legg inn {x}',{x:listT(miss)}),()=>{show('profil');$('pn_fag').open=!P.fag.length;$('pn_om').open=!!P.fag.length}]);
   const list=items.slice(0,2);
   if($('h_todo'))$('h_todo').classList.toggle('hidden',!list.length);
   const box=$('nextsteps');box.innerHTML=list.map((it,i)=>`<div class="step" role="button" tabindex="0" data-i="${i}"><span>${it[0]}</span><span class="go">›</span></div>`).join('');
   box.querySelectorAll('.step').forEach(el=>{const f=list[+el.dataset.i][1];el.onclick=f;el.onkeydown=e=>{if(e.key==='Enter')f()}})}
 function drawAdLinks(){const f=P.fag&&P.fag[0];if(!f){$('adlinks').innerHTML='';return}const q=encodeURIComponent('lærling '+fagLow(f).replace(/faget$/,''));
-  $('adlinks').innerHTML=`Ledige læreplasser i ${esc(fagLow(f))}: <a href="https://www.finn.no/job/search?q=${q}" target="_blank" rel="noopener">FINN</a><a href="https://arbeidsplassen.nav.no/stillinger?q=${q}" target="_blank" rel="noopener">NAV</a><a href="https://utdanning.no/finnlarebedrift/" target="_blank" rel="noopener">utdanning.no</a>`}
+  $('adlinks').innerHTML=`${LX?T('Ledige læreplasser:'):'Ledige læreplasser i '+esc(fagLow(f))+':'} <a href="https://www.finn.no/job/search?q=${q}" target="_blank" rel="noopener">FINN</a><a href="https://arbeidsplassen.nav.no/stillinger?q=${q}" target="_blank" rel="noopener">NAV</a><a href="https://utdanning.no/finnlarebedrift/" target="_blank" rel="noopener">utdanning.no</a>`}
 function bindGo(el){el.querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();show(a.dataset.go)})}
 $('more').onclick=()=>{shown+=40;render(false)};
 function card({c,s,why,hit}){
@@ -1151,16 +1200,16 @@ function card({c,s,why,hit}){
    ${avHtml(c)}
    <div style="min-width:0"><h4>${esc(c.name)}</h4><div class="why">${esc(meta)}</div>${tags?`<div class="tags">${tags}</div>`:''}</div>
    <div class="badgecol">${st?`<span class="badge st-${st}">${esc(stName(st))}</span>`:''}</div>
-   <button class="pick ${on?'on':''}" data-no="${c.no}" type="button" aria-pressed="${on}" aria-label="Lagre" title="Lagre">${CHECK}</button>
+   <button class="pick ${on?'on':''}" data-no="${c.no}" type="button" aria-pressed="${on}" aria-label="${T('Lagre')}" title="${T('Lagre')}">${CHECK}</button>
   </div>`}
-function setStatus(no,s){setST(no,{s,d:today()});toast(s?'Status: '+stName(s):'Status fjernet')}
+function setStatus(no,s){setST(no,{s,d:today()});toast(s?T('Status')+': '+stName(s):T('Status fjernet'))}
 
 // ---------- alle ----------
 let aShown=150;
 function initAll(){
-  $('a_sub').textContent='Alle godkjente lærebedrifter i '+FYN+'.';
-  $('a_prog').innerHTML='<option value="">Alle program</option>'+PROGS.map(p=>`<option value="${p.c}">${esc(p.n)}</option>`).join('');
-  const fillA=()=>{const pc=$('a_prog').value;const fs=pc?progFags(pc):Object.keys(FAG);$('a_fag').innerHTML='<option value="">Alle fag</option>'+fs.sort(byName).map(f=>`<option value="${f}">${esc(FAG[f])} (${FAGN[f]})</option>`).join('')};
+  $('a_sub').textContent=T('Alle godkjente lærebedrifter i {sted}.',{sted:FYN});
+  $('a_prog').innerHTML=`<option value="">${T('Alle programmer')}</option>`+PROGS.map(p=>`<option value="${p.c}">${esc(withGloss(p.n))}</option>`).join('');
+  const fillA=()=>{const pc=$('a_prog').value;const fs=pc?progFags(pc):Object.keys(FAG);$('a_fag').innerHTML=`<option value="">${T('Alle fag')}</option>`+fs.sort(byName).map(f=>`<option value="${f}">${esc(withGloss(FAG[f]))} (${FAGN[f]})</option>`).join('')};
   fillA();$('a_prog').addEventListener('change',()=>{fillA();renderAll(true)});
   $('a_q').addEventListener('input',()=>renderAll(true));['a_fag','a_sort'].forEach(id=>$(id).addEventListener('change',()=>renderAll(true)));
   $('a_more').onclick=()=>{aShown+=150;renderAll(false)};
@@ -1170,12 +1219,12 @@ function renderAll(reset){
   const q=$('a_q').value.trim().toLowerCase(),pc=$('a_prog').value,ff=$('a_fag').value,so=$('a_sort').value;const PF=pc?new Set(progFags(pc)):null;
   const arr=C.filter(c=>(!ff||c.fag.includes(ff))&&(!PF||c.fag.some(f=>PF.has(f)))&&(!q||c.search.includes(q)));
   arr.sort(so==='laer'?(a,b)=>b.laerN-a.laerN||(b.emp||0)-(a.emp||0):so==='ans'?(a,b)=>(b.emp||0)-(a.emp||0):(a,b)=>a.name.localeCompare(b.name,'no'));
-  $('a_count').textContent=arr.length+(arr.length===1?' bedrift':' bedrifter');
-  let html='<div class="rows"><div class="r h"><span></span><span>Bedrift</span><span class="hm">Fag</span><span class="hm">Kontakt</span><span>Lærlinger</span><span></span></div>';
+  $('a_count').textContent=TN('{n} bedrift','{n} bedrifter',arr.length);
+  let html=`<div class="rows"><div class="r h"><span></span><span>${T('Bedrift')}</span><span class="hm">${T('Fag')}</span><span class="hm">${T('Kontakt')}</span><span>${T('Lærlinger')}</span><span></span></div>`;
   for(const c of arr.slice(0,aShown)){const st=(ST[c.no]||{}).s;const fl=c.fag.map(f=>FAG[f]);
-    html+=`<div class="r" data-no="${c.no}">${avHtml(c,'sm')}<span style="min-width:0"><span class="n">${esc(c.name)}</span>${st?` <span class="badge st-${st}">${esc(stName(st))}</span>`:''}<br><span class="m">${esc(c.addr)}</span></span><span class="hm m">${esc(fl.slice(0,2).join(', '))}${fl.length>2?` +${fl.length-2}`:''}</span><span class="hm m">${esc(c.tlf||'')}${c.tlf&&c.mail?'<br>':''}${c.mail?'e-post':''}${!c.tlf&&!c.mail?'–':''}</span><span class="m">${esc(c.laer||'–')}</span><span class="chev">›</span></div>`}
+    html+=`<div class="r" data-no="${c.no}">${avHtml(c,'sm')}<span style="min-width:0"><span class="n">${esc(c.name)}</span>${st?` <span class="badge st-${st}">${esc(stName(st))}</span>`:''}<br><span class="m">${esc(c.addr)}</span></span><span class="hm m">${esc(fl.slice(0,2).join(', '))}${fl.length>2?` +${fl.length-2}`:''}</span><span class="hm m">${esc(iso(c.tlf||''))}${c.tlf&&c.mail?'<br>':''}${c.mail?T('e-post'):''}${!c.tlf&&!c.mail?'–':''}</span><span class="m">${iso(esc(c.laer||'–'))}</span><span class="chev">›</span></div>`}
   html+='</div>';
-  $('a_list').innerHTML=arr.length?html:'<div class="empty">Ingen treff.</div>';
+  $('a_list').innerHTML=arr.length?html:`<div class="empty">${T('Ingen treff.')}</div>`;
   $('a_more').classList.toggle('hidden',arr.length<=aShown);
   $('a_list').querySelectorAll('.r[data-no]').forEach(el=>el.onclick=()=>openCo(el.dataset.no));
 }
@@ -1184,87 +1233,87 @@ function renderAll(reset){
 let detailNo=null;
 function renderDetail(no){
   const c=CBY[no];detailNo=no;if(c)markSeen(no);
-  if(!c){$('d_body').innerHTML='<button class="back" type="button" id="d_back">Tilbake</button><div class="empty">Fant ikke bedriften.</div>';$('d_back').onclick=()=>goBack();return}
+  if(!c){$('d_body').innerHTML=`<button class="back" type="button" id="d_back">${T('Tilbake')}</button><div class="empty">${T('Fant ikke bedriften.')}</div>`;$('d_back').onclick=()=>goBack();return}
   const {s,why,hit}=score(c);const st=ST[c.no]||{};
   const web=c.web?webHref(c.web):'';
   const o0=c.off.length?OFF[c.off[0]]:null;
-  const how=o0?`Bedriften tar inn lærlinger via <b>${esc(o0.name)}</b>. Søk i Vigo, send CV og søknad til opplæringskontoret – og gjerne direkte til bedriften også.`+((o0.mail||o0.tlf)?`<div style="margin-top:8px">${o0.mail?`<a href="mailto:${esc(o0.mail)}">${esc(o0.mail)}</a>`:''}${o0.mail&&o0.tlf?' · ':''}${o0.tlf?`<a href="${telHref(o0.tlf)}">${esc(o0.tlf)}</a>`:''}${o0.web?` · <a href="${esc(webHref(o0.web))}" target="_blank" rel="noopener">nettside</a>`:''}</div>`:'')
-    :!OFF.length?(late()?'S':'Søk i Vigo innen 1. mars, og s')+'end CV og søknad <b>direkte til bedriften</b>. Mange bedrifter tar også inn lærlinger via et opplæringskontor i faget ditt – spør dem gjerne om det.'
-    :'Ingen opplæringskontor registrert – søk i Vigo og send søknad <b>direkte til bedriften</b>.';
+  const how=o0?T('Bedriften tar inn lærlinger via <b>{x}</b>. Søk i Vigo, og send CV og søknad til opplæringskontoret, gjerne også direkte til bedriften.',{x:iso(esc(o0.name))})+((o0.mail||o0.tlf)?`<div style="margin-top:8px">${o0.mail?`<a href="mailto:${esc(o0.mail)}">${esc(o0.mail)}</a>`:''}${o0.mail&&o0.tlf?' · ':''}${o0.tlf?`<a href="${telHref(o0.tlf)}">${esc(o0.tlf)}</a>`:''}${o0.web?` · <a href="${esc(webHref(o0.web))}" target="_blank" rel="noopener">${T('Nettside')}</a>`:''}</div>`:'')
+    :!OFF.length?(late()?T('Send CV og søknad <b>direkte til bedriften</b>.'):T('Søk i Vigo innen 1. mars, og send CV og søknad <b>direkte til bedriften</b>.'))+' '+T('Mange bedrifter tar også inn lærlinger via et opplæringskontor i faget ditt. Spør dem gjerne om det.')
+    :T('Ingen opplæringskontor er registrert. Søk i Vigo, og send søknad <b>direkte til bedriften</b>.');
   const mailNow=st.mail||c.mail||'';
   $('d_body').innerHTML=`
-   <button class="back" type="button" id="d_back">Tilbake</button>
+   <button class="back" type="button" id="d_back">${T('Tilbake')}</button>
    <div class="dcard">
     ${avHtml(c,'lg')}
     <h2>${esc(c.name)}</h2><div class="meta">${esc(c.nace||'')}</div>
-    <div class="facts">${hit.length?'':'<span class="pill">Ikke i dine fag</span>'}${c.laerN?`<span class="pill">${esc(c.laer)} lærlinger nå</span>`:''}${c.emp?`<span class="pill">${c.emp} ansatte</span>`:''}${dist(c)!=null&&dist(c)<=30?'<span class="pill">Nær deg</span>':''}</div>
+    <div class="facts">${hit.length?'':`<span class="pill">${T('Ikke i dine fag')}</span>`}${c.laerN?`<span class="pill">${T('{x} lærlinger nå',{x:iso(esc(c.laer))})}</span>`:''}${c.emp?`<span class="pill">${TN('{n} ansatt','{n} ansatte',c.emp)}</span>`:''}${dist(c)!=null&&dist(c)<=30?`<span class="pill">${cap1(T('nær deg'))}</span>`:''}</div>
     <div class="cacts">
-     ${c.tlf?`<a class="cact" href="${telHref(c.tlf)}"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></span>Ring</a>`:''}
-     ${c.mail?`<a class="cact" href="mailto:${esc(c.mail)}"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg></span>E-post</a>`:''}
-     ${web?`<a class="cact" href="${esc(web)}" target="_blank" rel="noopener"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg></span>Nettside</a>`:''}
-     <a class="cact" href="https://www.google.com/maps/search/${encodeURIComponent(c.name+', '+c.addr)}" target="_blank" rel="noopener"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>Kart</a>
-     <button class="cact" id="d_share" type="button"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></span>Del</button>
+     ${c.tlf?`<a class="cact" href="${telHref(c.tlf)}"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></span>${T('Ring')}</a>`:''}
+     ${c.mail?`<a class="cact" href="mailto:${esc(c.mail)}"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg></span>${T('E-post')}</a>`:''}
+     ${web?`<a class="cact" href="${esc(web)}" target="_blank" rel="noopener"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg></span>${T('Nettside')}</a>`:''}
+     <a class="cact" href="https://www.google.com/maps/search/${encodeURIComponent(c.name+', '+c.addr)}" target="_blank" rel="noopener"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>${T('Kart')}</a>
+     <button class="cact" id="d_share" type="button"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></span>${T('Del')}</button>
     </div>
    </div>
    <div class="actbar">
-    <button class="btn ghost ${PICK.includes(c.no)?'on':''}" id="d_pick" type="button"><svg viewBox="0 0 24 24" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg><span>${PICK.includes(c.no)?'Lagret':'Lagre'}</span></button>
-    <button class="btn" id="d_write" type="button">${st.letter?'Vis søknaden':'Skriv søknad'}</button>
+    <button class="btn ghost ${PICK.includes(c.no)?'on':''}" id="d_pick" type="button"><svg viewBox="0 0 24 24" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg><span>${PICK.includes(c.no)?T('Lagret'):T('Lagre')}</span></button>
+    <button class="btn" id="d_write" type="button">${st.letter?T('Vis søknaden'):T('Skriv søknad')}</button>
    </div>
-   <details class="panel" data-fold="d_om"><summary><h3>Kontakt og info</h3><span class="val">${esc(c.tlf||c.mail||'')}</span></summary><div class="pbody">
+   <details class="panel" data-fold="d_om"><summary><h3>${T('Kontakt og info')}</h3><span class="val">${esc(iso(c.tlf||c.mail||''))}</span></summary><div class="pbody">
     <dl class="kv">
-     <dt>Adresse</dt><dd>${esc(c.addr||'–')}</dd>
-     <dt>Telefon</dt><dd>${c.tlf?`<a href="${telHref(c.tlf)}">${esc(c.tlf)}</a>`:'<span class="meta">Ikke registrert</span>'}</dd>
-     <dt>E-post</dt><dd>${c.mail?`<a href="mailto:${esc(c.mail)}">${esc(c.mail)}</a>${c.msrc==='p'?' <span class="meta">(hovedkontoret)</span>':''}`:'<span class="meta">Ikke registrert</span>'}</dd>
-     <dt>Nettside</dt><dd>${web?`<a href="${esc(web)}" target="_blank" rel="noopener">${esc(c.web.replace(/^https?:\/\//,'').replace(/\/$/,''))}</a>`:'–'}</dd>
-     <dt>Ansatte</dt><dd>${c.emp??'–'}</dd>
-     <dt>Lærlinger nå</dt><dd>${esc(c.laer||'–')}</dd>
-     <dt>Godkjent i</dt><dd>${c.fag.map(f=>esc(FAG[f])).join(', ')}</dd>
-     <dt>Org.nr.</dt><dd>${c.no}</dd>
+     <dt>${T('Adresse')}</dt><dd>${esc(c.addr||'–')}</dd>
+     <dt>${T('Telefon')}</dt><dd>${c.tlf?`<a href="${telHref(c.tlf)}">${esc(c.tlf)}</a>`:`<span class="meta">${T('Ikke registrert')}</span>`}</dd>
+     <dt>${T('E-post')}</dt><dd>${c.mail?`<a href="mailto:${esc(c.mail)}">${esc(c.mail)}</a>${c.msrc==='p'?` <span class="meta">(${T('hovedkontoret')})</span>`:''}`:`<span class="meta">${T('Ikke registrert')}</span>`}</dd>
+     <dt>${T('Nettside')}</dt><dd>${web?`<a href="${esc(web)}" target="_blank" rel="noopener">${esc(c.web.replace(/^https?:\/\//,'').replace(/\/$/,''))}</a>`:'–'}</dd>
+     <dt>${T('Ansatte')}</dt><dd>${c.emp??'–'}</dd>
+     <dt>${T('Lærlinger nå')}</dt><dd>${iso(esc(c.laer||'–'))}</dd>
+     <dt>${T('Godkjent i')}</dt><dd>${c.fag.map(f=>esc(withGloss(FAG[f]))).join(LX?'<br>':', ')}</dd>
+     <dt>${T('Org.nr.')}</dt><dd>${c.no}</dd>
     </dl>
     <div class="sp"></div><div class="note">${how}</div>
-    <div class="links">${!c.mail||!c.tlf?`<a href="https://www.1881.no/?query=${encodeURIComponent(c.name)}" target="_blank" rel="noopener">Finn kontakt på 1881</a>`:''}<a href="https://www.finn.no/job/search?q=${encodeURIComponent(shortName(c.name))}" target="_blank" rel="noopener">Ledige stillinger på FINN</a><a href="https://nlr.udir.no/enheter/${c.no}" target="_blank" rel="noopener">Lærebedriftsregisteret</a><a href="https://utdanning.no/finnlarebedrift/bedrift/${c.no}/" target="_blank" rel="noopener">utdanning.no</a></div>
+    <div class="links">${!c.mail||!c.tlf?`<a href="https://www.1881.no/?query=${encodeURIComponent(c.name)}" target="_blank" rel="noopener">${T('Finn kontakt på 1881')}</a>`:''}<a href="https://www.finn.no/job/search?q=${encodeURIComponent(shortName(c.name))}" target="_blank" rel="noopener">${T('Ledige stillinger på FINN')}</a><a href="https://nlr.udir.no/enheter/${c.no}" target="_blank" rel="noopener">${T('Lærebedriftsregisteret')}</a><a href="https://utdanning.no/finnlarebedrift/bedrift/${c.no}/" target="_blank" rel="noopener">utdanning.no</a></div>
    </div></details>
-   <details class="panel" data-fold="d_min"><summary><h3>Min søknad</h3><span class="val" id="d_stv">${st.s?esc(stName(st.s)):'Ingen status'}</span></summary><div class="pbody">
-     <label for="d_st">Status</label><select id="d_st">${STATUS.map(([v,t])=>`<option value="${v}" ${v===(st.s||'')?'selected':''}>${t}</option>`).join('')}</select>
-     <div class="sp"></div><label for="d_note">Notat</label><textarea id="d_note" placeholder="Hvem snakket du med? Når skal du følge opp?">${esc(st.n||'')}</textarea>
-     <div class="meta" id="d_upd" style="margin-top:6px">${st.d?'Sist endret '+fmtDate(st.d):''}</div>
+   <details class="panel" data-fold="d_min"><summary><h3>${T('Min søknad')}</h3><span class="val" id="d_stv">${st.s?esc(stName(st.s)):T('Ingen status')}</span></summary><div class="pbody">
+     <label for="d_st">${T('Status')}</label><select id="d_st">${STATUS.map(([v,t])=>`<option value="${v}" ${v===(st.s||'')?'selected':''}>${T(t)}</option>`).join('')}</select>
+     <div class="sp"></div><label for="d_note">${T('Notat')}</label><textarea id="d_note" dir="auto" placeholder="${T('Hvem snakket du med? Når skal du følge opp?')}">${esc(st.n||'')}</textarea>
+     <div class="meta" id="d_upd" style="margin-top:6px">${st.d?T('Sist endret {x}',{x:fmtDate(st.d)}):''}</div>
    </div></details>
-   <details class="panel ${st.letter?'':'hidden'}" id="d_lcard" open><summary><h3>Søknadsbrev</h3><span class="val" id="d_lstate">${st.letter?'Lagret – du kan redigere fritt':''}</span></summary><div class="pbody">
-    <div class="lhead"><span class="row" style="margin-left:0">${PL()?'<button class="btn sm" id="d_ai" type="button">Skriv med AI'+plTag()+'</button>':''}<button class="btn ghost sm" id="d_regen" type="button">${PL()?'Ny mal':'Skriv ny'}</button><button class="btn ghost sm" id="d_copy" type="button">Kopier</button></span></div>
-    <textarea id="d_letter" class="paper" spellcheck="true" aria-label="Søknadsbrev"></textarea>
+   <details class="panel ${st.letter?'':'hidden'}" id="d_lcard" open><summary><h3>${T('Søknadsbrev')}</h3><span class="val" id="d_lstate">${st.letter?T('Lagret. Du kan redigere fritt.'):''}</span></summary><div class="pbody">
+    <div class="lhead"><span class="row" style="margin-inline-start:0">${PL()?`<button class="btn sm" id="d_ai" type="button">${T('Skriv med KI')}${plTag()}</button>`:''}<button class="btn ghost sm" id="d_regen" type="button">${PL()?T('Ny mal'):T('Skriv på nytt')}</button><button class="btn ghost sm" id="d_copy" type="button">${T('Kopier')}</button></span></div>
+    ${LX?`<p class="note" style="margin:0 0 12px">${T('Søknaden er på norsk, fordi bedriftene leser norsk. Be gjerne en lærer eller venn om å lese den før du sender.')}</p>`:''}<textarea id="d_letter" class="paper" spellcheck="true" lang="nb" dir="ltr" aria-label="${T('Søknadsbrev')}"></textarea>
     <div class="sendrow">
-     <input id="d_mail" type="email" placeholder="Bedriftens e-post" value="${esc(mailNow)}" aria-label="Mottaker">
-     <button class="btn" id="d_send" type="button">Åpne e-post</button>
-     <button class="btn ghost" id="d_pdf" type="button">Last ned PDF</button>
+     <input id="d_mail" type="email" placeholder="${T('Bedriftens e-post')}" value="${esc(mailNow)}" aria-label="${T('Mottaker')}">
+     <button class="btn" id="d_send" type="button">${T('Åpne e-post')}</button>
+     <button class="btn ghost" id="d_pdf" type="button">${T('Last ned PDF')}</button>
     </div>
-    <p class="meta" style="margin:12px 0 0">Last ned PDF-en (søknad${CVPDF||P.cv?' + CV':''}${PHOTO?' + bilde':''}), trykk «Åpne e-post» og legg den ved. Les alltid gjennom før du sender. Søknader du sender lagres også hos Lærlingjakt, så bedriften kan se dem. <a href="personvern.html">Personvern</a>.${!(CVPDF||P.cv)?' <b>Tips: last opp CV under Profil.</b>':''}</p>
+    <p class="meta" style="margin:12px 0 0">${T('Last ned PDF-en, trykk «Åpne e-post» og legg den ved. Les alltid gjennom før du sender.')} ${T('Søknader du sender, lagres også hos oss, så bedriften kan se dem.')} <a href="personvern.html">${T('Personvern')}</a>.${!(CVPDF||P.cv)?` <b>${T('Tips: Last opp CV under Profil.')}</b>`:''}</p>
    </div></details>
-   <details class="panel" data-fold="d_prep"><summary><h3>Forbered deg</h3><span class="val">Ringemanus og intervju</span></summary><div class="pbody">
-    <p class="meta" style="margin:0 0 12px">Mange bedrifter ansetter den som tar kontakt selv.</p>
-    <div class="row"><button class="btn ghost sm" id="d_call" type="button">Ringemanus</button><button class="btn ghost sm" id="d_iv" type="button">Intervjuforberedelse</button></div>
+   <details class="panel" data-fold="d_prep"><summary><h3>${T('Forbered deg')}</h3><span class="val">${T('Ringemanus og intervju')}</span></summary><div class="pbody">
+    <p class="meta" style="margin:0 0 12px">${T('Mange bedrifter velger den som tar kontakt selv.')}</p>
+    <div class="row"><button class="btn ghost sm" id="d_call" type="button">${T('Ringemanus')}</button><button class="btn ghost sm" id="d_iv" type="button">${T('Øv til intervju')}</button></div>
     <div class="ai" id="d_prep"></div><div id="d_prepai"></div>
    </div></details>`;
   initFolds($('d_body'),{d_om:!matchMedia('(max-width:720px)').matches,d_min:!!st.s,d_prep:false});
   $('d_letter').value=st.letter||'';
   $('d_back').onclick=()=>goBack();
-  $('d_write').onclick=()=>{$('d_lcard').classList.remove('hidden');$('d_lcard').open=true;$('d_write').textContent='Vis søknaden';if(!$('d_letter').value.trim())genLetter(c,false);$('d_lcard').scrollIntoView({behavior:'smooth',block:'start'})};
+  $('d_write').onclick=()=>{$('d_lcard').classList.remove('hidden');$('d_lcard').open=true;$('d_write').textContent=T('Vis søknaden');if(!$('d_letter').value.trim())genLetter(c,false);$('d_lcard').scrollIntoView({behavior:'smooth',block:'start'})};
   $('d_regen').onclick=()=>genLetter(c,true,false);
   if($('d_ai'))$('d_ai').onclick=()=>needPluss(()=>genLetter(c,true,true));
-  $('d_pick').onclick=()=>{togglePick(c.no);const on=PICK.includes(c.no);$('d_pick').classList.toggle('on',on);$('d_pick').querySelector('span').textContent=on?'Lagret':'Lagre'};
-  $('d_share').onclick=async()=>{const txt=[c.name,c.addr,c.tlf?'Tlf: '+c.tlf:'',c.mail?'E-post: '+c.mail:'',c.web?webHref(c.web):''].filter(Boolean).join('\n');
+  $('d_pick').onclick=()=>{togglePick(c.no);const on=PICK.includes(c.no);$('d_pick').classList.toggle('on',on);$('d_pick').querySelector('span').textContent=on?T('Lagret'):T('Lagre')};
+  $('d_share').onclick=async()=>{const txt=[c.name,c.addr,c.tlf?T('Telefon')+': '+c.tlf:'',c.mail?T('E-post')+': '+c.mail:'',c.web?webHref(c.web):''].filter(Boolean).join('\n');
     const url=window.top===window&&/^https:/.test(location.href)?location.href.split('#')[0]+'#bedrift/'+c.no:'';
     try{if(navigator.share){await navigator.share(url?{title:c.name,text:txt,url}:{title:c.name,text:txt});return}}catch(e){if(e&&e.name==='AbortError')return}
-    try{await navigator.clipboard.writeText(txt+(url?'\n'+url:''));toast('Kontaktinfo kopiert')}catch(e){toast('Kunne ikke dele')}};
+    try{await navigator.clipboard.writeText(txt+(url?'\n'+url:''));toast(T('Kontaktinfo kopiert'))}catch(e){toast(T('Kunne ikke dele'))}};
   $('d_letter').oninput=()=>setST(c.no,{letter:$('d_letter').value});
   $('d_mail').oninput=e=>setST(c.no,{mail:e.target.value.trim()});
-  $('d_copy').onclick=async()=>{try{await navigator.clipboard.writeText($('d_letter').value);toast('Kopiert')}catch(e){$('d_letter').select();toast('Marker teksten og kopier')}};
+  $('d_copy').onclick=async()=>{try{await navigator.clipboard.writeText($('d_letter').value);toast(T('Kopiert'))}catch(e){$('d_letter').select();toast(T('Marker teksten og kopier'))}};
   $('d_send').onclick=()=>sendMail(c);
   CLOUD.ev(c.no,'view');CLOUD.badge(c.no);
   $('d_pdf').onclick=()=>downloadPdf(c);
-  $('d_st').onchange=e=>{setStatus(c.no,e.target.value);$('d_stv').textContent=e.target.value?stName(e.target.value):'Ingen status';$('d_upd').textContent='Sist endret '+fmtDate(today())};
+  $('d_st').onchange=e=>{setStatus(c.no,e.target.value);$('d_stv').textContent=e.target.value?stName(e.target.value):T('Ingen status');$('d_upd').textContent=T('Sist endret {x}',{x:fmtDate(today())})};
   $('d_note').oninput=e=>{setST(c.no,{n:e.target.value,d:today()})};
-  $('d_call').onclick=()=>aiInto($('d_prep'),callPrompt(c),callTemplate(c),'call',()=>aiData(c),$('d_prepai'));
-  $('d_iv').onclick=()=>aiInto($('d_prep'),ivPrompt(c),ivTemplate(c),'interview',()=>aiData(c),$('d_prepai'));
+  $('d_call').onclick=()=>aiInto($('d_prep'),callPrompt(c),callTemplate(c),biHtml(callTemplate(c),TR_CALL,c),'call',()=>aiData(c),$('d_prepai'));
+  $('d_iv').onclick=()=>aiInto($('d_prep'),ivPrompt(c),ivTemplate(c),biHtml(ivTemplate(c),TR_IV,c),'interview',()=>aiData(c),$('d_prepai'));
 }
 
 // ---------- søknadsbrev ----------
@@ -1309,7 +1358,7 @@ function tplLetter(c){const f=fagFor(c);const nm=(P.navn||'').trim()||'[Navnet d
   const intro=[`Jeg heter ${nm} og ${statusTxt}. Jeg søker læreplass i ${fag} hos ${short}, og dere er et av stedene jeg helst vil lære faget.`,
     `Mitt navn er ${nm}, og jeg ${statusTxt}. Nå er jeg klar for neste steg, og jeg vil gjerne ta læretiden min i ${fag} hos ${short}.`,
     `Jeg er ${nm}, og jeg søker læreplass i ${fag}. Jeg ${statusTxt}, og jeg vet at dette er faget jeg vil jobbe med – ${short} er et sted jeg tror jeg kan lære mye.`];
-  const lr=c.laerN?', og at dere allerede har lærlinger viser at dere tar opplæring på alvor':'';
+  const lr=c.laerN?', og at dere allerede har lærlinger, viser at dere tar opplæring på alvor':'';
   const why=[`${big?'Som en stor bedrift med mange typer oppdrag kan dere gi en bred og variert opplæring':'Hos en bedrift som deres får man tett oppfølging og er med på hele jobben, fra start til slutt'}${lr}. Det er akkurat det jeg ser etter.`,
     `Jeg har sett at dere jobber med ${(c.nace||'faget mitt').toLowerCase()}${c.laerN?' og har lærlinger i dag':''}. Det passer godt med det jeg vil lære${ints.length?`, særlig fordi jeg er interessert i ${ints.slice(0,2).join(' og ')}`:''}.`];
   const me=[];if(P.erf&&P.erf.trim())me.push(P.erf.trim());
@@ -1322,31 +1371,31 @@ function tplLetter(c){const f=fagFor(c);const nm=(P.navn||'').trim()||'[Navnet d
 async function genLetter(c,fresh,ai){
   const box=$('d_letter'),st=$('d_lstate');if(!box)return;
   if(genCtl)genCtl.abort();
-  if(PL()&&(ai===undefined?PLUSS.on:ai)){const old=box.value,ctl=genCtl=new AbortController(),btn=$('d_ai');box.value='';box.readOnly=true;btn.disabled=true;st.innerHTML='<span class="pulse"></span>Skriver…';
+  if(PL()&&(ai===undefined?PLUSS.on:ai)){const old=box.value,ctl=genCtl=new AbortController(),btn=$('d_ai');box.value='';box.readOnly=true;btn.disabled=true;st.innerHTML='<span class="pulse"></span>'+T('Skriver …');
     try{const t=signLetter(await plussAI('letter',aiData(c),x=>{if(detailNo===c.no&&!ctl.signal.aborted)box.value=x},ctl.signal));
-      setST(c.no,{letter:t});if(detailNo===c.no&&box.isConnected){box.value=t;st.textContent='Skrevet med AI – les gjennom før du sender'}}
-    catch(e){if(detailNo===c.no&&box.isConnected&&!ctl.signal.aborted){box.value=old.trim()?old:templateLetter(c);setST(c.no,{letter:box.value});st.textContent=old.trim()?'Uendret':'Her er en mal du kan redigere';aiFail(e)}}
+      setST(c.no,{letter:t});if(detailNo===c.no&&box.isConnected){box.value=t;st.textContent=T('Skrevet med KI. Les gjennom før du sender.')}}
+    catch(e){if(detailNo===c.no&&box.isConnected&&!ctl.signal.aborted){const keep=!!old.trim();box.value=keep?old:templateLetter(c);setST(c.no,{letter:box.value});st.textContent=keep?T('Uendret'):T('Her er en mal du kan redigere.');aiFail(e)}}
     finally{box.readOnly=false;btn.disabled=false}return}
-  box.value='';st.innerHTML='<span class="pulse"></span>Skriver…';
+  box.value='';st.innerHTML='<span class="pulse"></span>'+T('Skriver …');
   const sample=await SAMPLE;
   if(detailNo!==c.no)return;
-  if(!sample){box.value=templateLetter(c);st.textContent='Ferdig – les gjennom og gjør den personlig';setST(c.no,{letter:box.value});return}
+  if(!sample){box.value=templateLetter(c);st.textContent=T('Ferdig. Les gjennom og gjør den personlig.');setST(c.no,{letter:box.value});return}
   genCtl=new AbortController();const ctl=genCtl;
   const opts={signal:ctl.signal,onText:({text})=>{if(detailNo===c.no)box.value=text}};if(fresh)opts.cache=false;
-  try{const {text}=await sample(letterPrompt(c),opts);if(detailNo!==c.no)return;box.value=text.trim();st.textContent='Ferdig – les gjennom og rediger fritt';setST(c.no,{letter:box.value})}
+  try{const {text}=await sample(letterPrompt(c),opts);if(detailNo!==c.no)return;box.value=text.trim();st.textContent=T('Ferdig. Les gjennom og rediger fritt.');setST(c.no,{letter:box.value})}
   catch(e){if(e&&e.code==='cancelled')return;if(detailNo!==c.no)return;
     box.value=(e&&e.text)||templateLetter(c);
-    st.textContent=e&&e.code==='not_granted'?'AI ikke tillatt – her er en mal':e&&e.code==='rate_limited'?'For mange forsøk – her er en mal':'Her er en mal du kan redigere';setST(c.no,{letter:box.value})}
+    st.textContent=e&&e.code==='not_granted'?'KI er ikke tillatt. Her er en mal.':e&&e.code==='rate_limited'?'For mange forsøk. Her er en mal.':T('Her er en mal du kan redigere.');setST(c.no,{letter:box.value})}
 }
 function splitLetter(text){const lines=(text||'').trim().split('\n');const has=/^søknad/i.test(lines[0]||'');return {subject:has?lines[0].trim():'Søknad om læreplass',body:(has?lines.slice(1).join('\n'):text||'').trim()}}
 function openMail(to,subject,body){const url='mailto:'+encodeURIComponent(to||'')+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
   if(window.top!==window){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}else{window.location.href=url}}
 function sendMail(c){
-  const text=$('d_letter').value.trim();if(!text){toast('Skriv søknaden først');return}
-  const to=$('d_mail').value.trim();if(to&&!validMail(to)){toast('Sjekk e-postadressen');return}
+  const text=$('d_letter').value.trim();if(!text){toast(T('Skriv søknaden først'));return}
+  const to=$('d_mail').value.trim();if(to&&!validMail(to)){toast(T('Sjekk e-postadressen'));return}
   const {subject,body}=splitLetter(text);openMail(to,subject,body+'\n\nVedlagt: søknad og CV (PDF).');
   const cur=(ST[c.no]||{}).s;if(!cur||cur==='skal'){setST(c.no,{s:'sendt',d:today()});const sel=$('d_st');if(sel)sel.value='sendt'}
-  toast('E-post åpnet – husk å legge ved PDF-en');
+  toast(T('E-post åpnet. Husk å legge ved PDF-en.'));
 }
 async function saveFile(filename,data,mime){
   const dl=await DLS;
@@ -1355,12 +1404,15 @@ async function saveFile(filename,data,mime){
   const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);
 }
 function b64bytes(d){const b=atob(d.split(',')[1]);const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
-const san=s=>String(s||'').normalize('NFC').replace(/[\u2018\u2019\u02bc]/g,"'").replace(/[\u201c\u201d\u201e]/g,'"').replace(/[\u2010-\u2012\u2212]/g,'-').replace(/[\u25cf\u25aa\u25a0\u2023\u2043\u25e6]/g,'•').replace(/\t/g,'  ').replace(/\r/g,'').replace(/[^\n\x20-\x7E\xA0-\xFF•–—…€]/g,'');
+const CYR={'а':'a','б':'b','в':'v','г':LC==='ru'?'g':'h','ґ':'g','д':'d','е':'e','ё':'yo','є':'ye','ж':'zh','з':'z','и':LC==='ru'?'i':'y','і':'i','ї':'yi','й':'y','к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ф':'f','х':'kh','ц':'ts','ч':'ch','ш':'sh','щ':'shch','ъ':'','ы':'y','ь':'','э':'e','ю':'yu','я':'ya','ł':'l','đ':'d','ı':'i'};
+const latin=s=>String(s||'').normalize('NFC').replace(/[\u0400-\u04ffłŁđĐı]/g,c=>{const l=c.toLowerCase(),r=CYR[l]??c;return c===l?r:r.charAt(0).toUpperCase()+r.slice(1)}).replace(/[\u0100-\u024f\u1e00-\u1eff]/g,c=>c.normalize('NFD').replace(/[\u0300-\u036f]/g,''));
+const badScript=t=>/[^\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Common}\p{Script=Inherited}]/u.test([P.navn,t].join(' '));
+const san=s=>latin(s).replace(/[\u2018\u2019\u02bc]/g,"'").replace(/[\u201c\u201d\u201e]/g,'"').replace(/[\u2010-\u2012\u2212]/g,'-').replace(/[\u25cf\u25aa\u25a0\u2023\u2043\u25e6]/g,'•').replace(/\t/g,'  ').replace(/\r/g,'').replace(/[^\n\x20-\x7E\xA0-\xFF•–—…€]/g,'');
 function wrap(text,font,size,maxW){const out=[];for(const para of san(text).split('\n')){if(!para.trim()){out.push('');continue}let line='';
   for(let w of para.split(/ +/)){while(font.widthOfTextAtSize(w,size)>maxW&&w.length>1){let k=w.length-1;while(k>1&&font.widthOfTextAtSize(w.slice(0,k),size)>maxW)k--;if(line){out.push(line);line=''}out.push(w.slice(0,k));w=w.slice(k)}
     const t=line?line+' '+w:w;if(font.widthOfTextAtSize(t,size)>maxW&&line){out.push(line);line=w}else line=t}
   out.push(line)}return out}
-const pdfName=c=>('Soknad '+((P.navn||'').trim()||'')+' - '+shortName(c.name)).replace(/[^\wæøåÆØÅ .-]/g,'').replace(/\s+/g,' ').trim()+'.pdf';
+const pdfName=c=>('Soknad '+latin((P.navn||'').trim())+' - '+shortName(c.name)).replace(/[^\wæøåÆØÅ .-]/g,'').replace(/\s+/g,' ').trim()+'.pdf';
 async function buildPdf(c,letterText){
   await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js',()=>!!window.PDFLib);
   const {PDFDocument,StandardFonts,rgb}=window.PDFLib;
@@ -1387,10 +1439,11 @@ async function buildPdf(c,letterText){
   return {bytes:await doc.save(),cvAdded};
 }
 async function downloadPdf(c){
-  const text=$('d_letter').value.trim();if(!text){toast('Skriv søknaden først');return}
-  const btn=$('d_pdf');const old=btn.textContent;btn.textContent='Lager PDF…';btn.disabled=true;
-  try{const {bytes,cvAdded}=await buildPdf(c,text);await saveFile(pdfName(c),new Blob([bytes],{type:'application/pdf'}),'application/pdf');toast(cvAdded?'PDF lastet ned (søknad + CV)':'PDF lastet ned – uten CV')}
-  catch(e){toast(e&&e.code==='declined'?'Avbrutt':'Klarte ikke lage PDF – sjekk nettet og prøv igjen')}
+  const text=$('d_letter').value.trim();if(!text){toast(T('Skriv søknaden først'));return}
+  if(badScript(text)){toast(T('Skriv navnet og søknaden med latinske bokstaver først'));return}
+  const btn=$('d_pdf');const old=btn.textContent;btn.textContent=T('Lager PDF …');btn.disabled=true;
+  try{const {bytes,cvAdded}=await buildPdf(c,text);await saveFile(pdfName(c),new Blob([bytes],{type:'application/pdf'}),'application/pdf');toast(cvAdded?T('PDF lastet ned (søknad + CV)'):T('PDF lastet ned, uten CV'))}
+  catch(e){toast(e&&e.code==='declined'?T('Avbrutt'):T('Klarte ikke å lage PDF. Sjekk nettet og prøv igjen.'))}
   finally{btn.textContent=old;btn.disabled=false}
 }
 
@@ -1403,31 +1456,31 @@ function sentCount(){return Object.values(ST).filter(x=>DONE.includes(x.s)).leng
 function daysSince(d){if(!d)return 0;const t=new Date(d+'T12:00:00');return isNaN(t)?0:Math.floor((Date.now()-t.getTime())/864e5)}
 function needsFollow(x){return !!x&&x.s==='sendt'&&daysSince(x.d)>=7}
 
-// ---------- Pluss (AI på nettsiden, bak betaling) ----------
+// ---------- Pluss (KI på nettsiden, bak betaling) ----------
 // Tilgangen sjekkes i databasen for hvert kall. PLUSS.on styrer bare hva som vises.
 const PLUSS={on:false,until:''};
 function PL(){return !CL&&CLOUD.ready()}
 const plTag=()=>PLUSS.on?'':'<span class="pltag">Pluss</span>';
 function setPluss(r){const was=PLUSS.on;PLUSS.on=!!(r&&r.active);PLUSS.until=r&&r.until||'';S.set('pluss',PLUSS.on?PLUSS.until:'');drawPluss();
   if(was!==PLUSS.on){if(PLUSS.on)document.querySelectorAll('.pltag').forEach(x=>x.remove());if(!$('send').classList.contains('hidden'))renderSend()}}
-function drawPluss(){$('pl_row').classList.toggle('hidden',!PL());$('pl_txt').textContent=PLUSS.on?'Aktivt til '+fmtDate(PLUSS.until):'AI som skriver søknadene for deg';$('pl_open').classList.toggle('hidden',PLUSS.on)}
+function drawPluss(){$('pl_row').classList.toggle('hidden',!PL());$('pl_txt').textContent=PLUSS.on?T('Aktivt til {x}',{x:iso(fmtDate(PLUSS.until))}):T('KI som skriver søknadene for deg');$('pl_open').classList.toggle('hidden',PLUSS.on)}
 function initPluss(){if(!PL())return;const u=S.get('pluss','');if(u&&u>=today()){PLUSS.on=true;PLUSS.until=u}drawPluss();
   if(CLOUD.user())CLOUD.rpc('pluss_status').then(setPluss).catch(()=>{})}
 function needPluss(fn){if(PLUSS.on)fn();else plussSheet(fn)}
 function plussSheet(then){
-  sheet('Lærlingjakt Pluss',`<ul class="pllist"><li>Søknader skrevet av AI, én til hver bedrift</li><li>Ringemanus og intervjuhjelp laget for deg</li><li>Finner e-poster som mangler</li></ul>
-   <p class="plprice"><b>149 kr</b> for hele sesongen</p><p class="meta">Betaling er ikke åpnet ennå. Har du fått en kode, bruker du den her.</p>
-   <form id="pl_form"><label for="pl_code">Kode</label><div class="row" style="flex-wrap:nowrap"><input id="pl_code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24"><button class="btn" type="submit">Bruk</button></div><div class="bad" id="pl_err" role="alert"></div></form>
-   <p class="meta">AI-en får profilen og CV-en din, men ikke navn, telefon eller e-post. <a href="personvern.html">Personvern</a></p><button class="btn ghost" type="button" data-x>Lukk</button>`);
+  sheet('Lærlingjakt Pluss',`<ul class="pllist"><li>${T('Søknader skrevet av KI, én til hver bedrift')}</li><li>${T('Ringemanus og intervjuhjelp laget for deg')}</li><li>${T('Finner e-postadresser som mangler')}</li></ul>
+   <p class="plprice">${T('<b>149 kr</b> for hele sesongen')}</p><p class="meta">${T('Betaling er ikke åpnet ennå. Har du fått en kode, bruker du den her.')}</p>
+   <form id="pl_form"><label for="pl_code">${T('Kode')}</label><div class="row" style="flex-wrap:nowrap"><input id="pl_code" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24"><button class="btn" type="submit">${T('Bruk')}</button></div><div class="bad" id="pl_err" role="alert"></div></form>
+   <p class="meta">${T('KI-en får profilen og CV-en din, men ikke navn, telefon eller e-post.')} <a href="personvern.html">${T('Personvern')}</a></p><button class="btn ghost" type="button" data-x>${T('Lukk')}</button>`);
   $('pl_form').onsubmit=async e=>{e.preventDefault();const k=$('pl_code').value.trim(),b=e.target.querySelector('button'),err=$('pl_err');if(!k){$('pl_code').focus();return}
     b.disabled=true;err.textContent='';let r=null;try{r=await CLOUD.rpc('pluss_redeem',{p_code:k})}catch(x){}
     if(!err.isConnected){if(r&&r.active)setPluss(r);return}b.disabled=false;
-    if(r&&r.active){setPluss(r);document.querySelectorAll('.modal').forEach(m=>m.remove());toast('Pluss er på');if(then)then()}
-    else err.textContent=!r?'Fikk ikke sjekket koden. Prøv igjen om litt.':r.why==='brukt'?'Koden er allerede brukt opp.':'Koden stemmer ikke.'}}
+    if(r&&r.active){setPluss(r);document.querySelectorAll('.modal').forEach(m=>m.remove());toast(T('Pluss er på'));if(then)then()}
+    else err.textContent=!r?T('Fikk ikke sjekket koden. Prøv igjen om litt.'):r.why==='brukt'?T('Koden er allerede brukt opp.'):T('Koden stemmer ikke.')}}
 // Navn, telefon, e-post og fødselsnummer tas ut før noe sendes til AI-en.
 function clean(t){t=String(t||'');const n=(P.navn||'').trim();if(n.length>2)t=t.replace(new RegExp(n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s+'),'gi'),'[NAVN]');
   return t.replace(/[^\s@,;:<>()]+@[^\s@,;:<>()]+\.[a-z]{2,}/gi,'[e-post]').replace(/\b\d{6}[ -]?\d{5}\b/g,'[fjernet]').replace(/(?:(?:\+|00)47[ .-]?)?\b(?:\d{8}|\d{3} \d{2} \d{3}|\d{2} \d{2} \d{2} \d{2})\b/g,'[telefon]')}
-function aiData(c){const fr=parseInt(P.fravaer,10);return {fag:fagLow(fagFor(c)),
+function aiData(c){const fr=parseInt(P.fravaer,10);return {sprak:LC,fag:fagLow(fagFor(c)),
   soker:{skole:P.skole,prog:progName(P.prog),vg2:P.vg2&&VG2[P.vg2]?VG2[P.vg2].n:'',status:STATUSNAME[P.status||'vg2'],forer:{nei:'',snart:'holder på å ta klasse B',B:'har klasse B'}[P.forer||'nei'],fravaer:fr<=5?String(fr):'',
     fag:P.fag.slice(0,8).map(x=>FAG[x]).join(', '),int:P.int.join(', '),erf:clean(P.erf),om:clean(P.om),cv:clean(P.cv).slice(0,6000)},
   bedrift:{navn:c.name,sted:c.addr,bransje:c.nace,fag:c.fag.slice(0,12).map(x=>FAG[x]).join(', '),ansatte:c.emp,laerlinger:c.laer,kontor:c.off.map(o=>OFF[o].name).join(', ')}}}
@@ -1438,26 +1491,31 @@ async function plussAI(kind,data,onText,signal){let t='',ok=false;
   if(!ok||!t.trim())throw Object.assign(new Error('AI'),{code:'feil'});return fillName(t).trim()}
 function parseList(t){const m=t.match(/\[[\s\S]*\]/);return m?JSON.parse(m[0]):[]}
 function aiFail(e){const k=e&&e.code;if(k==='pluss'){setPluss(null);plussSheet();return}
-  toast(k==='kvote'?'Du har brukt opp AI-hjelpen for sesongen':k==='stopp'?'AI-en er ikke tilgjengelig nå':'AI-en svarte ikke. Prøv igjen.')}
+  toast(k==='kvote'?T('Du har brukt opp KI-hjelpen for sesongen'):k==='stopp'?T('KI-en er ikke tilgjengelig nå'):T('KI-en svarte ikke. Prøv igjen.'))}
 $('pl_open').onclick=()=>plussSheet();
 
 // ---------- AI-hjelp med maler som reserve ----------
-async function aiInto(el,prompt,fallback,kind,data,more){
-  if(PL()){const run=async()=>{const id=el._run=(el._run||0)+1;if(more)more.innerHTML='';el.innerHTML='<span class="pulse"></span>Skriver…';
+async function aiInto(el,prompt,fallback,html,kind,data,more){
+  if(PL()){const tpl=()=>{if(html&&LX)el.innerHTML=html;else el.textContent=fallback};
+    const run=async()=>{const id=el._run=(el._run||0)+1;if(more)more.innerHTML='';el.innerHTML='<span class="pulse"></span>'+T('Skriver …');
       try{const t=await plussAI(kind,data(),x=>{if(el._run===id)el.textContent=x});if(el._run===id)el.textContent=t}
-      catch(e){if(el._run===id){el.textContent=fallback;aiFail(e)}}};
+      catch(e){if(el._run===id){tpl();aiFail(e)}}};
     if(PLUSS.on)return run();
-    el._run=(el._run||0)+1;el.textContent=fallback;
-    if(more){more.innerHTML=`<div class="sp"></div><button class="btn sm" type="button">Lag min egen med AI${plTag()}</button>`;more.firstElementChild.nextElementSibling.onclick=()=>needPluss(run)}
+    el._run=(el._run||0)+1;tpl();
+    if(more){more.innerHTML=`<div class="sp"></div><button class="btn sm" type="button">${T('Lag min egen med KI')}${plTag()}</button>`;more.querySelector('button').onclick=()=>needPluss(run)}
     return}
-  el.textContent='Skriver…';const sample=await SAMPLE;
-  if(!sample){el.textContent=fallback;return}
+  el.textContent=T('Skriver …');const sample=await SAMPLE;
+  if(!sample){if(html&&LX)el.innerHTML=html;else el.textContent=fallback;return}
   try{const {text}=await sample(prompt,{onText:({text})=>{el.textContent=text}});el.textContent=text.trim()}
   catch(e){el.textContent=(e&&e.text)||fallback}
 }
 function profileBlock(){return [['Navn',P.navn],['Utdanning',vg2Name()],['Status',STATUSNAME[P.status||'vg2']],['Skole',P.skole],['Førerkort',{nei:'nei',snart:'tar det nå',B:'klasse B'}[P.forer||'nei']],['Interesser',P.int.join(', ')],['Erfaring',P.erf],['Om meg',P.om],['CV',(P.cv||'').slice(0,5000)]].filter(([k,v])=>v&&String(v).trim()).map(([k,v])=>`- ${k}: ${v}`).join('\n')}
 function coBlock(c){return `- Navn: ${c.name}\n- Bransje: ${c.nace}\n- Godkjent i: ${c.fag.map(x=>FAG[x]).join(', ')}\n- Ansatte: ${c.emp??'ukjent'}\n- Lærlinger nå: ${c.laer||'ukjent'}`}
 const HONEST='Bruk bare fakta som står under – ikke dikt opp erfaring, karakterer eller kurs. Skriv på norsk bokmål, ren tekst uten markdown-tegn (ingen *, #). Bruk korte linjer og nummererte punkter der det passer, så det er lett å lese på mobil.';
+// Norsk manus først, så hva det betyr på elevens språk
+function biHtml(no,key,c){if(!LX)return '';const d=(l,t)=>`<div class="lbl">${esc(T(l))}</div>`+t;
+  return d('Si dette på norsk',`<div class="scriptno" lang="nb" dir="ltr" style="margin-bottom:18px">${esc(no)}</div>`)+d('Dette betyr det',`<div class="scriptno">${esc(T(key,{navn:iso((P.navn||'').trim()||'[…]'),fag:iso(FAG[fagFor(c)]),firma:iso(shortName(c.name))}))}</div>`)}
+const TR_SHORT='@kort',TR_CALL='@manus',TR_IV='@intervju';
 function callPrompt(c){return `Lag et kort ringemanus for en ungdom som skal ringe ${c.name} og spørre om læreplass i ${fagLow(fagFor(c))}. Personen skal virke trygg, høflig og motivert.
 Innhold: 1) Åpning (hvem, hva det gjelder – maks 3 setninger). 2) 20-sekunders "hvorfor meg" basert på profilen. 3) Hvis de sier "send en søknad": hva man svarer. 4) Hvis de sier "vi har ikke plass": spør om de kjenner andre, om man kan sende søknad likevel, eller komme på prøvedag. 5) To spørsmål å stille. 6) Avslutning. Maks 250 ord. ${HONEST}
 
@@ -1522,12 +1580,12 @@ Praktiske tips
 – Rene, hele klær – arbeidsklær eller pent hverdagstøy.
 – Ta med CV og karakterutskrift.
 – Vis at du tar sikkerhet (HMS) på alvor.`}
-$('cvcheck').onclick=()=>{if(!(P.cv||'').trim()){$('cvout').textContent='Last opp eller lim inn CV-en først.';return}
+$('cvcheck').onclick=()=>{if(!(P.cv||'').trim()){$('cvout').textContent=T('Last opp eller lim inn CV-en først.');return}
   aiInto($('cvout'),`Gå gjennom CV-en til en elev som søker læreplass i ${P.fag.map(fagLow).join(' / ')||'et yrkesfag'}. Vær ærlig, men oppmuntrende.
 Gi: 1) Tre ting som er bra. 2) Hva som mangler eller bør forbedres (kontaktinfo, utdanning, utplassering/YFF, førerkort, ferdigheter, verktøy, referanser, språk, oppsett). 3) Tre konkrete omskrivinger av linjer fra CV-en som får søkeren til å fremstå sterkere – uten å finne på nye fakta. Maks 300 ord. ${HONEST}
 
 CV:
-${P.cv.slice(0,8000)}`,`Sjekkliste for CV-en
+${P.cv.slice(0,8000)}`,T(`Sjekkliste for CV-en
 – Navn, telefon, e-post og bosted øverst
 – Utdanning (Vg1, Vg2 og skole)
 – Utplassering/YFF: hvor, hvor lenge og hva du gjorde
@@ -1535,31 +1593,31 @@ ${P.cv.slice(0,8000)}`,`Sjekkliste for CV-en
 – Førerkort
 – Ferdigheter: verktøy, PC og språk
 – Referanser (lærer eller veileder fra utplassering)
-– Maks én side, med tydelig oppsett`,'cv',()=>({fag:P.fag.map(fagLow).join(' / ').slice(0,120),cv:clean(P.cv).slice(0,8000)}),$('cvoutai'))};
+– Maks én side, med tydelig oppsett`),'','cv',()=>({fag:P.fag.map(fagLow).join(' / ').slice(0,120),cv:clean(P.cv).slice(0,8000),sprak:LC}),$('cvoutai'))};
 
 // ---------- innstillinger: backup og sletting ----------
-$('bk_save').onclick=async()=>{try{await saveFile('laerlingjakt-backup.json',JSON.stringify({v:2,P,ST,PICK,photo:PHOTO,cvpdf:CVPDF}),'application/json');toast('Kopi lagret')}catch(e){toast(e&&e.code==='declined'?'Avbrutt':'Klarte ikke lagre kopien')}};
+$('bk_save').onclick=async()=>{try{await saveFile('laerlingjakt-backup.json',JSON.stringify({v:2,P,ST,PICK,photo:PHOTO,cvpdf:CVPDF}),'application/json');toast(T('Kopi lagret'))}catch(e){toast(e&&e.code==='declined'?T('Avbrutt'):T('Klarte ikke å lagre kopien'))}};
 $('bk_load').onclick=()=>$('bk_file').click();
 $('bk_file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{const j=JSON.parse(await f.text());if(!j||typeof j!=='object'||!j.P||typeof j.P!=='object')throw 0;
     const p={...j.P};const photo=j.photo||p.photo||null,cvpdf=j.cvpdf||p.cvPdf||null;delete p.photo;delete p.cvPdf;
     S.set('profil',p);S.set('status',j.ST&&typeof j.ST==='object'?j.ST:{});S.set('pick',Array.isArray(j.PICK)?j.PICK:[]);
     if(photo)S.set('photo',photo);else S.del('photo');if(cvpdf)S.set('cvpdf',cvpdf);else S.del('cvpdf');
-    toast('Kopi hentet – laster inn på nytt');setTimeout(()=>{location.hash='';location.reload()},800)}catch(err){toast('Fila er ikke en gyldig kopi')}};
-$('reset').onclick=()=>confirmModal('Slette alle data?','Profil, CV, bilde, søknader og notater på denne enheten slettes. Dette kan ikke angres. Ta gjerne en kopi først.'+(PLUSS.on?' Har du Pluss, trenger du koden på nytt etterpå.':''),'Slett alt',async()=>{toast('Sletter …');await CLOUD.forget();['profil','status','pick','photo','cvpdf','seen','cloud','ring','tpl','pluss'].forEach(k=>S.del(k));toast('Alt er slettet');setTimeout(()=>{location.hash='';location.reload()},600)});
+    toast(T('Kopi hentet. Laster inn på nytt.'));setTimeout(()=>{location.hash='';location.reload()},800)}catch(err){toast(T('Filen er ikke en gyldig kopi'))}};
+$('reset').onclick=()=>confirmModal(T('Slette alle data?'),T('Profil, CV, bilde, søknader og notater på denne enheten slettes. Dette kan ikke angres. Ta gjerne en kopi først.')+(PLUSS.on?' '+T('Har du Pluss, trenger du koden på nytt etterpå.'):''),T('Slett alt'),async()=>{toast(T('Sletter …'));await CLOUD.forget();['profil','status','pick','photo','cvpdf','seen','cloud','ring','tpl','pluss'].forEach(k=>S.del(k));toast(T('Alt er slettet'));setTimeout(()=>{location.hash='';location.reload()},600)});
 function confirmModal(title,text,okTxt,onOk){const m=document.createElement('div');m.className='modal';
-  m.innerHTML=`<div class="card" role="dialog" aria-modal="true"><h2>${esc(title)}</h2><p class="sub">${esc(text)}</p><div class="row"><button class="btn" id="cm_ok" type="button">${esc(okTxt)}</button><button class="btn ghost" id="cm_no" type="button">Avbryt</button></div></div>`;
+  m.innerHTML=`<div class="card" role="dialog" aria-modal="true"><h2>${esc(title)}</h2><p class="sub">${esc(text)}</p><div class="row"><button class="btn" id="cm_ok" type="button">${esc(okTxt)}</button><button class="btn ghost" id="cm_no" type="button">${T('Avbryt')}</button></div></div>`;
   document.body.appendChild(m);m.onclick=e=>{if(e.target===m)m.remove()};m.querySelector('#cm_no').onclick=()=>m.remove();m.querySelector('#cm_ok').onclick=()=>{m.remove();onOk()}}
 
 // ---------- utvalg og masseutsending ----------
 const MAXPICK=40;
 function savePick(){S.set('pick',PICK);updatePickbar()}
-function togglePick(no){if(PICK.includes(no))PICK=PICK.filter(x=>x!==no);else{if(PICK.length>=MAXPICK){toast('Du kan lagre maks '+MAXPICK+' bedrifter');return}PICK.push(no)}savePick()}
-function updatePickbar(){const vis=PICK.length>0&&!$('treff').classList.contains('hidden');$('pickbar').classList.toggle('hidden',!vis);$('pb_n').textContent=PICK.length+' lagret'}
+function togglePick(no){if(PICK.includes(no))PICK=PICK.filter(x=>x!==no);else{if(PICK.length>=MAXPICK){toast(T('Du kan lagre maks {n} bedrifter',{n:MAXPICK}));return}PICK.push(no)}savePick()}
+function updatePickbar(){const vis=PICK.length>0&&!$('treff').classList.contains('hidden');$('pickbar').classList.toggle('hidden',!vis);$('pb_n').textContent=T('{n} lagret',{n:PICK.length})}
 $('pb_go').onclick=()=>show('send');
-$('pb_clear').onclick=()=>{const old=PICK.slice();PICK=[];savePick();render(false);toast('Lagrede tømt',{label:'Angre',fn:()=>{PICK=old;savePick();render(false)}})};
+$('pb_clear').onclick=()=>{const old=PICK.slice();PICK=[];savePick();render(false);toast(T('Listen er tømt'),{label:T('Angre'),fn:()=>{PICK=old;savePick();render(false)}})};
 $('top10').onclick=()=>{const picks=cur.filter(x=>x.hit.length&&!DONE.includes((ST[x.c.no]||{}).s)&&!PICK.includes(x.c.no)).slice(0,10).map(x=>x.c.no);
-  const room=MAXPICK-PICK.length;const add=picks.slice(0,Math.max(0,room));PICK=[...PICK,...add];savePick();render(false);toast(add.length?add.length+' bedrifter lagret':'Ingen flere å lagre')};
+  const room=MAXPICK-PICK.length;const add=picks.slice(0,Math.max(0,room));PICK=[...PICK,...add];savePick();render(false);toast(add.length?TN('{n} bedrift lagret','{n} bedrifter lagret',add.length):T('Ingen flere å lagre'))};
 const mailOf=c=>((ST[c.no]||{}).mail||c.mail||'').trim();
 const validMail=m=>/^[^\s@,;]+@[^\s@,;]+\.[a-z]{2,}$/i.test(m||'');
 const pickCos=()=>PICK.map(no=>CBY[no]).filter(Boolean);
@@ -1572,17 +1630,17 @@ $('a_back').onclick=()=>goBack('treff');
 $('s_back').onclick=()=>goBack('treff');
 function renderSend(){
   const cos=pickCos();
-  const chk=[[!!(P.navn||'').trim(),'navn'],[!!((P.tlf||'').trim()||(P.epost||'').trim()),'telefon eller e-post'],[!!(CVPDF||(P.cv||'').trim()),'CV']];
-  const lack=chk.filter(x=>!x[0]).map(x=>x[1]);$('s_chk').innerHTML=lack.length&&cos.length?`<div>Mangler ${esc(lack.join(' og '))}. <a href="#profil" data-go="profil">Fyll ut</a></div>`:'';bindGo($('s_chk'));
+  const chk=[[!!(P.navn||'').trim(),T('navn')],[!!((P.tlf||'').trim()||(P.epost||'').trim()),T('telefon eller e-post')],[!!(CVPDF||(P.cv||'').trim()),'CV']];
+  const lack=chk.filter(x=>!x[0]).map(x=>x[1]);$('s_chk').innerHTML=lack.length&&cos.length?`<div>${esc(T('Mangler: {x}',{x:lack.join(', ')}))}. <a href="#profil" data-go="profil">${T('Fyll ut')}</a></div>`:'';bindGo($('s_chk'));
   $('s_prog').textContent='';
-  if(!cos.length){$('s_rows').innerHTML='<div class="empty">Ingen lagrede bedrifter. <a href="#treff" data-go="treff">Finn bedrifter</a> og trykk på bokmerket for å lagre.</div>';bindGo($('s_rows'));$('s_actions').innerHTML='';$('s_note').classList.add('hidden');$('s_write').classList.add('hidden');$('s_find').classList.add('hidden');return}
+  if(!cos.length){$('s_rows').innerHTML=`<div class="empty">${T('Ingen lagrede bedrifter. <a>Finn bedrifter</a> og trykk på bokmerket for å lagre.').replace('<a>','<a href="#treff" data-go="treff">')}</div>`;bindGo($('s_rows'));$('s_actions').innerHTML='';$('s_note').classList.add('hidden');$('s_write').classList.add('hidden');$('s_find').classList.add('hidden');return}
   $('s_write').classList.remove('hidden');$('s_note').classList.remove('hidden');
   $('s_rows').innerHTML=cos.map(c=>{const st=ST[c.no]||{};const sent=DONE.includes(st.s);const m=mailOf(c);
-    const src=!st.mail&&c.mail?'Fra Brønnøysundregistrene':st.mailSrc&&/^https:\/\//.test(st.mailSrc)?`Funnet av AI – <a href="${esc(st.mailSrc)}" target="_blank" rel="noopener">sjekk kilden</a>`:st.mailSrc==='ai'?'Funnet av AI – dobbeltsjekk':'';
+    const src=!st.mail&&c.mail?T('Fra Brønnøysundregistrene'):st.mailSrc&&/^https:\/\//.test(st.mailSrc)?`Funnet av KI: <a href="${esc(st.mailSrc)}" target="_blank" rel="noopener">sjekk kilden</a>`:st.mailSrc==='ai'?'Funnet av KI. Dobbeltsjekk.':'';
     return `<div class="srow"><div style="min-width:0"><div class="n" data-no="${c.no}">${esc(c.name)}</div><div class="src">${src}</div></div>
-      <input type="email" data-mail="${c.no}" value="${esc(m)}" placeholder="E-post til bedriften" aria-label="E-post til ${esc(c.name)}">
-      <span class="meta" data-lst="${c.no}">${sent?'<span class="ok">Sendt</span>':st.letter?'Søknad klar':'Ikke skrevet'}</span>
-      <span class="row" style="gap:4px"><a class="btn ghost sm" href="https://www.1881.no/?query=${encodeURIComponent(c.name)}" target="_blank" rel="noopener" title="Finn kontakt på 1881">1881</a><button class="btn ghost sm" data-rm="${c.no}" type="button" aria-label="Fjern">✕</button></span></div>`}).join('');
+      <input type="email" data-mail="${c.no}" value="${esc(m)}" placeholder="${T('Bedriftens e-post')}" aria-label="${T('Bedriftens e-post')}: ${esc(c.name)}">
+      <span class="meta" data-lst="${c.no}">${sent?`<span class="ok">${T('Sendt')}</span>`:st.letter?T('Søknad klar'):T('Ikke skrevet')}</span>
+      <span class="row" style="gap:4px"><a class="btn ghost sm" href="https://www.1881.no/?query=${encodeURIComponent(c.name)}" target="_blank" rel="noopener" title="${T('Finn kontakt på 1881')}">1881</a><button class="btn ghost sm" data-rm="${c.no}" type="button" aria-label="${T('Fjern')}">✕</button></span></div>`}).join('');
   $('s_rows').querySelectorAll('[data-mail]').forEach(i=>i.oninput=()=>{setST(i.dataset.mail,{mail:i.value.trim(),mailSrc:''});i.classList.toggle('bad',!!i.value.trim()&&!validMail(i.value.trim()))});
   $('s_rows').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{PICK=PICK.filter(x=>x!==b.dataset.rm);savePick();renderSend()});
   $('s_rows').querySelectorAll('.n[data-no]').forEach(b=>b.onclick=()=>openCo(b.dataset.no));
@@ -1592,24 +1650,24 @@ async function setupSendActions(){
   const [mcp,sample]=await Promise.all([MCP,SAMPLE]);
   if($('send').classList.contains('hidden'))return;
   $('s_find').classList.toggle('hidden',!(sample||PL())||!pickCos().some(c=>!validMail(mailOf(c))));
-  $('s_ai').classList.toggle('hidden',!PL()||PLUSS.on);if(PL()){$('s_ai').innerHTML='Skriv alle med AI'+plTag();$('s_find').innerHTML='Finn manglende e-poster med AI'+plTag()}
+  $('s_ai').classList.toggle('hidden',!PL()||PLUSS.on);if(PL()){$('s_ai').innerHTML=T('Skriv alle med KI')+plTag();$('s_find').innerHTML=T('Finn manglende e-postadresser med KI')+plTag()}
   if(mcp){
     $('s_actions').innerHTML='<button class="btn" id="s_gmail" type="button">Send alle via Gmail</button><button class="btn ghost" id="s_draft" type="button">Lag utkast i Gmail</button><button class="btn ghost" id="s_one" type="button">Send én og én</button>';
     $('s_gmail').onclick=()=>confirmBulk('send');$('s_draft').onclick=()=>confirmBulk('draft');$('s_one').onclick=()=>oneByOne(0);
     $('s_note').textContent='«Send alle» sender fra Gmail-en din med søknad og CV som PDF-vedlegg. «Lag utkast» legger dem i Gmail, så du kan lese gjennom og sende selv.';
   }else{
-    $('s_actions').innerHTML='<button class="btn" id="s_one" type="button">Start utsending</button>';$('s_one').onclick=()=>oneByOne(0);
-    $('s_note').textContent='Én og én: PDF-en (søknad + CV) lastes ned, og e-posten åpnes ferdig utfylt. Legg ved PDF-en og trykk send. Tar under et minutt per bedrift.';
+    $('s_actions').innerHTML=`<button class="btn" id="s_one" type="button">${T('Start utsending')}</button>`;$('s_one').onclick=()=>oneByOne(0);
+    $('s_note').textContent=T('Én og én: PDF-en (søknad + CV) lastes ned, og e-posten åpnes ferdig utfylt. Legg ved PDF-en og trykk send. Det tar under ett minutt per bedrift.');
   }
 }
 $('s_ai').onclick=()=>needPluss(()=>writeAll(true));
 $('s_write').onclick=()=>writeAll(PL()&&PLUSS.on);
 async function writeAll(all){const cos=pickCos();const btn=$('s_write');btn.disabled=true;
-  try{for(let i=0;i<cos.length;i++){const c=cos[i];const x=ST[c.no]||{};if(x.letter&&(!all||DONE.includes(x.s)||!isTpl(c.no,x.letter)))continue;$('s_prog').textContent=`Skriver ${i+1} av ${cos.length}: ${c.name}`;await makeLetter(c);const l=document.querySelector(`[data-lst="${c.no}"]`);if(l)l.textContent='Søknad klar'}
-  $('s_prog').textContent='Alle søknadene er skrevet. Trykk på et navn for å lese og redigere.'}finally{btn.disabled=false}}
+  try{for(let i=0;i<cos.length;i++){const c=cos[i];const x=ST[c.no]||{};if(x.letter&&(!all||DONE.includes(x.s)||!isTpl(c.no,x.letter)))continue;$('s_prog').textContent=T('Skriver {n} av {g}: {x}',{n:i+1,g:cos.length,x:iso(c.name)});await makeLetter(c);const l=document.querySelector(`[data-lst="${c.no}"]`);if(l)l.textContent=T('Søknad klar')}
+  $('s_prog').textContent=T('Alle søknadene er skrevet. Trykk på et navn for å lese og redigere.')}finally{btn.disabled=false}}
 $('s_find').onclick=()=>PL()?needPluss(findMails):findMails();
 async function findMails(){const sample=PL()?null:await SAMPLE;if(!sample&&!PL())return;const miss=pickCos().filter(c=>!validMail(mailOf(c)));
-  if(!miss.length){toast('Alle har e-post');return}const btn=$('s_find');btn.disabled=true;$('s_prog').textContent='Leter etter e-poster… (kan ta et minutt)';
+  if(!miss.length){toast(T('Alle har e-post'));return}const btn=$('s_find');btn.disabled=true;$('s_prog').textContent=T('Leter etter e-postadresser … (kan ta et minutt)');
   try{for(let i=0;i<miss.length;i+=8){const part=miss.slice(i,i+8);
     try{const res=!sample?parseList(await plussAI('mail',{liste:part.map(c=>({no:c.no,navn:c.name,sted:c.addr,web:c.web}))})):await sample.json(`Finn offentlig e-postadresse som disse norske bedriftene bruker for henvendelser/jobbsøknader (f.eks. post@, firmapost@, info@, jobb@ eller en kontaktperson for lærlinger). Bruk bare adresser du faktisk finner på en nettside (helst bedriftens egen). Ikke gjett eller konstruer adresser. Finner du ingen, bruk null.
 Svar KUN med en JSON-liste: [{"orgnr":"...","email":"...eller null","url":"https://kilden"}]
@@ -1617,14 +1675,14 @@ Svar KUN med en JSON-liste: [{"orgnr":"...","email":"...eller null","url":"https
 ${part.map(c=>`- orgnr ${c.no}: ${c.name}, ${c.addr}${c.web?', nettside '+c.web:''}`).join('\n')}`,{webSearch:true});
       (Array.isArray(res)?res:[]).forEach(r=>{const no=String(r&&r.orgnr||'').replace(/\D/g,'');const m=String(r&&r.email||'').trim();if(PICK.includes(no)&&validMail(m)&&!(ST[no]||{}).mail)setST(no,{mail:m,mailSrc:/^https:\/\//.test(r.url||'')?r.url:'ai'})})}
     catch(e){if(!sample){aiFail(e);break}if(e&&(e.code==='not_granted'||e.code==='rate_limited'))break}}}finally{btn.disabled=false}
-  const found=pickCos().filter(c=>validMail(mailOf(c))).length;renderSend();$('s_prog').textContent=`${found} av ${PICK.length} har e-post. Sjekk de AI fant, og fyll inn resten.`}
+  const found=pickCos().filter(c=>validMail(mailOf(c))).length;renderSend();$('s_prog').textContent=T('{n} av {g} har e-post. Sjekk dem KI fant, og fyll inn resten.',{n:found,g:PICK.length})}
 function confirmBulk(mode){
   const cos=pickCos();const ready=cos.filter(c=>validMail(mailOf(c))&&!DONE.includes((ST[c.no]||{}).s));
   const noMail=cos.filter(c=>!validMail(mailOf(c))).length;
   if(!ready.length){toast(noMail?'Legg inn e-postadresser først':'Alle er allerede sendt');return}
   const m=document.createElement('div');m.className='modal';
   m.innerHTML=`<div class="card" role="dialog" aria-modal="true"><h2>${mode==='send'?'Sende':'Lage utkast til'} ${ready.length} ${ready.length===1?'søknad':'søknader'}?</h2>
-   <p class="sub">${mode==='send'?'Disse sendes nå fra Gmail-kontoen din, hver med søknad og CV som PDF.':'Disse legges som utkast i Gmail med PDF vedlagt.'}${noMail?` ${noMail} uten e-post hoppes over.`:''} Søknader som ikke er skrevet ennå, skrives først. Søknadene lagres også hos Lærlingjakt, så bedriftene kan se dem (<a href="personvern.html">personvern</a>).${!(CVPDF||(P.cv||'').trim())?' <b class="bad">Du har ikke lastet opp CV – den kommer ikke med.</b>':''}</p>
+   <p class="sub">${mode==='send'?'Disse sendes nå fra Gmail-kontoen din, hver med søknad og CV som PDF.':'Disse legges som utkast i Gmail med PDF vedlagt.'}${noMail?` ${noMail} uten e-post hoppes over.`:''} Søknader som ikke er skrevet ennå, skrives først. Søknadene lagres også hos oss, så bedriftene kan se dem (<a href="personvern.html">personvern</a>).${!(CVPDF||(P.cv||'').trim())?' <b class="bad">Du har ikke lastet opp CV, så den kommer ikke med.</b>':''}</p>
    <div class="mlist">${ready.map(c=>`<div><b>${esc(c.name)}</b><br><span class="meta">${esc(mailOf(c))}</span></div>`).join('')}</div>
    <label class="chk"><input type="checkbox" id="m_ok"> Jeg har sjekket adressene${mode==='send'?' og lest søknadene':''}</label>
    <div class="sp"></div><div class="row"><button class="btn" id="m_go" type="button" disabled>${mode==='send'?'Send nå':'Lag utkast'}</button><button class="btn ghost" id="m_no" type="button">Avbryt</button></div></div>`;
@@ -1636,7 +1694,7 @@ function confirmBulk(mode){
 function bytesB64(u8){let s='';for(let i=0;i<u8.length;i+=32768)s+=String.fromCharCode.apply(null,u8.subarray(i,i+32768));return btoa(s)}
 let bulkRunning=false;
 async function runBulk(cos,mode){
-  if(bulkRunning)return;const mcp=await MCP;if(!mcp){toast('Gmail er ikke tilgjengelig her');return}
+  if(bulkRunning)return;const mcp=await MCP;if(!mcp){toast(T('Gmail er ikke tilgjengelig her'));return}
   bulkRunning=true;let ok=0,fail=0;
   try{for(let i=0;i<cos.length;i++){const c=cos[i];const lst=()=>document.querySelector(`[data-lst="${c.no}"]`);
     $('s_prog').textContent=`${mode==='send'?'Sender':'Lager utkast'} ${i+1} av ${cos.length}: ${c.name}`;
@@ -1647,28 +1705,29 @@ async function runBulk(cos,mode){
       if(i<cos.length-1)await new Promise(r=>setTimeout(r,2500));
     }catch(e){fail++;const l=lst();if(l)l.innerHTML='<span class="bad">Feilet</span>';
       if(e&&['not_granted','server_not_connected','needs_reauth','not_in_manifest','held_export','capability_disabled'].includes(e.code)){$('s_prog').textContent=e.code==='server_not_connected'?'Gmail er ikke koblet til Claude-kontoen din. Bruk «Send én og én» i stedet.':e.code==='needs_reauth'?'Gmail må kobles til på nytt i Claude-innstillingene.':'Fikk ikke bruke Gmail. Bruk «Send én og én» i stedet.';return}}}
-  $('s_prog').textContent=mode==='send'?`Sendt ${ok} ${ok===1?'søknad':'søknader'}${fail?` · ${fail} feilet`:''}. Lykke til!`:`${ok} utkast ligger i Gmail${fail?` · ${fail} feilet`:''} – les gjennom og send.`}
+  $('s_prog').textContent=mode==='send'?`Sendt ${ok} ${ok===1?'søknad':'søknader'}${fail?` · ${fail} feilet`:''}. Lykke til!`:`${ok} utkast ligger i Gmail${fail?` · ${fail} feilet`:''}. Les gjennom og send.`}
   finally{bulkRunning=false}
 }
 function oneByOne(i){
   const cos=pickCos().filter(c=>!DONE.includes((ST[c.no]||{}).s));
   document.querySelectorAll('.modal').forEach(m=>m.remove());
-  if(!cos.length){toast('Alle valgte er sendt');renderSend();return}
-  if(i>=cos.length){toast('Ferdig med listen');renderSend();return}
+  if(!cos.length){toast(T('Alle valgte er sendt'));renderSend();return}
+  if(i>=cos.length){toast(T('Ferdig med listen'));renderSend();return}
   const c=cos[i];const m=document.createElement('div');m.className='modal';
-  m.innerHTML=`<div class="card" role="dialog" aria-modal="true"><div class="meta">${i+1} av ${cos.length}</div><h2>${esc(c.name)}</h2>
-   <label for="o_mail">E-post</label><input type="email" id="o_mail" value="${esc(mailOf(c))}" placeholder="Finn den på 1881 eller nettsiden">
-   <div class="sp"></div><div class="row"><button class="btn" id="o_go" type="button">Last ned PDF og åpne e-post</button><a class="btn ghost sm" href="https://www.1881.no/?query=${encodeURIComponent(c.name)}" target="_blank" rel="noopener">1881</a></div>
-   <p class="meta" style="margin:12px 0">Legg ved PDF-en i e-posten og trykk send. Kom tilbake hit etterpå.</p>
-   <div class="row"><button class="btn ghost sm" id="o_next" type="button">Neste →</button><button class="btn ghost sm" id="o_skip" type="button">Hopp over</button><button class="btn ghost sm" id="o_stop" type="button">Avslutt</button></div></div>`;
+  m.innerHTML=`<div class="card" role="dialog" aria-modal="true"><div class="meta">${T('{n} av {g}',{n:i+1,g:cos.length})}</div><h2>${esc(c.name)}</h2>
+   <label for="o_mail">${T('E-post')}</label><input type="email" id="o_mail" value="${esc(mailOf(c))}" placeholder="${T('Finn den på 1881 eller nettsiden')}">
+   <div class="sp"></div><div class="row"><button class="btn" id="o_go" type="button">${T('Last ned PDF og åpne e-post')}</button><a class="btn ghost sm" href="https://www.1881.no/?query=${encodeURIComponent(c.name)}" target="_blank" rel="noopener">1881</a></div>
+   <p class="meta" style="margin:12px 0">${T('Legg ved PDF-en i e-posten og trykk send. Kom tilbake hit etterpå.')}</p>
+   <div class="row"><button class="btn ghost sm" id="o_next" type="button">${T('Neste →')}</button><button class="btn ghost sm" id="o_skip" type="button">${T('Hopp over')}</button><button class="btn ghost sm" id="o_stop" type="button">${T('Avslutt')}</button></div></div>`;
   document.body.appendChild(m);const q=s=>m.querySelector(s);let sent=false;
   q('#o_mail').oninput=e=>setST(c.no,{mail:e.target.value.trim()});
-  q('#o_go').onclick=async()=>{const to=q('#o_mail').value.trim();if(to&&!validMail(to)){toast('Sjekk e-postadressen');return}
-    const b=q('#o_go');b.disabled=true;b.textContent='Lager PDF…';
+  q('#o_go').onclick=async()=>{const to=q('#o_mail').value.trim();if(to&&!validMail(to)){toast(T('Sjekk e-postadressen'));return}
+    if(badScript((ST[c.no]||{}).letter)){toast(T('Skriv navnet og søknaden med latinske bokstaver først'));return}
+    const b=q('#o_go');b.disabled=true;b.textContent=T('Lager PDF …');
     let letter=(ST[c.no]||{}).letter;if(!letter)letter=await makeLetter(c);
     let pdfOk=true;try{const {bytes}=await buildPdf(c,letter);await saveFile(pdfName(c),new Blob([bytes],{type:'application/pdf'}),'application/pdf')}catch(e){pdfOk=false}
     const {subject,body}=splitLetter(letter);openMail(to,subject,body+'\n\nVedlagt: søknad og CV (PDF).');
-    setST(c.no,{s:'sendt',d:today()});sent=true;b.disabled=false;b.textContent=pdfOk?'Åpnet – send e-posten':'E-post åpnet (PDF feilet)';if(!pdfOk)toast('PDF-en kunne ikke lages – sjekk nettet')};
+    setST(c.no,{s:'sendt',d:today()});sent=true;b.disabled=false;b.textContent=pdfOk?T('Åpnet. Send e-posten.'):T('E-post åpnet, men PDF-en feilet');if(!pdfOk)toast(T('PDF-en kunne ikke lages. Sjekk nettet.'))};
   q('#o_next').onclick=()=>oneByOne(sent?i:i+1);
   q('#o_skip').onclick=()=>oneByOne(i+1);
   q('#o_stop').onclick=()=>{m.remove();renderSend()};
@@ -1679,54 +1738,57 @@ let TRKF='';
 function renderTracker(){
   $('strip2').innerHTML=stripHtml();
   const fl=Object.values(ST).filter(needsFollow).length;
-  $('followup').innerHTML=fl?`<div class="note" style="margin-bottom:14px">${fl} ${fl===1?'bedrift':'bedrifter'} har ikke svart på over en uke. Ring og følg opp – det viser at du er interessert.</div>`:'';
+  $('followup').innerHTML=fl?`<div class="note" style="margin-bottom:14px">${TN('{n} bedrift har ikke svart på en uke eller mer.','{n} bedrifter har ikke svart på en uke eller mer.',fl)} ${T('Ring og følg opp. Det viser at du er interessert.')}</div>`:'';
   const all=Object.entries(ST).filter(([no,x])=>x.s&&CBY[no]).map(([no,x])=>({c:CBY[no],...x}));
   const cnt=s=>all.filter(r=>r.s===s).length;
-  $('trkchips').innerHTML=all.length?[['','Alle',all.length],...STATUS.slice(1).map(([v,t])=>[v,t,cnt(v)]).filter(x=>x[2])].map(([v,t,n])=>`<button type="button" data-f="${v}" class="${v===TRKF?'on':''}">${esc(t)}<small>${n}</small></button>`).join(''):'';
+  $('trkchips').innerHTML=all.length?[['',T('Alle'),all.length],...STATUS.slice(1).map(([v,t])=>[v,T(t),cnt(v)]).filter(x=>x[2])].map(([v,t,n])=>`<button type="button" data-f="${v}" class="${v===TRKF?'on':''}">${esc(t)}<small>${n}</small></button>`).join(''):'';
   $('trkchips').querySelectorAll('button').forEach(b=>b.onclick=()=>{TRKF=b.dataset.f;renderTracker()});
   if(TRKF&&!cnt(TRKF))TRKF='';
   const rows=TRKF?all.filter(r=>r.s===TRKF):all;
-  if(!rows.length){$('tracker').innerHTML='<div class="empty">Her ser du bedriftene du har søkt hos eller ringt.<div class="sp"></div><button class="btn" type="button" data-go="treff">Finn bedrifter</button></div>';bindGo($('tracker'));$('csv').classList.add('hidden');return}
+  if(!rows.length){$('tracker').innerHTML=`<div class="empty">${T('Her ser du bedriftene du har søkt hos eller ringt.')}<div class="sp"></div><button class="btn" type="button" data-go="treff">${T('Finn bedrifter')}</button></div>`;bindGo($('tracker'));$('csv').classList.add('hidden');return}
   $('csv').classList.remove('hidden');
   const order=['ja','intervju','sendt','ringt','skal','nei'];rows.sort((a,b)=>order.indexOf(a.s)-order.indexOf(b.s)||(b.d||'').localeCompare(a.d||''));
-  $('tracker').innerHTML=rows.map(r=>`<div class="ti"><div style="min-width:0"><a href="#bedrift/${r.c.no}" class="n" data-no="${r.c.no}">${esc(r.c.name)}</a>${needsFollow(r)?' <span class="flag">Følg opp</span>':''}<div class="meta">${r.c.tlf?`<a href="${telHref(r.c.tlf)}">${esc(r.c.tlf)}</a> · `:''}${fmtDate(r.d)}</div></div>
-    <select data-t="${r.c.no}" aria-label="Status">${STATUS.map(([v,t])=>`<option value="${v}" ${v===r.s?'selected':''}>${t}</option>`).join('')}</select>
-    <input data-n="${r.c.no}" value="${esc(r.n||'')}" placeholder="Notat" aria-label="Notat"></div>`).join('');
+  $('tracker').innerHTML=rows.map(r=>`<div class="ti"><div style="min-width:0"><a href="#bedrift/${r.c.no}" class="n" data-no="${r.c.no}">${esc(r.c.name)}</a>${needsFollow(r)?` <span class="flag">${T('Følg opp')}</span>`:''}<div class="meta">${r.c.tlf?`<a href="${telHref(r.c.tlf)}">${esc(r.c.tlf)}</a> · `:''}${fmtDate(r.d)}</div></div>
+    <select data-t="${r.c.no}" aria-label="${T('Status')}">${STATUS.map(([v,t])=>`<option value="${v}" ${v===r.s?'selected':''}>${T(t)}</option>`).join('')}</select>
+    <input data-n="${r.c.no}" value="${esc(r.n||'')}" dir="auto" placeholder="${T('Notat')}" aria-label="${T('Notat')}"></div>`).join('');
   $('tracker').querySelectorAll('select[data-t]').forEach(s=>s.onchange=()=>{setStatus(s.dataset.t,s.value);renderTracker()});
   $('tracker').querySelectorAll('a.n[data-no]').forEach(a=>a.onclick=e=>{e.preventDefault();openCo(a.dataset.no)});
   $('tracker').querySelectorAll('input[data-n]').forEach(i=>i.oninput=()=>setST(i.dataset.n,{n:i.value}));
 }
-$('csv').onclick=async()=>{const rows=[['Bedrift','Org.nr','Telefon','E-post','Adresse','Status','Dato','Notat']];
+$('csv').onclick=async()=>{const rows=[['Bedrift','Org.nr.','Telefon','E-post','Adresse','Status','Dato','Notat'].map(x=>T(x))];
   Object.entries(ST).forEach(([no,x])=>{const c=CBY[no];if(c&&x.s)rows.push([c.name,no,c.tlf,mailOf(c),c.addr,stName(x.s),fmtDate(x.d),x.n||''])});
   const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
-  try{await saveFile('mine-soknader.csv',csv,'text/csv');toast('Regneark lastet ned')}catch(e){toast(e&&e.code==='declined'?'Avbrutt':'Klarte ikke lagre')}};
+  try{await saveFile('mine-soknader.csv',csv,'text/csv');toast(T('Regneark lastet ned'))}catch(e){toast(e&&e.code==='declined'?T('Avbrutt'):T('Klarte ikke å lagre'))}};
 
 // ---------- hjem ----------
 const PICON={"BABAT1": "<path d=\"M3 11l9-7 9 7\"/><path d=\"M5 10v10h14V10\"/><path d=\"M10 20v-6h4v6\"/>", "ELELE1": "<path d=\"M13 2 4 14h7l-1 8 9-12h-7z\"/>", "FDFBI1": "<circle cx=\"6\" cy=\"6\" r=\"3\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><path d=\"M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12\"/>", "HSHSF1": "<path d=\"M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z\"/>", "DTDTH1": "<path d=\"M12 19l7-7 3 3-7 7-3-3z\"/><path d=\"M18 13l-1.5-7.5L2 2l3.5 14.5L13 18z\"/><path d=\"M2 2l7.6 7.6\"/><circle cx=\"11\" cy=\"11\" r=\"2\"/>", "IMIKM1": "<rect x=\"2\" y=\"3\" width=\"20\" height=\"14\" rx=\"2\"/><path d=\"M8 21h8M12 17v4\"/>", "NANAB1": "<path d=\"M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z\"/><path d=\"M2 21c0-3 1.9-5.4 5.1-6\"/>", "RMRMF1": "<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7\"/>", "SRSSR1": "<path d=\"M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z\"/><path d=\"M3 6h18M16 10a4 4 0 0 1-8 0\"/>", "TPTIP1": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 1v4M12 19v4M4.2 4.2l2.8 2.8M17 17l2.8 2.8M1 12h4M19 12h4M4.2 19.8 7 17M17 7l2.8-2.8\"/>"};
 const svgI=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const PSHORT={BABAT1:'Bygg og anlegg',ELELE1:'Elektro og data',FDFBI1:'Frisør, blomster og design',HSHSF1:'Helse og oppvekst',DTDTH1:'Håndverk og design',IMIKM1:'IT og medie',NANAB1:'Naturbruk',RMRMF1:'Restaurant og mat',SRSSR1:'Salg og service',TPTIP1:'Teknologi og industri'};
 let HOMEPROG='',HOMEV='';
-function greet(){const h=new Date().getHours();const g=h<10?'God morgen':h>=18?'God kveld':'Hei';const n=((P.navn||'').trim().split(/\s+/)[0])||'';return n?`${g}, ${esc(n)}!`:`${g}!`}
+function greet(){const h=new Date().getHours();const g=T(h<10?'God morgen':h>=18?'God kveld':'Hei');const n=((P.navn||'').trim().split(/\s+/)[0])||'';return n?T('{g}, {n}!',{g,n:iso(esc(n))}):`${g}!`}
 function chooseFag(prog,v,fag,all){P.prog=prog;P.vg2=v||'';P.fag=fag;P.allFag=!!all;HOMEPROG=HOMEV='';fagQ='';fillProg();fillVg2();drawFag();saveP();$('pn_fag').open=false;VIEW='all';markView();show('treff')}
 function markView(){document.querySelectorAll('#f_view button').forEach(x=>x.classList.toggle('on',x.dataset.v===VIEW))}
+function langHint(){if(LX)return '';try{if(localStorage.getItem('lpe_lang'))return ''}catch(e){}const c=(navigator.language||'').slice(0,2).toLowerCase(),l=LANGS.find(x=>x[0]===c&&c!=='no');
+  return l?`<button class="btn link" type="button" id="h_lang" data-l="${l[0]}" lang="${l[0]}">${l[1]} ›</button>`:''}
 function renderHome(){
   const top=$('h_top'),main=$('h_main');
   if(!P.fag.length){main.classList.add('hidden');
     if(!HOMEPROG){
-      top.innerHTML=`<div class="hstart"><h1 class="hello">Finn læreplassen din</h1>
-        <div class="fysel"><label for="h_fy">Hvor vil du jobbe?</label><select id="h_fy">${fylkeOptions(true)}</select></div></div>
-        <p class="lblq">Hva går du på?</p>
-        <div class="ptiles">${PROGS.map(p=>`<button class="ptile" type="button" data-p="${p.c}"><span class="pic">${svgI(PICON[p.c]||'')}</span><b>${esc(PSHORT[p.c]||p.n)}</b></button>`).join('')}</div>
-        <button class="btn ghost anyfag" type="button" id="h_any">Vet ikke ennå</button>
-        <p class="free">Gratis. Ingen innlogging.</p>`;
+      top.innerHTML=`<div class="hstart"><h1 class="hello">${T('Finn læreplassen din')}</h1>${langHint()}
+        <div class="fysel"><label for="h_fy">${T('Hvor vil du jobbe?')}</label><select id="h_fy">${fylkeOptions(true)}</select></div></div>
+        <p class="lblq">${T('Hvilken linje går du på?')}</p>
+        <div class="ptiles">${PROGS.map(p=>`<button class="ptile" type="button" data-p="${p.c}"><span class="pic">${svgI(PICON[p.c]||'')}</span><b>${esc(PSHORT[p.c]||p.n)}${glHtml(p.n)}</b></button>`).join('')}</div>
+        <button class="btn ghost anyfag" type="button" id="h_any">${T('Vet ikke ennå')}</button>
+        <p class="free">${T('Gratis. Ingen innlogging.')}</p>`;
       top.querySelectorAll('.ptile').forEach(b=>b.onclick=()=>{HOMEPROG=b.dataset.p;HOMEV='';renderHome();window.scrollTo(0,0)});
       $('h_fy').onchange=e=>setFylke(e.target.value);
+      if($('h_lang'))$('h_lang').onclick=e=>setLang(e.target.dataset.l);
       $('h_any').onclick=()=>chooseFag('','',Object.keys(FAG),true);
     }else{
       const v=HOMEV&&VG2[HOMEV];const fs=(v?v.f.filter(f=>FAG[f]):progFags(HOMEPROG)).slice().sort((a,b)=>FAGN[b]-FAGN[a]);
-      top.innerHTML=`<button class="back" type="button" id="h_back">Tilbake</button><h1 class="hello">Hvilket fag?</h1><p class="sub" style="margin:0">${esc(v?v.n:PSHORT[HOMEPROG]||progName(HOMEPROG))} · ${esc(FYN)}</p>
-        <div class="flist">${fs.map(f=>`<button type="button" data-f="${f}">${esc(FAG[f])}<small>${FAGN[f]===1?'1 bedrift':FAGN[f]+' bedrifter'}</small><span class="chev">›</span></button>`).join('')}</div>
-        <button class="btn ghost anyfag" type="button" id="h_any">Vet ikke ennå, vis alle</button>`;
+      top.innerHTML=`<button class="back" type="button" id="h_back">${T('Tilbake')}</button><h1 class="hello">${T('Hvilket fag?')}</h1><p class="sub" style="margin:0">${esc(v?v.n:PSHORT[HOMEPROG]||progName(HOMEPROG))} · ${esc(FYN)}</p>
+        <div class="flist">${fs.map(f=>`<button type="button" data-f="${f}"><span>${esc(FAG[f])}${glHtml(FAG[f])}</span><small>${TN('{n} bedrift','{n} bedrifter',FAGN[f])}</small><span class="chev">›</span></button>`).join('')}</div>
+        <button class="btn ghost anyfag" type="button" id="h_any">${T('Vet ikke ennå, vis alle')}</button>`;
       $('h_back').onclick=()=>{HOMEPROG=HOMEV='';renderHome();window.scrollTo(0,0)};
       const go=l=>chooseFag(HOMEPROG,HOMEV,l);
       top.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>go([b.dataset.f]));$('h_any').onclick=()=>go(fs);
@@ -1734,7 +1796,7 @@ function renderHome(){
     return}
   main.classList.remove('hidden');
   const n=C.filter(c=>c.fag.some(f=>P.fag.includes(f))).length;
-  top.innerHTML=`<h1 class="hello">${greet()}</h1><p class="sub" style="margin:0">${n===1?'1 bedrift':n+' bedrifter'} i ${esc(FYN)} kan ha lærling i ${esc(fagText(true))}.</p><button class="btn hcta" type="button" id="h_go">Se bedriftene</button>`;
+  top.innerHTML=`<h1 class="hello">${greet()}</h1><p class="sub" style="margin:0">${TN('{n} bedrift i {sted} kan ha lærling i {fag}.','{n} bedrifter i {sted} kan ha lærling i {fag}.',n,{sted:esc(FYN),fag:esc(fagText(true))})}</p><button class="btn hcta" type="button" id="h_go">${T('Se bedriftene')}</button>`;
   $('h_go').onclick=()=>{VIEW='all';markView();show('treff')};
   $('strip').innerHTML=fristHtml();$('strip').onclick=()=>show('info');
   drawNext();drawCalls();
@@ -1745,7 +1807,7 @@ const FRI=['1-1','5-1','5-17','12-24','12-25','12-26','12-31'];
 function callDay(){const n=new Date(),d=new Date(n.getFullYear(),n.getMonth(),n.getDate());const off=x=>x.getDay()===0||x.getDay()===6||FRI.includes((x.getMonth()+1)+'-'+x.getDate());
   if(n.getHours()>=16)d.setDate(d.getDate()+1);while(off(d))d.setDate(d.getDate()+1);
   const diff=Math.round((d-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);
-  return {key:d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),txt:diff===0?'i dag':diff===1?'i morgen':'på '+['søndag','mandag','tirsdag','onsdag','torsdag','fredag','lørdag'][d.getDay()]}}
+  return {key:d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),txt:T(diff===0?'i dag':diff===1?'i morgen':['på søndag','på mandag','på tirsdag','på onsdag','på torsdag','på fredag','på lørdag'][d.getDay()])}}
 const waitingReply=x=>!!x&&((x.s==='sendt'&&daysSince(x.d)>=7)||(x.s==='ringt'&&daysSince(x.d)>=21));
 function callList(){const day=callDay(),k=[day.key,FY,...P.fag].join('|').slice(0,400);let R=S.get('ring',null);
   if(!R||R.k!==k||!Array.isArray(R.nos)){
@@ -1759,50 +1821,52 @@ function callList(){const day=callDay(),k=[day.key,FY,...P.fag].join('|').slice(
 function drawCalls(){const {R,day}=callList();const box=$('h_call');const cs=R.nos.map(no=>CBY[no]).filter(Boolean);
   if(!cs.length){box.innerHTML='';return}
   const left=cs.filter(c=>!R.done[c.no]).length;
-  box.innerHTML=`<div class="sec-h"><h3>Ring ${cs.length===3?'tre':cs.length===2?'to':'én'} ${day.txt}</h3>${left?'<button type="button" id="c_say">Hva sier jeg?</button>':''}</div>
-   <div class="calls">${cs.map(c=>`<div class="crow${R.done[c.no]?' ok':''}"><button class="w" type="button" data-no="${c.no}"><b>${esc(c.name)}</b><span>${R.done[c.no]?esc(R.done[c.no]):(waitingReply(ST[c.no])?'Ring på nytt · ':'')+esc(c.tlf)}</span></button>${R.done[c.no]?'<span class="chk2" aria-label="Ferdig">✓</span>':`<a class="btn" href="${telHref(c.tlf)}" data-call="${c.no}">Ring</a>`}</div>`).join('')}</div>
-   ${left?'':'<p class="free">Bra jobba! Du får nye bedrifter neste hverdag.</p>'}`;
+  box.innerHTML=`<div class="sec-h"><h3>${T('Ring {n} {dag}',{n:LX?cs.length:['én','to','tre'][cs.length-1],dag:day.txt})}</h3>${left?`<button type="button" id="c_say">${T('Hva sier jeg?')}</button>`:''}</div>
+   <div class="calls">${cs.map(c=>`<div class="crow${R.done[c.no]?' ok':''}"><button class="w" type="button" data-no="${c.no}"><b>${esc(c.name)}</b><span>${R.done[c.no]?esc(T(R.done[c.no])):(waitingReply(ST[c.no])?T('Ring på nytt')+' · ':'')+esc(iso(c.tlf))}</span></button>${R.done[c.no]?`<span class="chk2" aria-label="${T('Ferdig')}">✓</span>`:`<a class="btn" href="${telHref(c.tlf)}" data-call="${c.no}">${T('Ring')}</a>`}</div>`).join('')}</div>
+   ${left?'':`<p class="free">${T('Bra jobba! Du får nye bedrifter neste hverdag.')}</p>`}`;
   box.querySelectorAll('.w').forEach(b=>b.onclick=()=>openCo(b.dataset.no));
   box.querySelectorAll('[data-call]').forEach(a=>a.onclick=()=>{const no=a.dataset.call;CLOUD.ev(no,'contact');setTimeout(()=>askCall(no),400)});
-  if($('c_say'))$('c_say').onclick=()=>{const c=cs.find(x=>!R.done[x.no]);sheet('Hva sier jeg?',`<div class="script">${esc(callShort(c))}</div><button class="btn" type="button" data-x>Lukk</button>`)}}
+  if($('c_say'))$('c_say').onclick=()=>{const c=cs.find(x=>!R.done[x.no]);sheet(T('Hva sier jeg?'),`<div class="script">${biHtml(callShort(c),TR_SHORT,c)||esc(callShort(c))}</div><button class="btn" type="button" data-x>${T('Lukk')}</button>`)}}
 function sheet(title,html){document.querySelectorAll('.modal').forEach(m=>m.remove());const m=document.createElement('div');m.className='modal';
   m.innerHTML=`<div class="card" role="dialog" aria-modal="true"><h2>${esc(title)}</h2>${html}</div>`;document.body.appendChild(m);
   m.onclick=e=>{if(e.target===m||e.target.closest('[data-x]'))m.remove()};return m}
 function askCall(no){const c=CBY[no];const o=[['intervju','Jeg fikk intervju'],['skal','De vil ha en søknad'],['ringt','De skal tenke på det'],['nei','De har ikke plass'],['','Ingen svarte']];
-  const m=sheet('Hvordan gikk det?',`<p class="sub" style="margin:0">${esc(c.name)}</p><div class="opts">${o.map((x,i)=>`<button class="btn ghost" type="button" data-i="${i}">${x[1]}</button>`).join('')}</div><button class="btn link" type="button" data-x style="margin-top:12px">Jeg ringte ikke</button>`);
+  const m=sheet(T('Hvordan gikk det?'),`<p class="sub" style="margin:0">${esc(c.name)}</p><div class="opts">${o.map((x,i)=>`<button class="btn ghost" type="button" data-i="${i}">${T(x[1])}</button>`).join('')}</div><button class="btn link" type="button" data-x style="margin-top:12px">${T('Jeg ringte ikke')}</button>`);
   m.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const [s,txt]=o[+b.dataset.i];m.remove();const {R}=callList();R.done[no]=txt;S.set('ring',R);
     if(s)setST(no,{s,d:today()});
-    if(s==='skal'){if(!PICK.includes(no)&&PICK.length<MAXPICK){PICK.push(no);savePick()}openCo(no);toast('Lagret. Skriv søknaden nå');return}
+    if(s==='skal'){if(!PICK.includes(no)&&PICK.length<MAXPICK){PICK.push(no);savePick()}openCo(no);toast(T('Lagret. Skriv søknaden nå'));return}
     renderHome()})}
 
 // ---------- slik får du læreplass ----------
 function renderInfo(){const L=late();const st=L?[
-   ['Ring på nytt','Mange bedrifter bestemmer seg i juni og august. Ring dem du ikke har hørt fra.'],
-   ['Prøv flere bedrifter','Se etter små bedrifter, nabofylker og fag som ligner. Du kan bytte fylke og fag under Profil.'],
-   ['Snakk med fylket','Fagopplæringskontoret kan hjelpe deg med å finne en bedrift. Lenken er nederst.'],
-   ['Ha en plan B','Har du rett til videregående og søkte i Vigo, skal du få et annet tilbud, ofte Vg3 i skole. Får du læreplass senere, kan du bytte.']
+   [T('Ring på nytt'),T('Mange bedrifter bestemmer seg i juni og august. Ring dem du ikke har hørt fra.')],
+   [T('Prøv flere bedrifter'),T('Se etter små bedrifter, nabofylker og fag som ligner. Du kan bytte fylke og fag under Profil.')],
+   [T('Snakk med fylket'),T('Fagopplæringskontoret kan hjelpe deg med å finne en bedrift. Lenken er nederst.')],
+   [T('Ha en plan B'),T('Har du rett til videregående og søkte i Vigo, skal du få et annet tilbud, ofte Vg3 i skole. Får du læreplass senere, kan du bytte.')]
   ]:[
-   ['Søk i Vigo innen 1. mars','Søk på <a href="https://www.vigo.no" target="_blank" rel="noopener">vigo.no</a>. <b>Fristen er 1. februar</b> hvis du søker som lærekandidat eller praksisbrevkandidat, eller har behov for særskilt tilrettelegging. Usikker? Spør rådgiveren din.'],
-   ['Søk direkte hos bedriftene','Vigo er ikke nok alene. Send CV og søknad til dem du helst vil til.'],
-   ['Ring eller møt opp','Mange små bedrifter velger den som tar kontakt selv.'],
-   ['Følg opp','Ikke hørt noe på en uke? Ring. Vi minner deg på det.']];
-  $('i_body').innerHTML=`<h2>${L?'Fortsatt på jakt?':'Slik får du læreplass'}</h2><p class="sub">${L?'Det er ikke for sent. Lærekontrakter kan skrives hele året.':'Fire steg.'}</p>`+
+   [T('Søk i Vigo innen 1. mars'),T('Søk på <a>vigo.no</a>. <b>Fristen er 1. februar</b> hvis du søker som lærekandidat eller praksisbrevkandidat, eller har behov for særskilt tilrettelegging. Usikker? Spør rådgiveren din.').replace('<a>','<a href="https://www.vigo.no" target="_blank" rel="noopener">')],
+   [T('Søk direkte hos bedriftene'),T('Vigo er ikke nok alene. Send CV og søknad til dem du helst vil til.')],
+   [T('Ring eller møt opp'),T('Mange små bedrifter velger den som tar kontakt selv.')],
+   [T('Følg opp'),T('Ikke hørt noe på en uke? Ring. Vi minner deg på det.')]];
+  $('i_body').innerHTML=`<h2>${L?T('Fortsatt på jakt?'):T('Slik får du læreplass')}</h2><p class="sub">${L?T('Det er ikke for sent. Lærekontrakter kan skrives hele året.'):T('Fire steg.')}</p>`+
    st.map(([h,b],i)=>`<details class="panel"${i?'':' open'}><summary><h3>${i+1}. ${h}</h3></summary><div class="pbody">${b}</div></details>`).join('')}
 
 // ---------- klasselenke ----------
 let klInit=false;
 function renderKlasse(){if(!klInit){klInit=true;$('k_fy').innerHTML=fylkeOptions(true);
-    $('k_kl').innerHTML='<option value="">Velg klasse</option>'+PROGS.map(p=>`<optgroup label="${esc(p.n)}"><option value="${p.c}">Vg1 ${esc(p.n)}</option>${p.v.filter(v=>!v.c.startsWith('X')).map(v=>`<option value="${v.c}">Vg2 ${esc(v.n)}</option>`).join('')}</optgroup>`).join('');
+    $('k_kl').innerHTML=`<option value="">${T('Velg klasse')}</option>`+PROGS.map(p=>`<optgroup label="${esc(p.n)}"><option value="${p.c}">Vg1 ${esc(p.n)}</option>${p.v.filter(v=>!v.c.startsWith('X')).map(v=>`<option value="${v.c}">Vg2 ${esc(v.n)}</option>`).join('')}</optgroup>`).join('');
     $('k_fy').onchange=$('k_kl').onchange=drawKlasse;if(window.top!==window)$('k_print').classList.add('hidden')}
   drawKlasse()}
 async function drawKlasse(){const kl=$('k_kl').value,fy=$('k_fy').value;$('k_out').classList.toggle('hidden',!kl);if(!kl)return;
   const url='https://laerlingjakt.no/?k='+fy+'-'+kl;$('k_url').textContent=url.replace('https://','');
-  $('k_copy').onclick=async()=>{try{await navigator.clipboard.writeText(url);toast('Lenken er kopiert')}catch(e){toast('Marker lenken og kopier')}};
+  $('k_copy').onclick=async()=>{try{await navigator.clipboard.writeText(url);toast(T('Lenken er kopiert'))}catch(e){toast(T('Marker lenken og kopier'))}};
   let svg='';try{await loadScript('qr.js',()=>!!window.qrcode);const q=qrcode(0,'M');q.addData(url);q.make();svg=q.createSvgTag({cellSize:4,margin:16,scalable:true})}catch(e){}
   if($('k_kl').value!==kl||$('k_fy').value!==fy)return;
   $('k_qr').innerHTML=svg;$('k_qr').classList.toggle('hidden',!svg);$('k_print').disabled=!svg;
   const kn=$('k_kl').selectedOptions[0].textContent,fn=(FYLKER.find(f=>f[0]===fy)||[])[1]||'';
   $('k_print').onclick=()=>{$('plakat').innerHTML=`<h1>Finn læreplassen din</h1><p>${esc(kn)} · ${esc(fn)}</p>${svg}<p>${esc(url.replace('https://',''))}</p>`;document.body.classList.add('pl');window.print();document.body.classList.remove('pl')}}
+$('langbtn').onclick=$('lang_open').onclick=pickLang;$('langname').textContent=$('set_lang').textContent=LANGS.find(l=>l[0]===LC)[1];
+if(LX)$('skrivno').classList.remove('hidden');if(['uk','ru','ar','fa'].includes(LC))$('latin').classList.remove('hidden');
 $('kl_open').onclick=()=>show('klasse');$('kl_foot').onclick=e=>{e.preventDefault();show('klasse')};$('k_back').onclick=()=>goBack('hjem');
 
 // ---------- oppstart ----------
@@ -1820,6 +1884,7 @@ try{initPluss()}catch(e){}
 (()=>{const m=/[?&]k=\d{2}-(\w+)/.exec(location.search);if(!m)return;
   if(!P.fag.length){const v=VG2[m[1]],p=v?v.prog:(PROGS.find(x=>x.c===m[1])||{}).c;P.fylke=FY;if(p){P.prog=p;P.vg2=v?m[1]:''}S.set('profil',P);fillProg();fillVg2()}
   try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}})();
+if(/[?&]lang=/.test(location.search))try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
 if(!P.fag.length&&P.prog){HOMEPROG=P.prog;HOMEV=P.vg2||''}
 (()=>{const h=decodeURIComponent(location.hash.slice(1));if(h&&(SECTIONS.includes(h)||h.startsWith('bedrift/'))&&h!=='detalj')show(h,false);else show('hjem',false)})();
 </script>
@@ -1827,9 +1892,12 @@ if(!P.fag.length&&P.prog){HOMEPROG=P.prog;HOMEV=P.vg2||''}
 <script>
 (function(){
   var fy='03';try{var pp=JSON.parse(localStorage.getItem('lpe_profil')||'null');if(pp&&/^\d{2}$/.test(pp.fylke||''))fy=pp.fylke;var k=/[?&]k=(\d{2})-/.exec(location.search);if(k&&!(pp&&pp.fag&&pp.fag.length))fy=k[1]}catch(e){}
-  var top=document.getElementById('h_top');if(top)top.innerHTML='<p class="meta" style="padding:40px 0">Laster bedrifter …</p>';
-  function start(d){window.__D=d;var s=document.createElement('script');s.textContent=document.getElementById('appjs').textContent;document.body.appendChild(s)}
-  function fail(){if(top)top.innerHTML='<div style="padding:40px 0"><h1 class="hello">Fikk ikke lastet bedriftene</h1><p class="sub">Sjekk nettet og prøv igjen.</p><button class="btn" type="button" onclick="location.reload()">Prøv igjen</button></div>'}
+  var top=document.getElementById('h_top');if(top)top.innerHTML='<p class="meta" style="padding:40px 0">'+(window.__LC==='no'?'Laster bedrifter …':'…')+'</p>';
+  var tr=function(k){return window.__L&&window.__L.s[k]||k};
+  var lang=window.__LC==='no'?Promise.resolve():fetch('lang/'+window.__LC+'.json').then(function(r){return r.ok?r.json():null}).then(function(l){window.__L=l;if(!l)throw 0}).catch(function(){var h=document.documentElement;h.lang='no';h.dir='ltr'});
+  function start(d){return lang.then(function(){run(d)})}
+  function run(d){window.__D=d;var s=document.createElement('script');s.textContent=document.getElementById('appjs').textContent;document.body.appendChild(s)}
+  function fail(){lang.then(function(){document.documentElement.classList.remove('lw');if(top)top.innerHTML='<div style="padding:40px 0"><h1 class="hello">'+tr('Fikk ikke lastet bedriftene')+'</h1><p class="sub">'+tr('Sjekk nettet og prøv igjen.')+'</p><button class="btn" type="button" onclick="location.reload()">'+tr('Prøv igjen')+'</button></div>'})}
   fetch('data/f'+fy+'.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(start).catch(function(){
     if(fy!=='03'){fetch('data/f03.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(start).catch(fail)}else fail()});
 })();
