@@ -227,7 +227,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--muted);fon
   <div id="t_p" class="hidden">
     <div class="cols">
       <form class="form" id="pf" novalidate>
-        <div class="sw"><div class="m"><h3>Vi tar inn lærlinger nå</h3><p class="meta" style="margin:2px 0 0">Gir et merke i søket, og dere vises høyere for søkere i fagene deres.</p></div><label class="tg" aria-label="Vi tar inn lærlinger nå"><input type="checkbox" id="p_open"><span></span></label></div>
+        <div class="sw"><div class="m"><h3>Vi tar inn lærlinger nå</h3><p class="meta" style="margin:2px 0 0">Elever i fagene deres ser et merke, og dere vises før bedrifter som ikke har slått på dette. Gjelder til fristen.</p></div><label class="tg" aria-label="Vi tar inn lærlinger nå"><input type="checkbox" id="p_open"><span></span></label></div>
         <div class="g2">
           <div><label for="p_n">Antall ledige læreplasser</label><input type="number" id="p_n" min="0" max="99"></div>
           <div><label for="p_dl">Søknadsfrist</label><input type="date" id="p_dl"><p class="warnl hidden" id="p_dlw">Fristen har gått ut. Oppdater den, eller slå av «Vi tar inn lærlinger nå».</p></div>
@@ -238,6 +238,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--muted);fon
           <div><label for="p_mail">Søknader sendes til</label><input type="email" id="p_mail"></div>
           <div><label for="p_tlf">Telefon</label><input type="text" id="p_tlf" inputmode="tel"></div>
         </div>
+        <p class="meta" style="margin:0">E-post og telefon vises for elevene i appen.</p>
         <div class="acts"><button class="btn" type="submit" id="p_save">Lagre profilen</button><span class="unsaved hidden" id="p_dirty">Endringer er ikke lagret</span></div>
       </form>
       <div><p class="lbl">Slik ser søkerne profilen deres</p><div class="prev" id="prev"></div></div>
@@ -248,7 +249,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--muted);fon
     <h2>Pakke</h2><p class="sub" style="margin-bottom:18px">Grunnprofilen er gratis for alle godkjente lærebedrifter.</p>
     <div class="plans">
       <div class="plan cur"><h3>Gratis</h3><div class="p">0 kr</div><ul><li>Profil og kontaktinfo</li><li>Merket «Tar inn lærlinger nå»</li><li>Se søkere og statistikk</li></ul><button class="btn ghost" type="button" disabled>Dette har dere</button></div>
-      <div class="plan"><h3>Fremhevet</h3><div class="p">490 kr <span class="meta">/ mnd</span></div><ul><li>Øverst i søket i fagene deres</li><li>Logo og bilder på profilen</li><li>Varsel når nye søkere i området lager profil</li></ul><button class="btn" type="button" id="upg">Bli fremhevet</button></div>
+      <div class="plan"><h3>Fremhevet</h3><div class="p">490 kr <span class="meta">/ mnd</span></div><ul><li>Øverst i søket i fagene deres</li><li>Logo og bilder på profilen</li><li>Varsel når nye søkere i området lager profil</li></ul><button class="btn" type="button" id="upg" disabled>Kommer snart</button></div>
     </div>
   </div>
 </section>
@@ -478,11 +479,13 @@ const norm=o=>JSON.stringify([!!o.open,+o.n||0,o.dl||'',(o.desc||'').trim(),(o.m
 function dirty(){const d=norm(readProf())!==norm(PROF);$('p_dirty').classList.toggle('hidden',!d);return d}
 function drawPrev(){const p=readProf();$('p_dlw').classList.toggle('hidden',!(p.open&&p.dl&&new Date(p.dl+'T23:59')<new Date()));dirty();
   const dl=p.dl?new Date(p.dl+'T12:00').toLocaleDateString('nb-NO',{day:'numeric',month:'long'}):'';
+  const inn=p.open&&!(p.dl&&new Date(p.dl+'T23:59')<new Date());
   $('prev').innerHTML=`<div class="h"><div class="av" style="width:44px;height:44px;font-size:16px">${initials(CO.name.replace(' AS',''))}</div><div><b>${esc(CO.name)}</b><div class="meta">${esc(CO.sted)}</div></div></div>
-  ${p.open?`<span class="badge">Tar inn lærlinger nå${p.n?' · '+p.n+(p.n===1?' plass':' plasser'):''}</span>`:'<span class="meta">Tar ikke inn lærlinger nå</span>'}
-  ${p.open&&dl?`<p class="meta" style="margin:10px 0 0">Søknadsfrist ${dl}</p>`:''}
+  ${inn?`<span class="badge">Tar inn lærlinger nå${p.n?' · '+p.n+(p.n===1?' plass':' plasser'):''}</span>`:'<span class="meta">Tar ikke inn lærlinger nå</span>'}
+  ${inn&&dl?`<p class="meta" style="margin:10px 0 0">Søknadsfrist ${dl}</p>`:''}
   <p style="margin:12px 0;font-size:15px">${esc(p.desc)||'<span class="meta">Ingen beskrivelse ennå.</span>'}</p>
-  <p class="meta" style="margin:0">${esc(p.fag.join(' · '))||'Ingen fag valgt'}</p>`}
+  <p class="meta" style="margin:0">${esc(p.fag.join(' · '))||'Ingen fag valgt'}</p>
+  ${p.tlf||p.mail?`<p class="meta" style="margin:10px 0 0;overflow-wrap:anywhere">${[p.tlf,p.mail].filter(Boolean).map(esc).join('<br>')}</p>`:''}`}
 ['p_open','p_n','p_dl','p_desc','p_mail','p_tlf'].forEach(id=>$(id).addEventListener('input',()=>{$('p_cnt').textContent=$('p_desc').value.length;drawPrev()}));
 $('p_open').addEventListener('change',drawPrev);
 $('p_fag').addEventListener('change',drawPrev);
@@ -495,7 +498,6 @@ $('pf').onsubmit=e=>{e.preventDefault();const p=readProf();
       .then(()=>{PROF=p;renderFunnel();dirty();toast('Profilen er lagret')}).catch(()=>toast('Fikk ikke lagret. Prøv igjen.')).finally(()=>b.disabled=false);return}
   PROF=p;S.set('prof',p);renderFunnel();dirty();toast('Profilen er lagret')};
 addEventListener('beforeunload',e=>{if(!$('v_dash').classList.contains('hidden')&&dirty()){e.preventDefault();e.returnValue=''}});
-$('upg').onclick=()=>toast('Fremhevet kommer snart. Dere bruker gratisprofilen så lenge.');
 
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!$('t_o').classList.contains('hidden'))renderChart()},150)});
 (async()=>{const st=S.get('in',false);
