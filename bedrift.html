@@ -490,7 +490,9 @@ function setSt(a,st,el,quiet){const old=a.st;a.st=st;saveApps();
   const m=el.querySelector('[data-mail]');m.href=mailFor(a);m.textContent=MAILLBL[st]||'Svar på e-post';
   renderKpis();renderFunnel();renderRecent();renderChart();updNew();updChips()}
 function csv(){const rows=[['Navn','Fag','Skole','E-post','Telefon','Søkt','Status']].concat(APPS.map(a=>[a.name,a.fag,a.skole,a.mail,a.tlf,new Date(a.t).toLocaleDateString('nb-NO'),STAT[a.st]]));
-  const s='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n');
+  // Regneark tolker tekst som starter med = + - @ som formler. En apostrof foran gjør at den vises som tekst. Telefonnumre (+47 …) er trygge.
+  const safe=v=>{v=String(v??'');return /^[\s\0]*[=+\-@＝＋－＠]|^[\t\r\n]/.test(v)&&!/^\+[\d ]+$/.test(v)?"'"+v:v};
+  const s='\ufeff'+rows.map(r=>r.map(v=>'"'+safe(v).replace(/"/g,'""')+'"').join(';')).join('\r\n');
   const u=URL.createObjectURL(new Blob([s],{type:'text/csv;charset=utf-8'}));const l=document.createElement('a');l.href=u;l.download='sokere-laerlingjakt.csv';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);toast('Søkerlisten er lastet ned')}
 function updNew(){const n=APPS.filter(a=>a.st==='ny').length;$('newn').textContent=n;$('newn').classList.toggle('hidden',!n)}
 function updChips(build){const cnt={alle:APPS.length};Object.keys(STAT).forEach(k=>cnt[k]=APPS.filter(a=>a.st===k).length);
