@@ -104,3 +104,9 @@ The agents write in English for James. The app itself is in Norwegian first; see
   5. Run `sprak.py`, `build.py`, `test_sprak.py`, and bump the cache name in sw.js.
 - CSS: use logical properties (`margin-inline-start`, `inset-inline-end`), never left/right, because Arabic and Dari are right to left.
 - The translations are written by Claude and have not been read by native speakers. Polish, Ukrainian, Russian, Arabic and Dari were translated back to English with Mozilla's Firefox translation models and compared, 29 December 2026. Somali had no such check. Tigrinya was left out because the quality could not be vouched for.
+
+## Company info for students (29 December 2026)
+- What a company saves in bedrift.html (`company_profiles`) is shown in the student app: badge, places, deadline and description on the company page. A saved email or phone replaces the one from the register everywhere, so applications go to «Søknader sendes til».
+- A company with «Vi tar inn lærlinger nå» on, a deadline that has not passed and a trade the pupil is looking at comes first in the default sorting. It is free and the same for all. It stops at the deadline, and for a company the pupil has already contacted. Other sortings are not affected.
+- The paid plan «Fremhevet» does not exist yet, so its button says «Kommer snart».
+- `test_bedriftsinfo.py` tests this from saving in the dashboard to what the pupil sees, with an imitation of Supabase, or a local PostgREST with `LJ_PGRST` and `LJ_JWT`.
