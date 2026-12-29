@@ -328,7 +328,7 @@ async function sendCode(){busy(true,'Sender …');try{await CB.otp(LMAIL);toStep
 function waitMsg(r){r=r||{};return 'Vi fant '+(r.name||'bedriften')+', men '+LMAIL+' har ikke tilgang ennå. Vi har lagret at du ber om det. '+
   (r.mail?'Bedriften er registrert med '+r.mail+'. Logg inn med den, så kommer du rett inn og kan gi tilgang til kolleger.'
    :r.managed?'Be den som styrer tilgangen hos dere, om å slippe deg inn under «Tilgang».'
-   :'Vi må bekrefte at du jobber der først. Skriv gjerne til kontakt@laerlingjakt.no.')}
+   :'Vi må bekrefte at du jobber der først. Skriv gjerne til laerlingjaktkontakt@gmail.com.')}
 $('lf').onsubmit=async e=>{
   e.preventDefault();
   if(STEP===2){const code=$('l_code').value.replace(/\D/g,'');if(code.length<6){lmsg('Skriv inn hele koden fra e-posten.',1);$('l_code').focus();return}
