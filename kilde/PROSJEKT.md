@@ -34,6 +34,7 @@ Lærlingjakt is a Norwegian web app (PWA) that helps students find and apply for
 - **`build_nat.py`** builds the per-county data files from NLR (nlr.udir.no) and Brreg data. The raw input files are not in the repo; the built data/*.json is.
 - **Tests:**
   - `test_app.py` drives the student app: `python3 kilde/test_app.py .`. Uses the artifact emulator if installed, otherwise plain Chromium. `LJ_ITER=1|2|3` runs one of the three pupils, so they can run at the same time.
+  - `sprak.py` checks that every language file has every text (instant). `test_sprak.py` walks through every screen in all seven languages on phone and PC (about 35 s; `LJ_LANG=pl` for one language).
   - `test_bedrift.py` tests the company dashboard with plain Playwright, using file://.
 - **Deploying:**
   - GitHub: upload the built files at github.com/DebugDack/laerlingjakt/upload/main using James's Chrome. When sw.js changes, bump its cache name; read it in sw.js.
@@ -82,7 +83,7 @@ Note: the old debugdack.github.io address has a different origin, so profiles sa
 ## Agents (set up 28 December 2026)
 Scheduled tasks on claude.ai. All of them write their results to the private **Agent HQ** page, https://claude.ai/artifact/GSQx82RNAMcohssFf6qmkD (slug 7d056f20-43df-46b4-a77a-4de9d474810a), using `kilde/agenter/logg.py`. The board template is `kilde/agenter/tavle.html`.
 - One scheduled task, «Lærlingjakt · Agents», runs every morning at 06:47: bug check (`python3 kilde/sjekk.py`) and TikTok package daily, weekly report and company leads on Mondays, data check on Sundays.
-The agents write in English for James. The app itself stays in Norwegian.
+The agents write in English for James. The app itself is in Norwegian first; see Languages.
 
 ## Simpler student app (29 December 2026)
 - Four tabs: Hjem, Bedrifter, Søknader, Profil. «Alle bedrifter» is reached from Bedrifter → «Alle fag». The welcome box is gone; the front page asks county and programme.
@@ -90,3 +91,16 @@ The agents write in English for James. The app itself stays in Norwegian.
 - «Ring tre»: three companies per working day, stored in `lpe_ring`.
 - After 1 March (`late()`): no countdown to next year. It runs 2 March to 31 August, and all autumn for pupils marked «Ferdig med Vg2».
 - Match percentages are no longer shown, because most companies got the same number. The score still sorts the list.
+
+## Languages (29 December 2026)
+- The student app and personvern.html can be shown in English, Polish, Ukrainian, Russian, Arabic, Dari (code `fa`) and Somali. Norwegian is the default. The pupil picks with the globe at the top or under Innstillinger; `?lang=pl` in a link also works. The choice is stored in `lpe_lang`. The company dashboard is Norwegian only.
+- What the pupil sends to companies (application, PDF, CV) stays Norwegian. Phone scripts show the Norwegian text to say first, then what it means. Trade and programme names keep their official Norwegian name, with the translation beside it.
+- **The Norwegian text is the key.** Files: `kilde/lang/<code>.json`, with `s` (texts), `f` (trade names) and `pv` (privacy page paragraphs in order).
+- **Adding or changing a text:**
+  1. In HTML: write it in Norwegian, it is translated automatically (text, placeholder, title, aria-label). In JS: wrap it, `T('Søk i {x}',{x})`, or `TN('{n} bedrift','{n} bedrifter',n)` for counts. Never glue sentence parts together.
+  2. Company names, phone numbers and other Latin text put into a sentence: `iso(...)`, so Arabic and Dari read in the right order.
+  3. Add the text to all seven files. Counts need every plural form of the language; `sprak.py` says what is missing.
+  4. In personvern.html: put `data-t` on the element and add the paragraph at the same place in every `pv`.
+  5. Run `sprak.py`, `build.py`, `test_sprak.py`, and bump the cache name in sw.js.
+- CSS: use logical properties (`margin-inline-start`, `inset-inline-end`), never left/right, because Arabic and Dari are right to left.
+- The translations are written by Claude and have not been read by native speakers. Polish, Ukrainian, Russian, Arabic and Dari were translated back to English with Mozilla's Firefox translation models and compared, 29 December 2026. Somali had no such check. Tigrinya was left out because the quality could not be vouched for.

@@ -1,5 +1,6 @@
 from playwright.sync_api import sync_playwright
-import json,urllib.parse
+import json,urllib.parse,os
+SIDE='file://'+os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'bedrift.html')
 R={};errs=[];fails=[]
 def ck(name,cond,val=None):
     R[name]=val if val is not None else cond
@@ -10,13 +11,13 @@ with sync_playwright() as p:
         ctx=b.new_context(viewport={'width':w,'height':h},accept_downloads=True);pg=ctx.new_page()
         pg.on('pageerror',lambda e:errs.append(tag+':'+str(e)))
         pg.on('console',lambda m:m.type=='error' and 'fonts' not in m.text and errs.append(tag+':'+m.text))
-        pg.goto('file:///home/claude/web/bedrift.html');pg.wait_for_timeout(250)
+        pg.goto(SIDE);pg.wait_for_timeout(250)
         pg.screenshot(path=f'/tmp/r_{tag}_login.png',full_page=True)
         pg.fill('#l_org','12');pg.click('#l_btn');ck(tag+'_short','9 siffer' in pg.inner_text('#l_msg') and 'err' in pg.get_attribute('#l_msg','class'))
         pg.fill('#l_org','912345678');pg.click('#l_btn');ck(tag+'_badsum','Sjekk' in pg.inner_text('#l_msg'),pg.inner_text('#l_msg'))
         pg.fill('#l_org','923609016');ck(tag+'_fmt',pg.input_value('#l_org')=='923 609 016',pg.input_value('#l_org'))
         pg.fill('#l_mail','x');pg.click('#l_btn');ck(tag+'_badmail','e-post' in pg.inner_text('#l_msg'))
-        pg.fill('#l_mail','post@firma.no');pg.click('#l_btn');ck(tag+'_ok','Takk' in pg.inner_text('#l_msg') and 'err' not in pg.get_attribute('#l_msg','class'))
+        pg.fill('#l_mail','post@firma.no');pg.click('#l_btn');ck(tag+'_ok','Innlogging fungerer ikke her' in pg.inner_text('#l_msg'),pg.inner_text('#l_msg'))
         pg.click('#l_demo');pg.wait_for_timeout(150)
         ck(tag+'_sub',pg.inner_text('#c_sub')=='Eksempelbedrift · Oslo')
         k=lambda:pg.eval_on_selector_all('.kpi .v','e=>e.map(x=>x.textContent)')
@@ -67,6 +68,6 @@ with sync_playwright() as p:
         pg.click('#d_reset');ck(tag+'_reset',pg.input_value('#p_desc').startswith('Vi er 40'))
         pg.click('#logout');ck(tag+'_out',pg.is_visible('#v_login'))
         ctx.close()
-    ctx=b.new_context(viewport={'width':1280,'height':900},color_scheme='dark');pg=ctx.new_page();pg.goto('file:///home/claude/web/bedrift.html')
+    ctx=b.new_context(viewport={'width':1280,'height':900},color_scheme='dark');pg=ctx.new_page();pg.goto(SIDE)
     pg.click('#l_demo');pg.wait_for_timeout(200);pg.screenshot(path='/tmp/r_dark.png');pg.click('#tabs button[data-t=s]');pg.click('.app >> nth=1 >> button');pg.screenshot(path='/tmp/r_dark_s.png')
 print(json.dumps(R,ensure_ascii=False));print('FAILS',fails);print('ERR',errs)

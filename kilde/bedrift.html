@@ -188,7 +188,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--muted);fon
 
 <!-- DASHBOARD -->
 <section id="v_dash" class="hidden">
-  <div class="demo" id="demobar"><span><b>Eksempel.</b> Tallene er oppdiktet. Ekte tall vises når bedriftskontoer åpner.</span><span class="sp"></span><button class="btn ghost sm" type="button" id="d_reset">Nullstill eksempelet</button></div>
+  <div class="demo" id="demobar"><span><b>Eksempel.</b> Tallene er oppdiktet. Logg inn for å se deres egne tall.</span><span class="sp"></span><button class="btn ghost sm" type="button" id="d_reset">Nullstill eksempelet</button></div>
   <div class="top">
     <div class="coid"><div class="av" id="c_av"></div><div><h1 id="c_name"></h1><p class="sub" id="c_sub"></p></div></div>
     <span class="sp"></span>
@@ -240,7 +240,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--muted);fon
         </div>
         <div class="acts"><button class="btn" type="submit" id="p_save">Lagre profilen</button><span class="unsaved hidden" id="p_dirty">Endringer er ikke lagret</span></div>
       </form>
-      <div><p class="lbl">Slik ser søkerne dere</p><div class="prev" id="prev"></div></div>
+      <div><p class="lbl">Slik ser søkerne profilen deres</p><div class="prev" id="prev"></div></div>
     </div>
   </div>
 
@@ -262,7 +262,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--muted);fon
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const S={get(k,d){try{const v=localStorage.getItem('lpb_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('lpb_'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('lpb_'+k)}catch(e){}}};
-try{const t=localStorage.getItem('lpe_theme');const dark=t?JSON.parse(t)==='dark':matchMedia('(prefers-color-scheme: dark)').matches;if(dark)document.documentElement.dataset.theme='dark'}catch(e){}
+try{const t=localStorage.getItem('lpe_theme');const dark=t&&t!=='system'?t.replace(/"/g,'')==='dark':matchMedia('(prefers-color-scheme: dark)').matches;if(dark)document.documentElement.dataset.theme='dark'}catch(e){}
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
 
 /* ---------- eksempeldata (oppdiktet bedrift og søkere) ---------- */
@@ -328,7 +328,7 @@ $('lf').onsubmit=async e=>{
     return}
   const org=$('l_org').value.replace(/\s/g,''),mail=$('l_mail').value.trim().toLowerCase();
   if(!/^\d{9}$/.test(org)){lmsg('Organisasjonsnummeret må være 9 siffer.',1);$('l_org').focus();return}
-  if(!orgOk(org)){lmsg('Det finnes ikke noe organisasjonsnummer som dette. Sjekk sifrene.',1);$('l_org').focus();return}
+  if(!orgOk(org)){lmsg('Dette er ikke et gyldig organisasjonsnummer. Sjekk sifrene.',1);$('l_org').focus();return}
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){lmsg('Skriv inn en gyldig e-postadresse.',1);$('l_mail').focus();return}
   if(!CB){lmsg('Innlogging fungerer ikke her. Gå til laerlingjakt.no/bedrift.html.',1);return}
   LORG=org;LMAIL=mail;sendCode();
@@ -383,7 +383,7 @@ function renderKpis(){
   const prev=APPS.filter(a=>NOW-a.t>30*DAY&&NOW-a.t<=60*DAY).length;
   const diff=PERIOD==='30'&&prev?Math.round((A.length-prev)/prev*100):null;
   const k=[['Profilvisninger',nf(views),'Søkere som åpnet profilen deres',''],
-    ['Søknader via Lærlingjakt',A.length,diff==null?'Henvist fra Lærlingjakt':(diff>=0?'+':'')+diff+' % fra forrige 30 dager',diff>0?'up':''],
+    ['Søknader via Lærlingjakt',A.length,diff==null?'Henvist fra Lærlingjakt':(diff>=0?'+':'')+diff+' % fra de forrige 30 dagene',diff>0?'up':''],
     ['Intervjuer',iv,A.length?Math.round(iv/A.length*100)+' % av søkerne':'–',''],
     ['Ansatt via Lærlingjakt',hired,hired?'Lærlinger dere har fått her':'Merk søkere som Ansatt','']];
   $('kpis').innerHTML=k.map((x,i)=>`<div class="kpi${i===3?' hl':''}"><div class="l">${x[0]}</div><div class="v">${x[1]}</div><div class="d ${x[3]}">${esc(x[2])}</div></div>`).join('');
@@ -395,7 +395,7 @@ function renderChart(){
   let s='';for(let v=0;v<=top;v+=step)s+=`<line x1="${pl}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
   b.forEach((v,i)=>{const x=pl+i*cw+cw*.18,w=cw*.64;
     if(v)s+=`<rect x="${x}" y="${y(v)}" width="${w}" height="${y(0)-y(v)}" rx="${Math.min(4,w/4)}" fill="var(--prim)" opacity="${i===weeks-1?1:.78}"><title>${v} søknader</title></rect>`;
-    const lab=i===weeks-1?'Denne uka':weeks>8&&i%4?'':'Uke '+week(NOW-(weeks-1-i)*7*DAY);
+    const lab=i===weeks-1?'Denne uken':weeks>8&&i%4?'':'Uke '+week(NOW-(weeks-1-i)*7*DAY);
     if(lab){const cx=x+w/2,end=cx+lab.length*3.4>W;s+=`<text x="${end?W-1:cx}" y="${H-8}" text-anchor="${end?'end':'middle'}">${lab}</text>`}});
   el.setAttribute('viewBox',`0 0 ${W} ${H}`);el.innerHTML=s;$('ch_meta').textContent=b.reduce((a,c)=>a+c,0)+' de siste '+weeks+' ukene';
 }
@@ -416,12 +416,12 @@ function renderRecent(){
   $('recent').innerHTML=APPS.slice(0,5).map(a=>`<div class="row click" role="button" tabindex="0" data-id="${a.id}"><span class="pa">${initials(a.name)}</span><div class="m"><b>${esc(a.name)}</b><span class="meta">${esc(a.fag)} · ${dfmt(a.t)}</span></div>${stHtml(a.st)}</div>`).join('');
   $('recent').querySelectorAll('.row').forEach(r=>{const go=()=>{FILT='alle';QS='';$('s_q').value='';OPEN=r.dataset.id;tab('s')};r.onclick=go;r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
 }
-const WHY=['dere jobber med mye av det jeg liker best – å feilsøke og få ting til å virke','jeg har hørt at dere er flinke til å følge opp lærlingene deres','jeg vil jobbe et sted der jeg får være med ut på oppdrag fra første dag','jeg hadde utplassering i en lignende bedrift og vil lære faget skikkelig'];
+const WHY=['dere jobber med mye av det jeg liker best, å feilsøke og få ting til å virke','jeg har hørt at dere er flinke til å følge opp lærlingene deres','jeg vil jobbe et sted der jeg får være med ut på oppdrag fra første dag','jeg hadde utplassering i en lignende bedrift og vil lære faget skikkelig'];
 const ME=['Jeg er pliktoppfyllende, møter presis og lærer fort.','Jeg er praktisk anlagt, liker å jobbe med hendene og gir meg ikke før ting fungerer.','Jeg har lite fravær, jobber godt i team og tar ansvar.'];
 function letter(a){if(real())return a.letter||'(Søkeren skrev ingen søknadstekst.)';const f=a.name.split(' ')[0],i=+a.id.slice(1);return `Hei!\n\nJeg heter ${a.name} og går Vg2 på ${a.skole}. Jeg søker læreplass i ${a.fag.toLowerCase()} hos ${CO.name}, fordi ${WHY[i%WHY.length]}.\n\n${ME[i%ME.length]} CV og karakterer ligger vedlagt.\n\nMed vennlig hilsen\n${f}`}
 function mailFor(a){const f=a.name.split(' ')[0],sig='\n\nMed vennlig hilsen\n'+CO.name;let s='Svar på søknad om læreplass – '+CO.name,b='Hei '+f+'!\n\nTakk for søknaden din om læreplass i '+a.fag.toLowerCase()+'.';
   if(a.st==='intervju'){s='Invitasjon til intervju – '+CO.name;b+=' Vi vil gjerne møte deg til en prat. Passer det for deg [dag] [dato] kl. [tid] hos oss?'}
-  else if(a.st==='avslag'){b+=' Vi fikk mange gode søknader, og har dessverre ikke plass til deg denne gangen. Lykke til videre – du er velkommen til å søke igjen.'}
+  else if(a.st==='avslag'){b+=' Vi fikk mange gode søknader og har dessverre ikke plass til deg denne gangen. Lykke til videre! Du er velkommen til å søke igjen.'}
   else if(a.st==='ansatt'){s='Læreplass hos '+CO.name;b+=' Vi er glade for å kunne tilby deg læreplass hos oss! Vi tar kontakt om kontrakt og oppstart.'}
   else b+=' ';
   return 'mailto:'+encodeURIComponent(a.mail)+'?subject='+encodeURIComponent(s)+'&body='+encodeURIComponent(b+sig)}
@@ -440,7 +440,7 @@ function renderApps(){
     const a=APPS.find(x=>x.id===el.dataset.id);if(on&&a.st==='ny')setSt(a,'lest',el,true)});
   $('apps').querySelectorAll('select[data-st]').forEach(s=>s.onchange=()=>{const a=APPS.find(x=>x.id===s.dataset.st);setSt(a,s.value,s.closest('.app'));
     toast(a.st==='ansatt'?a.name.split(' ')[0]+' er registrert som ansatt via Lærlingjakt':'Status endret til '+STAT[a.st].toLowerCase())});
-  $('apps').querySelectorAll('[data-att]').forEach(b=>b.onclick=()=>toast('Vedlegg kan åpnes når bedriftskontoer er på plass'));
+  $('apps').querySelectorAll('[data-att]').forEach(b=>b.onclick=()=>toast('Vedlegg kan ikke åpnes i eksempelet'));
   if(OPEN){const el=$('apps').querySelector('.app.open');if(el){el.scrollIntoView({block:'center'});const a=APPS.find(x=>x.id===OPEN);if(a&&a.st==='ny')setSt(a,'lest',el,true)}}
 }
 const ICON_DOC='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/></svg>';
@@ -495,7 +495,7 @@ $('pf').onsubmit=e=>{e.preventDefault();const p=readProf();
       .then(()=>{PROF=p;renderFunnel();dirty();toast('Profilen er lagret')}).catch(()=>toast('Fikk ikke lagret. Prøv igjen.')).finally(()=>b.disabled=false);return}
   PROF=p;S.set('prof',p);renderFunnel();dirty();toast('Profilen er lagret')};
 addEventListener('beforeunload',e=>{if(!$('v_dash').classList.contains('hidden')&&dirty()){e.preventDefault();e.returnValue=''}});
-$('upg').onclick=()=>toast('Fremhevet kommer snart – dere står gratis så lenge');
+$('upg').onclick=()=>toast('Fremhevet kommer snart. Dere bruker gratisprofilen så lenge.');
 
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!$('t_o').classList.contains('hidden'))renderChart()},150)});
 (async()=>{const st=S.get('in',false);
