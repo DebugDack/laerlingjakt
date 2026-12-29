@@ -562,6 +562,8 @@ details.panel>summary{padding:20px 2px;min-height:64px}
 .crow .chk2{color:var(--prim);font-weight:700;font-size:15px}
 .opts{display:grid;gap:8px;margin-top:14px}
 .opts .btn{justify-content:flex-start;width:100%}
+.pltag{font-size:11px;font-weight:700;line-height:1;padding:3px 6px;border-radius:6px;background:#b7df74;color:#12301f;margin-left:6px}
+.pllist{margin:10px 0 16px;padding-left:20px;font-size:16px}.pllist li{margin:8px 0}.plprice{font-size:18px;margin:0 0 4px}#pl_form{margin:14px 0}#pl_err{min-height:22px;font-size:14px;margin-top:6px}
 .script{white-space:pre-wrap;font-size:16px;line-height:1.55;margin:12px 0 18px}
 .qrbox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;width:220px;height:220px;margin:22px 0 14px}
 .qrbox svg{width:100%;height:100%;display:block}
@@ -647,7 +649,7 @@ details.panel>summary{padding:20px 2px;min-height:64px}
     <input type="file" id="photofile" accept="image/*" class="hidden">
     <div class="sp"></div>
     <button class="btn link" id="cvcheck" type="button">Sjekk CV-en min</button>
-    <div class="ai" id="cvout"></div>
+    <div class="ai" id="cvout"></div><div id="cvoutai"></div>
   </div></details>
   <div class="sp"></div>
   <div class="row"><button class="btn" id="go" type="button">Vis bedriftene</button><span class="meta" id="saved"></span></div>
@@ -701,7 +703,7 @@ details.panel>summary{padding:20px 2px;min-height:64px}
   <h2>Søk på alle lagrede</h2>
   <p class="sub">Én egen søknad til hver bedrift.</p>
   <div class="checks" id="s_chk"></div>
-  <div class="row"><button class="btn ghost sm" id="s_write" type="button">Skriv alle søknader</button><button class="btn ghost sm hidden" id="s_find" type="button">Finn manglende e-poster med AI</button></div>
+  <div class="row"><button class="btn ghost sm" id="s_write" type="button">Skriv alle søknader</button><button class="btn ghost sm hidden" id="s_find" type="button">Finn manglende e-poster med AI</button><button class="btn sm hidden" id="s_ai" type="button"></button></div>
   <div class="meta" id="s_prog" style="min-height:22px;margin:10px 0 4px"></div>
   <div id="s_rows" style="border-top:1px solid var(--line)"></div>
   <div class="sp"></div>
@@ -760,6 +762,8 @@ details.panel>summary{padding:20px 2px;min-height:64px}
       <div class="seg" id="themeSeg"><button data-th="light" type="button">Lys</button><button data-th="dark" type="button">Mørk</button><button data-th="system" type="button">Auto</button></div></div>
     <div class="setrow"><div class="t"><b>Sikkerhetskopi</b><span class="meta">Flytt profil og søknader til en annen enhet</span></div>
       <div class="row"><button class="btn ghost sm" id="bk_save" type="button">Lagre kopi</button><button class="btn ghost sm" id="bk_load" type="button">Hent kopi</button></div></div>
+    <div class="setrow hidden" id="pl_row"><div class="t"><b>Pluss</b><span class="meta" id="pl_txt"></span></div>
+      <button class="btn ghost sm" id="pl_open" type="button">Se Pluss</button></div>
     <div class="setrow"><div class="t"><b>Er du lærer?</b><span class="meta">Lag én lenke til hele klassen</span></div>
       <button class="btn ghost sm" id="kl_open" type="button">Lag lenke</button></div>
     <div class="setrow"><div class="t"><b>Slett alle data</b><span class="meta">Profil, CV, bilde og søknader på denne enheten</span></div>
@@ -906,6 +910,9 @@ const CLOUD=(()=>{let cl=null;try{cl=window.LJCloud?LJCloud('lj_sb'):null}catch(
         body:{org_no:String(no),company_name:clip(c.name,200),fag:fagFor(c),student_name:clip(P.navn,120),student_email:clip(P.epost,200),student_phone:clip(P.tlf,40),school:clip(P.skole,120),letter:clip(st.letter,8000)}});
         if(Array.isArray(r)&&r[0]&&r[0].id){apps[no]=r[0].id;S.set('cloud',apps)}}catch(e){}},
     outcome(no,o){const id=apps[no];if(!cl||!id)return;cl.rpc('set_outcome',{p_id:id,p_outcome:o},{auth:'anon'}).catch(()=>{})},
+    ready:()=>!!cl,user:()=>!!(cl&&cl.user()),
+    rpc:(fn,a)=>cl.rpc(fn,a||{},{auth:'anon'}),
+    ai:(kind,data,onLine,signal)=>cl.stream('ai',{kind,data},onLine,signal),
     async forget(){if(!cl)return;try{if(cl.user())await cl.rpc('delete_me',{},{timeout:6000})}catch(e){}cl.clear()},
     loadProfiles(){if(!cl||profLoaded)return;profLoaded=true;
       cl.rest('company_profiles?select=org_no,places,deadline&open=eq.true',{auth:false}).then(r=>{(r||[]).forEach(p=>open[p.org_no]=p);if(detailNo)CLOUD.badge(detailNo)}).catch(()=>{})},
@@ -1216,7 +1223,7 @@ function renderDetail(no){
      <div class="meta" id="d_upd" style="margin-top:6px">${st.d?'Sist endret '+fmtDate(st.d):''}</div>
    </div></details>
    <details class="panel ${st.letter?'':'hidden'}" id="d_lcard" open><summary><h3>Søknadsbrev</h3><span class="val" id="d_lstate">${st.letter?'Lagret – du kan redigere fritt':''}</span></summary><div class="pbody">
-    <div class="lhead"><span class="row" style="margin-left:0"><button class="btn ghost sm" id="d_regen" type="button">Skriv ny</button><button class="btn ghost sm" id="d_copy" type="button">Kopier</button></span></div>
+    <div class="lhead"><span class="row" style="margin-left:0">${PL()?'<button class="btn sm" id="d_ai" type="button">Skriv med AI'+plTag()+'</button>':''}<button class="btn ghost sm" id="d_regen" type="button">${PL()?'Ny mal':'Skriv ny'}</button><button class="btn ghost sm" id="d_copy" type="button">Kopier</button></span></div>
     <textarea id="d_letter" class="paper" spellcheck="true" aria-label="Søknadsbrev"></textarea>
     <div class="sendrow">
      <input id="d_mail" type="email" placeholder="Bedriftens e-post" value="${esc(mailNow)}" aria-label="Mottaker">
@@ -1228,13 +1235,14 @@ function renderDetail(no){
    <details class="panel" data-fold="d_prep"><summary><h3>Forbered deg</h3><span class="val">Ringemanus og intervju</span></summary><div class="pbody">
     <p class="meta" style="margin:0 0 12px">Mange bedrifter ansetter den som tar kontakt selv.</p>
     <div class="row"><button class="btn ghost sm" id="d_call" type="button">Ringemanus</button><button class="btn ghost sm" id="d_iv" type="button">Intervjuforberedelse</button></div>
-    <div class="ai" id="d_prep"></div>
+    <div class="ai" id="d_prep"></div><div id="d_prepai"></div>
    </div></details>`;
   initFolds($('d_body'),{d_om:!matchMedia('(max-width:720px)').matches,d_min:!!st.s,d_prep:false});
   $('d_letter').value=st.letter||'';
   $('d_back').onclick=()=>goBack();
   $('d_write').onclick=()=>{$('d_lcard').classList.remove('hidden');$('d_lcard').open=true;$('d_write').textContent='Vis søknaden';if(!$('d_letter').value.trim())genLetter(c,false);$('d_lcard').scrollIntoView({behavior:'smooth',block:'start'})};
-  $('d_regen').onclick=()=>genLetter(c,true);
+  $('d_regen').onclick=()=>genLetter(c,true,false);
+  if($('d_ai'))$('d_ai').onclick=()=>needPluss(()=>genLetter(c,true,true));
   $('d_pick').onclick=()=>{togglePick(c.no);const on=PICK.includes(c.no);$('d_pick').classList.toggle('on',on);$('d_pick').querySelector('span').textContent=on?'Lagret':'Lagre'};
   $('d_share').onclick=async()=>{const txt=[c.name,c.addr,c.tlf?'Tlf: '+c.tlf:'',c.mail?'E-post: '+c.mail:'',c.web?webHref(c.web):''].filter(Boolean).join('\n');
     const url=window.top===window&&/^https:/.test(location.href)?location.href.split('#')[0]+'#bedrift/'+c.no:'';
@@ -1248,8 +1256,8 @@ function renderDetail(no){
   $('d_pdf').onclick=()=>downloadPdf(c);
   $('d_st').onchange=e=>{setStatus(c.no,e.target.value);$('d_stv').textContent=e.target.value?stName(e.target.value):'Ingen status';$('d_upd').textContent='Sist endret '+fmtDate(today())};
   $('d_note').oninput=e=>{setST(c.no,{n:e.target.value,d:today()})};
-  $('d_call').onclick=()=>aiInto($('d_prep'),callPrompt(c),callTemplate(c));
-  $('d_iv').onclick=()=>aiInto($('d_prep'),ivPrompt(c),ivTemplate(c));
+  $('d_call').onclick=()=>aiInto($('d_prep'),callPrompt(c),callTemplate(c),'call',()=>aiData(c),$('d_prepai'));
+  $('d_iv').onclick=()=>aiInto($('d_prep'),ivPrompt(c),ivTemplate(c),'interview',()=>aiData(c),$('d_prepai'));
 }
 
 // ---------- søknadsbrev ----------
@@ -1283,7 +1291,11 @@ ${prof||'- (lite informasjon oppgitt)'}
 BEDRIFT:
 ${co}`}
 let tplN=0;
-function templateLetter(c){const f=fagFor(c);const nm=(P.navn||'').trim()||'[Navnet ditt]';const fag=fagLow(f);const short=shortName(c.name);
+// Husker hvilke brev som er urørte maler, så AI-en aldri skriver over noe eleven har endret.
+const hash=t=>{let h=5381;for(const ch of t)h=(h*33^ch.charCodeAt(0))>>>0;return h};
+const TPL=S.get('tpl',{})||{},isTpl=(no,t)=>TPL[no]===hash(t);
+function templateLetter(c){const t=tplLetter(c);TPL[c.no]=hash(t);S.set('tpl',TPL);return t}
+function tplLetter(c){const f=fagFor(c);const nm=(P.navn||'').trim()||'[Navnet ditt]';const fag=fagLow(f);const short=shortName(c.name);
   const fr=parseInt(P.fravaer,10);const ints=P.int.map(k=>k.replace(/ \(.*\)$/,'').toLowerCase());const big=(c.emp||0)>=100;const prog=vg2Name();
   const where=P.skole?` på ${P.skole.trim()}`:'';
   const statusTxt={vg2:`går ${prog}${where}`,ferdig:`har fullført ${prog}${where}`,voksen:`har bakgrunn fra ${prog}`,annet:`har lyst til å bli lærling`}[P.status||'vg2']||`går ${prog}${where}`;
@@ -1300,9 +1312,14 @@ function templateLetter(c){const f=fagFor(c);const nm=(P.navn||'').trim()||'[Nav
   const end=['Jeg kommer gjerne på intervju eller en prøvedag, så dere kan se hvordan jeg jobber. Takk for at dere leser søknaden min!','Jeg håper å få vise dere hva jeg kan – gjerne på et intervju eller en prøvedag. Ring meg når det passer.'];
   const i=tplN++;
   return `Søknad om læreplass i ${fag}\n\nHei!\n\n${intro[i%3]}\n\n${why[i%2]}\n\n${me.join('\n\n')}\n\n${end[i%2]}\n\nMed vennlig hilsen\n${nm}${P.tlf?'\n'+P.tlf:''}${P.epost?'\n'+P.epost:''}`}
-async function genLetter(c,fresh){
+async function genLetter(c,fresh,ai){
   const box=$('d_letter'),st=$('d_lstate');if(!box)return;
   if(genCtl)genCtl.abort();
+  if(PL()&&(ai===undefined?PLUSS.on:ai)){const old=box.value,ctl=genCtl=new AbortController(),btn=$('d_ai');box.value='';box.readOnly=true;btn.disabled=true;st.innerHTML='<span class="pulse"></span>Skriver…';
+    try{const t=signLetter(await plussAI('letter',aiData(c),x=>{if(detailNo===c.no&&!ctl.signal.aborted)box.value=x},ctl.signal));
+      setST(c.no,{letter:t});if(detailNo===c.no&&box.isConnected){box.value=t;st.textContent='Skrevet med AI – les gjennom før du sender'}}
+    catch(e){if(detailNo===c.no&&box.isConnected&&!ctl.signal.aborted){box.value=old.trim()?old:templateLetter(c);setST(c.no,{letter:box.value});st.textContent=old.trim()?'Uendret':'Her er en mal du kan redigere';aiFail(e)}}
+    finally{box.readOnly=false;btn.disabled=false}return}
   box.value='';st.innerHTML='<span class="pulse"></span>Skriver…';
   const sample=await SAMPLE;
   if(detailNo!==c.no)return;
@@ -1379,8 +1396,53 @@ function sentCount(){return Object.values(ST).filter(x=>DONE.includes(x.s)).leng
 function daysSince(d){if(!d)return 0;const t=new Date(d+'T12:00:00');return isNaN(t)?0:Math.floor((Date.now()-t.getTime())/864e5)}
 function needsFollow(x){return !!x&&x.s==='sendt'&&daysSince(x.d)>=7}
 
+// ---------- Pluss (AI på nettsiden, bak betaling) ----------
+// Tilgangen sjekkes i databasen for hvert kall. PLUSS.on styrer bare hva som vises.
+const PLUSS={on:false,until:''};
+function PL(){return !CL&&CLOUD.ready()}
+const plTag=()=>PLUSS.on?'':'<span class="pltag">Pluss</span>';
+function setPluss(r){const was=PLUSS.on;PLUSS.on=!!(r&&r.active);PLUSS.until=r&&r.until||'';S.set('pluss',PLUSS.on?PLUSS.until:'');drawPluss();
+  if(was!==PLUSS.on){if(PLUSS.on)document.querySelectorAll('.pltag').forEach(x=>x.remove());if(!$('send').classList.contains('hidden'))renderSend()}}
+function drawPluss(){$('pl_row').classList.toggle('hidden',!PL());$('pl_txt').textContent=PLUSS.on?'Aktivt til '+fmtDate(PLUSS.until):'AI som skriver søknadene for deg';$('pl_open').classList.toggle('hidden',PLUSS.on)}
+function initPluss(){if(!PL())return;const u=S.get('pluss','');if(u&&u>=today()){PLUSS.on=true;PLUSS.until=u}drawPluss();
+  if(CLOUD.user())CLOUD.rpc('pluss_status').then(setPluss).catch(()=>{})}
+function needPluss(fn){if(PLUSS.on)fn();else plussSheet(fn)}
+function plussSheet(then){
+  sheet('Lærlingjakt Pluss',`<ul class="pllist"><li>Søknader skrevet av AI, én til hver bedrift</li><li>Ringemanus og intervjuhjelp laget for deg</li><li>Finner e-poster som mangler</li></ul>
+   <p class="plprice"><b>149 kr</b> for hele sesongen</p><p class="meta">Betaling er ikke åpnet ennå. Har du fått en kode, bruker du den her.</p>
+   <form id="pl_form"><label for="pl_code">Kode</label><div class="row" style="flex-wrap:nowrap"><input id="pl_code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24"><button class="btn" type="submit">Bruk</button></div><div class="bad" id="pl_err" role="alert"></div></form>
+   <p class="meta">AI-en får profilen og CV-en din, men ikke navn, telefon eller e-post. <a href="personvern.html">Personvern</a></p><button class="btn ghost" type="button" data-x>Lukk</button>`);
+  $('pl_form').onsubmit=async e=>{e.preventDefault();const k=$('pl_code').value.trim(),b=e.target.querySelector('button'),err=$('pl_err');if(!k){$('pl_code').focus();return}
+    b.disabled=true;err.textContent='';let r=null;try{r=await CLOUD.rpc('pluss_redeem',{p_code:k})}catch(x){}
+    if(!err.isConnected){if(r&&r.active)setPluss(r);return}b.disabled=false;
+    if(r&&r.active){setPluss(r);document.querySelectorAll('.modal').forEach(m=>m.remove());toast('Pluss er på');if(then)then()}
+    else err.textContent=!r?'Fikk ikke sjekket koden. Prøv igjen om litt.':r.why==='brukt'?'Koden er allerede brukt opp.':'Koden stemmer ikke.'}}
+// Navn, telefon, e-post og fødselsnummer tas ut før noe sendes til AI-en.
+function clean(t){t=String(t||'');const n=(P.navn||'').trim();if(n.length>2)t=t.replace(new RegExp(n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s+'),'gi'),'[NAVN]');
+  return t.replace(/[^\s@,;:<>()]+@[^\s@,;:<>()]+\.[a-z]{2,}/gi,'[e-post]').replace(/\b\d{6}[ -]?\d{5}\b/g,'[fjernet]').replace(/(?:(?:\+|00)47[ .-]?)?\b(?:\d{8}|\d{3} \d{2} \d{3}|\d{2} \d{2} \d{2} \d{2})\b/g,'[telefon]')}
+function aiData(c){const fr=parseInt(P.fravaer,10);return {fag:fagLow(fagFor(c)),
+  soker:{skole:P.skole,prog:progName(P.prog),vg2:P.vg2&&VG2[P.vg2]?VG2[P.vg2].n:'',status:STATUSNAME[P.status||'vg2'],forer:{nei:'',snart:'holder på å ta klasse B',B:'har klasse B'}[P.forer||'nei'],fravaer:fr<=5?String(fr):'',
+    fag:P.fag.slice(0,8).map(x=>FAG[x]).join(', '),int:P.int.join(', '),erf:clean(P.erf),om:clean(P.om),cv:clean(P.cv).slice(0,6000)},
+  bedrift:{navn:c.name,sted:c.addr,bransje:c.nace,fag:c.fag.slice(0,12).map(x=>FAG[x]).join(', '),ansatte:c.emp,laerlinger:c.laer,kontor:c.off.map(o=>OFF[o].name).join(', ')}}}
+const fillName=t=>t.replace(/\[NAVN\]/g,()=>(P.navn||'').trim()||'[Navnet ditt]');
+const signLetter=t=>t.trim()+['',(P.navn||'').trim()||'[Navnet ditt]',P.tlf,P.epost].filter((x,i)=>!i||x).join('\n');
+async function plussAI(kind,data,onText,signal){let t='',ok=false;
+  await CLOUD.ai(kind,data,l=>{if(l.t){t+=l.t;if(onText)onText(fillName(t))}if(l.done)ok=true},signal);
+  if(!ok||!t.trim())throw Object.assign(new Error('AI'),{code:'feil'});return fillName(t).trim()}
+function parseList(t){const m=t.match(/\[[\s\S]*\]/);return m?JSON.parse(m[0]):[]}
+function aiFail(e){const k=e&&e.code;if(k==='pluss'){setPluss(null);plussSheet();return}
+  toast(k==='kvote'?'Du har brukt opp AI-hjelpen for sesongen':k==='stopp'?'AI-en er ikke tilgjengelig nå':'AI-en svarte ikke. Prøv igjen.')}
+$('pl_open').onclick=()=>plussSheet();
+
 // ---------- AI-hjelp med maler som reserve ----------
-async function aiInto(el,prompt,fallback){
+async function aiInto(el,prompt,fallback,kind,data,more){
+  if(PL()){const run=async()=>{const id=el._run=(el._run||0)+1;if(more)more.innerHTML='';el.innerHTML='<span class="pulse"></span>Skriver…';
+      try{const t=await plussAI(kind,data(),x=>{if(el._run===id)el.textContent=x});if(el._run===id)el.textContent=t}
+      catch(e){if(el._run===id){el.textContent=fallback;aiFail(e)}}};
+    if(PLUSS.on)return run();
+    el._run=(el._run||0)+1;el.textContent=fallback;
+    if(more){more.innerHTML=`<div class="sp"></div><button class="btn sm" type="button">Lag min egen med AI${plTag()}</button>`;more.firstElementChild.nextElementSibling.onclick=()=>needPluss(run)}
+    return}
   el.textContent='Skriver…';const sample=await SAMPLE;
   if(!sample){el.textContent=fallback;return}
   try{const {text}=await sample(prompt,{onText:({text})=>{el.textContent=text}});el.textContent=text.trim()}
@@ -1466,7 +1528,7 @@ ${P.cv.slice(0,8000)}`,`Sjekkliste for CV-en
 – Førerkort
 – Ferdigheter: verktøy, PC og språk
 – Referanser (lærer eller veileder fra utplassering)
-– Maks én side, med tydelig oppsett`)};
+– Maks én side, med tydelig oppsett`,'cv',()=>({fag:P.fag.map(fagLow).join(' / ').slice(0,120),cv:clean(P.cv).slice(0,8000)}),$('cvoutai'))};
 
 // ---------- innstillinger: backup og sletting ----------
 $('bk_save').onclick=async()=>{try{await saveFile('laerlingjakt-backup.json',JSON.stringify({v:2,P,ST,PICK,photo:PHOTO,cvpdf:CVPDF}),'application/json');toast('Kopi lagret')}catch(e){toast(e&&e.code==='declined'?'Avbrutt':'Klarte ikke lagre kopien')}};
@@ -1477,7 +1539,7 @@ $('bk_file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
     S.set('profil',p);S.set('status',j.ST&&typeof j.ST==='object'?j.ST:{});S.set('pick',Array.isArray(j.PICK)?j.PICK:[]);
     if(photo)S.set('photo',photo);else S.del('photo');if(cvpdf)S.set('cvpdf',cvpdf);else S.del('cvpdf');
     toast('Kopi hentet – laster inn på nytt');setTimeout(()=>{location.hash='';location.reload()},800)}catch(err){toast('Fila er ikke en gyldig kopi')}};
-$('reset').onclick=()=>confirmModal('Slette alle data?','Profil, CV, bilde, søknader og notater på denne enheten slettes. Dette kan ikke angres. Ta gjerne en kopi først.','Slett alt',async()=>{toast('Sletter …');await CLOUD.forget();['profil','status','pick','photo','cvpdf','seen','cloud','ring'].forEach(k=>S.del(k));toast('Alt er slettet');setTimeout(()=>{location.hash='';location.reload()},600)});
+$('reset').onclick=()=>confirmModal('Slette alle data?','Profil, CV, bilde, søknader og notater på denne enheten slettes. Dette kan ikke angres. Ta gjerne en kopi først.'+(PLUSS.on?' Har du Pluss, trenger du koden på nytt etterpå.':''),'Slett alt',async()=>{toast('Sletter …');await CLOUD.forget();['profil','status','pick','photo','cvpdf','seen','cloud','ring','tpl','pluss'].forEach(k=>S.del(k));toast('Alt er slettet');setTimeout(()=>{location.hash='';location.reload()},600)});
 function confirmModal(title,text,okTxt,onOk){const m=document.createElement('div');m.className='modal';
   m.innerHTML=`<div class="card" role="dialog" aria-modal="true"><h2>${esc(title)}</h2><p class="sub">${esc(text)}</p><div class="row"><button class="btn" id="cm_ok" type="button">${esc(okTxt)}</button><button class="btn ghost" id="cm_no" type="button">Avbryt</button></div></div>`;
   document.body.appendChild(m);m.onclick=e=>{if(e.target===m)m.remove()};m.querySelector('#cm_no').onclick=()=>m.remove();m.querySelector('#cm_ok').onclick=()=>{m.remove();onOk()}}
@@ -1494,7 +1556,8 @@ $('top10').onclick=()=>{const picks=cur.filter(x=>x.hit.length&&!DONE.includes((
 const mailOf=c=>((ST[c.no]||{}).mail||c.mail||'').trim();
 const validMail=m=>/^[^\s@,;]+@[^\s@,;]+\.[a-z]{2,}$/i.test(m||'');
 const pickCos=()=>PICK.map(no=>CBY[no]).filter(Boolean);
-async function makeLetter(c){const sample=await SAMPLE;let txt='';
+async function makeLetter(c){if(PL()&&PLUSS.on){try{const t=signLetter(await plussAI('letter',aiData(c)));setST(c.no,{letter:t});return t}catch(e){aiFail(e);const t=templateLetter(c);setST(c.no,{letter:t});return t}}
+  const sample=await SAMPLE;let txt='';
   if(sample){try{txt=(await sample(letterPrompt(c))).text.trim()}catch(e){txt=(e&&e.text)||''}}
   if(!txt)txt=templateLetter(c);setST(c.no,{letter:txt});return txt}
 $('i_back').onclick=()=>goBack('hjem');
@@ -1521,7 +1584,8 @@ function renderSend(){
 async function setupSendActions(){
   const [mcp,sample]=await Promise.all([MCP,SAMPLE]);
   if($('send').classList.contains('hidden'))return;
-  $('s_find').classList.toggle('hidden',!sample||!pickCos().some(c=>!validMail(mailOf(c))));
+  $('s_find').classList.toggle('hidden',!(sample||PL())||!pickCos().some(c=>!validMail(mailOf(c))));
+  $('s_ai').classList.toggle('hidden',!PL()||PLUSS.on);if(PL()){$('s_ai').innerHTML='Skriv alle med AI'+plTag();$('s_find').innerHTML='Finn manglende e-poster med AI'+plTag()}
   if(mcp){
     $('s_actions').innerHTML='<button class="btn" id="s_gmail" type="button">Send alle via Gmail</button><button class="btn ghost" id="s_draft" type="button">Lag utkast i Gmail</button><button class="btn ghost" id="s_one" type="button">Send én og én</button>';
     $('s_gmail').onclick=()=>confirmBulk('send');$('s_draft').onclick=()=>confirmBulk('draft');$('s_one').onclick=()=>oneByOne(0);
@@ -1531,19 +1595,22 @@ async function setupSendActions(){
     $('s_note').textContent='Én og én: PDF-en (søknad + CV) lastes ned, og e-posten åpnes ferdig utfylt. Legg ved PDF-en og trykk send. Tar under et minutt per bedrift.';
   }
 }
-$('s_write').onclick=async()=>{const cos=pickCos();const btn=$('s_write');btn.disabled=true;
-  try{for(let i=0;i<cos.length;i++){const c=cos[i];if((ST[c.no]||{}).letter)continue;$('s_prog').textContent=`Skriver ${i+1} av ${cos.length}: ${c.name}`;await makeLetter(c);const l=document.querySelector(`[data-lst="${c.no}"]`);if(l)l.textContent='Søknad klar'}
-  $('s_prog').textContent='Alle søknadene er skrevet. Trykk på et navn for å lese og redigere.'}finally{btn.disabled=false}};
-$('s_find').onclick=async()=>{const sample=await SAMPLE;if(!sample)return;const miss=pickCos().filter(c=>!validMail(mailOf(c)));
+$('s_ai').onclick=()=>needPluss(()=>writeAll(true));
+$('s_write').onclick=()=>writeAll(PL()&&PLUSS.on);
+async function writeAll(all){const cos=pickCos();const btn=$('s_write');btn.disabled=true;
+  try{for(let i=0;i<cos.length;i++){const c=cos[i];const x=ST[c.no]||{};if(x.letter&&(!all||DONE.includes(x.s)||!isTpl(c.no,x.letter)))continue;$('s_prog').textContent=`Skriver ${i+1} av ${cos.length}: ${c.name}`;await makeLetter(c);const l=document.querySelector(`[data-lst="${c.no}"]`);if(l)l.textContent='Søknad klar'}
+  $('s_prog').textContent='Alle søknadene er skrevet. Trykk på et navn for å lese og redigere.'}finally{btn.disabled=false}}
+$('s_find').onclick=()=>PL()?needPluss(findMails):findMails();
+async function findMails(){const sample=PL()?null:await SAMPLE;if(!sample&&!PL())return;const miss=pickCos().filter(c=>!validMail(mailOf(c)));
   if(!miss.length){toast('Alle har e-post');return}const btn=$('s_find');btn.disabled=true;$('s_prog').textContent='Leter etter e-poster… (kan ta et minutt)';
   try{for(let i=0;i<miss.length;i+=8){const part=miss.slice(i,i+8);
-    try{const res=await sample.json(`Finn offentlig e-postadresse som disse norske bedriftene bruker for henvendelser/jobbsøknader (f.eks. post@, firmapost@, info@, jobb@ eller en kontaktperson for lærlinger). Bruk bare adresser du faktisk finner på en nettside (helst bedriftens egen). Ikke gjett eller konstruer adresser. Finner du ingen, bruk null.
+    try{const res=!sample?parseList(await plussAI('mail',{liste:part.map(c=>({no:c.no,navn:c.name,sted:c.addr,web:c.web}))})):await sample.json(`Finn offentlig e-postadresse som disse norske bedriftene bruker for henvendelser/jobbsøknader (f.eks. post@, firmapost@, info@, jobb@ eller en kontaktperson for lærlinger). Bruk bare adresser du faktisk finner på en nettside (helst bedriftens egen). Ikke gjett eller konstruer adresser. Finner du ingen, bruk null.
 Svar KUN med en JSON-liste: [{"orgnr":"...","email":"...eller null","url":"https://kilden"}]
 
 ${part.map(c=>`- orgnr ${c.no}: ${c.name}, ${c.addr}${c.web?', nettside '+c.web:''}`).join('\n')}`,{webSearch:true});
       (Array.isArray(res)?res:[]).forEach(r=>{const no=String(r&&r.orgnr||'').replace(/\D/g,'');const m=String(r&&r.email||'').trim();if(PICK.includes(no)&&validMail(m)&&!(ST[no]||{}).mail)setST(no,{mail:m,mailSrc:/^https:\/\//.test(r.url||'')?r.url:'ai'})})}
-    catch(e){if(e&&(e.code==='not_granted'||e.code==='rate_limited'))break}}}finally{btn.disabled=false}
-  const found=pickCos().filter(c=>validMail(mailOf(c))).length;renderSend();$('s_prog').textContent=`${found} av ${PICK.length} har e-post. Sjekk de AI fant, og fyll inn resten.`};
+    catch(e){if(!sample){aiFail(e);break}if(e&&(e.code==='not_granted'||e.code==='rate_limited'))break}}}finally{btn.disabled=false}
+  const found=pickCos().filter(c=>validMail(mailOf(c))).length;renderSend();$('s_prog').textContent=`${found} av ${PICK.length} har e-post. Sjekk de AI fant, og fyll inn resten.`}
 function confirmBulk(mode){
   const cos=pickCos();const ready=cos.filter(c=>validMail(mailOf(c))&&!DONE.includes((ST[c.no]||{}).s));
   const noMail=cos.filter(c=>!validMail(mailOf(c))).length;
@@ -1741,6 +1808,7 @@ if(DEMO_ON){try{const c=document.createElement('canvas');c.width=300;c.height=37
 if(S.get('demo_done',null)&&P.navn==='Test Testesen'){const n=document.createElement('div');n.className='note';n.style.marginBottom='14px';
   n.innerHTML='Dette er <b>oppdiktet testdata</b>. Slett den under Innstillinger → «Slett alt».';$('profil').insertBefore(n,$('profil').children[2])}
 try{CLOUD.loadProfiles()}catch(e){}
+try{initPluss()}catch(e){}
 // klasselenke: ?k=<fylke>-<Vg1- eller Vg2-kode>. Endrer aldri fag eleven allerede har valgt.
 (()=>{const m=/[?&]k=\d{2}-(\w+)/.exec(location.search);if(!m)return;
   if(!P.fag.length){const v=VG2[m[1]],p=v?v.prog:(PROGS.find(x=>x.c===m[1])||{}).c;P.fylke=FY;if(p){P.prog=p;P.vg2=v?m[1]:''}S.set('profil',P);fillProg();fillVg2()}

@@ -46,6 +46,14 @@
       rpc:async function(fn,args,o){o=Object.assign({},o||{},{method:'POST',body:args||{}});
         if(o.auth!==false)o.token=await token(o.auth==='anon');
         return raw('/rest/v1/rpc/'+fn,o)},
+      // Edge-funksjon som svarer med én JSON-linje om gangen
+      stream:async function(fn,body,onLine,signal){var t=await token(true);
+        var r=await fetch(U+'/functions/v1/'+fn,{method:'POST',signal:signal,headers:{apikey:K,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(body)});
+        if(!r.ok){var d=null;try{d=await r.json()}catch(e){}var err=new Error('HTTP '+r.status);err.status=r.status;err.code=d&&d.code;throw err}
+        var rd=r.body.getReader(),dec=new TextDecoder(),buf='';
+        for(;;){var x=await rd.read();buf+=x.done?dec.decode():dec.decode(x.value,{stream:true});
+          var l=buf.split('\n');buf=l.pop();l.forEach(function(y){if(y.trim())onLine(JSON.parse(y))});
+          if(x.done)break}},
       otp:function(email){return raw('/auth/v1/otp',{method:'POST',body:{email:email,create_user:true}})},
       verify:async function(email,code){var d=await raw('/auth/v1/verify',{method:'POST',body:{type:'email',email:email,token:code}});return setSession(d)},
       signOut:async function(){var t=S&&S.a;S=null;save();if(t){try{await raw('/auth/v1/logout',{method:'POST',token:t})}catch(e){}}},
