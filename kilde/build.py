@@ -15,7 +15,19 @@ pwa='''<link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Lærlingjakt">
 '''
-w=b.replace('__DEMO__','false').replace('<!--PWA-->\n',pwa).replace('</body>',"<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>\n</body>")
+DEL='''<meta property="og:type" content="website">
+<meta property="og:site_name" content="Lærlingjakt">
+<meta property="og:locale" content="nb_NO">
+<meta property="og:url" content="https://laerlingjakt.no/">
+<meta property="og:title" content="Finn læreplassen din">
+<meta property="og:description" content="Alle godkjente lærebedrifter i Norge. Gratis. Ingen innlogging.">
+<meta property="og:image" content="https://laerlingjakt.no/deling.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+'''
+art=art.replace('<!--DEL-->\n','')
+w=b.replace('__DEMO__','false').replace('<!--DEL-->\n',DEL).replace('<!--PWA-->\n',pwa).replace('</body>',"<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>\n</body>")
 open(os.path.join(ROOT,'index.html'),'w',encoding='utf8').write(w)
 FILES=[f for f in ('bedrift.html','sb.js','personvern.html','qr.js','statistikk.html') if os.path.exists(os.path.join(K,f))]
 for f in FILES: shutil.copy(os.path.join(K,f),os.path.join(ROOT,f))

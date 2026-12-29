@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff" id="themeColor">
 <!--PWA-->
+<!--DEL-->
 <title>Lærlingjakt – finn læreplass</title>
 <meta name="description" content="Finn og søk læreplass i hele Norge – alle lærefag, alle godkjente lærebedrifter.">
 <script>
@@ -14,7 +15,9 @@ var dark=t==='dark'||(t==='system'&&window.matchMedia&&matchMedia('(prefers-colo
 document.documentElement.setAttribute('data-theme',dark?'dark':'light');
 var l='no';try{var q=/[?&]lang=(\w+)/.exec(location.search);if(q)localStorage.setItem('lpe_lang',q[1]);l=localStorage.getItem('lpe_lang')||'no'}catch(e){}
 if(['en','pl','uk','ru','ar','fa','so'].indexOf(l)<0)l='no';window.__LC=l;
-if(l!=='no'){var h=document.documentElement;h.lang=l;h.dir=l==='ar'||l==='fa'?'rtl':'ltr';h.classList.add('lw')}})();
+if(l!=='no'){var h=document.documentElement;h.lang=l;h.dir=l==='ar'||l==='fa'?'rtl':'ltr';h.classList.add('lw')}
+var fy='03';try{var pp=JSON.parse(localStorage.getItem('lpe_profil')||'null');if(pp&&/^\d{2}$/.test(pp.fylke||''))fy=pp.fylke;var k=/[?&]k=(\d{2})-/.exec(location.search);if(k&&!(pp&&pp.fag&&pp.fag.length))fy=k[1]}catch(e){}
+window.__FY=fy;window.__DP=fetch('data/f'+fy+'.json').then(function(r){if(!r.ok)throw 0;return r.json()});window.__DP.catch(function(){})})();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -601,6 +604,13 @@ html:not([lang=no]) h1,html:not([lang=no]) h2{overflow-wrap:break-word}
 [dir=rtl] .co h4,[dir=rtl] .co .why,[dir=rtl] .crow .w b,[dir=rtl] .dcard h2,[dir=rtl] .dcard h2+.meta,[dir=rtl] .srow .n,[dir=rtl] .r .n,[dir=rtl] .hcard b,[dir=rtl] .klurl,[dir=rtl] input[type=email],[dir=rtl] input[inputmode=tel],[dir=rtl] input[inputmode=numeric]{direction:ltr;text-align:right}
 [dir=rtl] .r .n,[dir=rtl] .ti .n{unicode-bidi:isolate}[dir=rtl] .ti .n{direction:ltr;display:inline-block;text-align:right}
 [dir=rtl] .hello,[dir=rtl] h2,[dir=rtl] h3,[dir=rtl] .logo{letter-spacing:0}
+
+/* ===== finpuss ===== */
+nav.tabbar,.actbar{background:var(--bg)!important}
+details.panel[open]>summary .val{display:none}
+details.panel[open]>summary::after{margin-inline-start:auto}
+@media (hover:none){.flist button:hover,.r:hover .n,.co:hover h4,.step:hover span:first-child,.ti .n:hover{text-decoration:none}}
+.flist .more{justify-content:center;color:var(--link);font-weight:600}
 </style>
 </head>
 <body>
@@ -824,7 +834,8 @@ const fillT=(s,v)=>v?s.replace(/\{(\w+)\}/g,(m,k)=>k in v?v[k]:m):s;
 function lookT(k){if(!LX)return null;const x=LX.s[k];if(x==null){MISSING.add(k);return null}return x}
 const T=(k,v)=>fillT(lookT(k)??k,v);
 const PLR=LX?new Intl.PluralRules(LC):null;
-function TN(one,many,n,v){v={n,...v};const x=lookT(many);if(x==null)return fillT(n===1?one:many,v);return fillT(typeof x==='string'?x:x[PLR.select(n)]??x.other,v)}
+const tall=n=>n>=1000?String(n).replace(/\B(?=(\d{3})+$)/g,'\u00a0'):n;
+function TN(one,many,n,v){v={n:tall(n),...v};const x=lookT(many);if(x==null)return fillT(n===1?one:many,v);return fillT(typeof x==='string'?x:x[PLR.select(n)]??x.other,v)}
 const iso=s=>RTL?'\u2068'+s+'\u2069':s;
 const gloss=n=>LX&&LX.f[n]||'';
 const withGloss=n=>gloss(n)?iso(n)+' – '+iso(gloss(n)):n;
@@ -840,7 +851,7 @@ function setLang(c){try{localStorage.setItem('lpe_lang',c)}catch(e){}location.re
 function pickLang(){const m=sheet('Språk · Language',`<div class="langs">${LANGS.map(([c,n])=>`<button class="btn ghost${c===LC?' on':''}" type="button" data-l="${c}" lang="${c==='no'?'nb':c}">${n}</button>`).join('')}</div>`);
   m.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>b.dataset.l===LC?m.remove():setLang(b.dataset.l))}
 const FY=D.fy||'03',FYN=D.fyn||'Oslo',FYLKER=D.fylker||[];
-const titleCase=s=>String(s||'').toLowerCase().replace(/(^|[\s-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
+const titleCase=s=>String(s||'').toLowerCase().replace(/(^|[\s-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()).replace(/ (I|På|Og) /g,m=>m.toLowerCase());
 const shortAddr=a=>String(a||'').replace(/,?\s*(\d{4})\s+(.+)$/,(m,z,p)=>', '+titleCase(p)).replace(/^,\s*/,'');
 function fylkeOptions(plain){return FYLKER.slice().sort((a,b)=>a[1].localeCompare(b[1],'no')).map(f=>`<option value="${f[0]}" ${f[0]===FY?'selected':''}>${f[1]}${plain?'':' ('+f[2]+')'}</option>`).join('')}
 function setFylke(v){if(!v||v===FY)return;P.fylke=v;try{localStorage.setItem('lpe_profil',JSON.stringify(P))}catch(e){}location.hash='';location.reload()}
@@ -852,7 +863,16 @@ const fagLow=f=>(FAG[f]||'').charAt(0).toLowerCase()+(FAG[f]||'').slice(1);
 const VG2={};PROGS.forEach(p=>p.v.forEach(v=>{VG2[v.c]={...v,prog:p.c}}));
 const progFags=pc=>{const p=PROGS.find(x=>x.c===pc);return p?[...new Set(p.v.flatMap(v=>v.f))]:[]};
 const progName=pc=>(PROGS.find(x=>x.c===pc)||{}).n||'';
-const OFF=D.off.map(o=>({name:o[0],short:o[1],no:o[2],mail:o[3],tlf:o[4],web:o[5],addr:o[6],n:o[7]}));
+// Registeret gir navn som «Hgn Elektro As». Her rettes forkortelser og småord til vanlig skrivemåte.
+const NOCAP=new Set(['St','Th','Br','Kr','Chr','Dr','Mr','Mrs','Jr','Sr','Hr','Fr','Frk','Gt','Nr','Ltd']);
+const STORE=new Set(['Naf','Iss','Obos','Ikm','Asko','Abb','Ntnu','Iks','Ikt','Nuf','Nav','Hvac','Gki']);
+// Ingen lookbehind: eldre iPhoner (før iOS 16.4) tåler det ikke, og da starter ikke appen.
+const pentNavn=s=>String(s||'').replace(/[\p{L}\d'’]+/gu,w=>w==='Gmbh'?'GmbH':STORE.has(w)||(/^[B-DF-HJ-NP-TV-XZ][b-df-hj-np-tv-xz]{1,3}\d*$/.test(w)&&!NOCAP.has(w))?w.toUpperCase():w)
+  .replace(/^As (?=\S)/,'AS ').replace(/ As(?= avd |$)/g,' AS').replace(/ (Da|Ans)(?= avd |$)/g,w=>w.toUpperCase())
+  .replace(/^Af (?=\S)/,'AF ').replace(/\bBane Nor\b/g,'Bane NOR').replace(/^Tine SA/,'TINE SA');
+const pentKontor=s=>pentNavn(String(s||'').replace(/ As Avd /g,' As avd ')).replace(/ (Og|I|For|På|Av)(?= )/g,w=>w.toLowerCase()).replace(/ Sa$/,' SA');
+const pentTlf=t=>{const s=String(t||''),d=s.replace(/\D/g,'');if(s.includes('+'))return s;return d.length===5?d:d.length===8&&d[0]==='5'?d.replace(/(..)(?=.)/g,'$1 '):s};
+const OFF=D.off.map(o=>({name:pentKontor(o[0]),short:pentKontor(o[1]),no:o[2],mail:o[3],tlf:pentTlf(o[4]),web:o[5],addr:o[6],n:o[7]}));
 const INTERESTS={
   'Små bedrifter (tett oppfølging)':{small:true},
   'Store bedrifter / konsern':{big:true},
@@ -869,7 +889,7 @@ const INTERESTS={
   'Natur og dyr':{w:/gartner|park|skog|landbruk|dyr|hage|golf|idrett/i}
 };
 const CVKW=[['barn','Helse og omsorg'],['eldre','Helse og omsorg'],['omsorg','Helse og omsorg'],['kunde','Handel og kundeservice'],['butikk','Handel og kundeservice'],['salg','Handel og kundeservice'],['kafé','Mat og servering'],['kafe','Mat og servering'],['kokk','Mat og servering'],['servering','Mat og servering'],['bilverksted','Bil og transport'],['verksted','Bil og transport'],['lager','Bil og transport'],['data','IT og media'],['nettverk','IT og media'],['video','IT og media'],['design','Kreativt og design'],['bygg','Bygg og anlegg'],['snekker','Bygg og anlegg'],['tømrer','Bygg og anlegg'],['elektr','Teknologi og industri'],['sveis','Teknologi og industri'],['industri','Teknologi og industri'],['dyr','Natur og dyr'],['hage','Natur og dyr'],['gartner','Natur og dyr']];
-const C=D.co.map(r=>({no:r[0],name:r[1],fag:r[2],addr:r[3],zip:r[4],tlf:r[5],mail:r[6],msrc:r[7],web:r[8],emp:r[9],laer:String(r[10]||'').replace(' til ','–'),off:r[11],self:r[12],nace:r[13]||''}));
+const C=D.co.map(r=>({no:r[0],name:pentNavn(r[1]),fag:r[2],addr:r[3],zip:r[4],tlf:pentTlf(r[5]),mail:r[6],msrc:r[7],web:r[8],emp:r[9],laer:String(r[10]||'').replace(' til ','–'),off:r[11],self:r[12],nace:r[13]||''}));
 const CBY={};C.forEach(c=>{c.laerN=c.laer==='1–3'?2:(parseInt(c.laer,10)||0);c.fagTxt=c.fag.map(f=>FAG[f]).join(' ');c.search=(c.name+' '+c.addr+' '+c.no+' '+c.nace+' '+c.fagTxt).toLowerCase();CBY[c.no]=c});
 const DONE=['sendt','ringt','intervju','ja','nei'];
 const STATUS=[['','Ingen status'],['skal','Skal søke'],['sendt','Søknad sendt'],['ringt','Ringt / møtt opp'],['intervju','Intervju'],['ja','Fått plass'],['nei','Avslag']];
@@ -1736,9 +1756,10 @@ function renderHome(){
     }else{
       const v=HOMEV&&VG2[HOMEV];const fs=(v?v.f.filter(f=>FAG[f]):progFags(HOMEPROG)).slice().sort((a,b)=>FAGN[b]-FAGN[a]);
       top.innerHTML=`<button class="back" type="button" id="h_back">${T('Tilbake')}</button><h1 class="hello">${T('Hvilket fag?')}</h1><p class="sub" style="margin:0">${esc(v?v.n:PSHORT[HOMEPROG]||progName(HOMEPROG))} · ${esc(FYN)}</p>
-        <div class="flist">${fs.map(f=>`<button type="button" data-f="${f}"><span>${esc(FAG[f])}${glHtml(FAG[f])}</span><small>${TN('{n} bedrift','{n} bedrifter',FAGN[f])}</small><span class="chev">›</span></button>`).join('')}</div>
+        <div class="flist">${fs.map((f,i)=>`<button type="button"${i>=8&&fs.length>10?' class="hidden"':''} data-f="${f}"><span>${esc(FAG[f])}${glHtml(FAG[f])}</span><small>${TN('{n} bedrift','{n} bedrifter',FAGN[f])}</small><span class="chev">›</span></button>`).join('')}${fs.length>10?`<button type="button" class="more" id="h_more">${T('Vis flere')}</button>`:''}</div>
         <button class="btn ghost anyfag" type="button" id="h_any">${T('Vet ikke ennå, vis alle')}</button>`;
       $('h_back').onclick=()=>{HOMEPROG=HOMEV='';renderHome();window.scrollTo(0,0)};
+      if($('h_more'))$('h_more').onclick=()=>{const h=[...top.querySelectorAll('.flist .hidden')];h.forEach(b=>b.classList.remove('hidden'));$('h_more').remove();h[0].focus({preventScroll:true})};
       const go=l=>chooseFag(HOMEPROG,HOMEV,l);
       top.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>go([b.dataset.f]));$('h_any').onclick=()=>go(fs);
     }
@@ -1839,14 +1860,14 @@ if(!P.fag.length&&P.prog){HOMEPROG=P.prog;HOMEV=P.vg2||''}
 <script src="sb.js"></script>
 <script>
 (function(){
-  var fy='03';try{var pp=JSON.parse(localStorage.getItem('lpe_profil')||'null');if(pp&&/^\d{2}$/.test(pp.fylke||''))fy=pp.fylke;var k=/[?&]k=(\d{2})-/.exec(location.search);if(k&&!(pp&&pp.fag&&pp.fag.length))fy=k[1]}catch(e){}
+  var fy=window.__FY;
   var top=document.getElementById('h_top');if(top)top.innerHTML='<p class="meta" style="padding:40px 0">'+(window.__LC==='no'?'Laster bedrifter …':'…')+'</p>';
   var tr=function(k){return window.__L&&window.__L.s[k]||k};
   var lang=window.__LC==='no'?Promise.resolve():fetch('lang/'+window.__LC+'.json').then(function(r){return r.ok?r.json():null}).then(function(l){window.__L=l;if(!l)throw 0}).catch(function(){var h=document.documentElement;h.lang='no';h.dir='ltr'});
   function start(d){return lang.then(function(){run(d)})}
   function run(d){window.__D=d;var s=document.createElement('script');s.textContent=document.getElementById('appjs').textContent;document.body.appendChild(s)}
   function fail(){lang.then(function(){document.documentElement.classList.remove('lw');if(top)top.innerHTML='<div style="padding:40px 0"><h1 class="hello">'+tr('Fikk ikke lastet bedriftene')+'</h1><p class="sub">'+tr('Sjekk nettet og prøv igjen.')+'</p><button class="btn" type="button" onclick="location.reload()">'+tr('Prøv igjen')+'</button></div>'})}
-  fetch('data/f'+fy+'.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(start).catch(function(){
+  window.__DP.then(start).catch(function(){
     if(fy!=='03'){fetch('data/f03.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(start).catch(fail)}else fail()});
 })();
 </script>
