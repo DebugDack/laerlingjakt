@@ -6,7 +6,7 @@ K=os.path.dirname(os.path.abspath(__file__));ROOT=os.path.dirname(K)
 OUT=sys.argv[1] if len(sys.argv)>1 else '/tmp/laerlingjakt-art'
 rd=lambda n:open(os.path.join(K,n),encoding='utf8').read()
 b=rd('app.html').replace('__LOGO__',rd('logo.svg.txt')).replace('__DATE__',rd('date.txt').strip())
-art=b.replace('<!--PWA-->\n','')
+art=b.replace('<!--PWA-->\n','<meta name="claude:search" content="Norwegian app for finding an apprenticeship (læreplass) in Norway. A student picks county and trade, sees approved companies, calls or applies, and keeps track of applications. Calm green and white design with four tabs.">\n')
 pwa='''<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
