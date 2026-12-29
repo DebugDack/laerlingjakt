@@ -534,6 +534,43 @@ details.panel>summary{padding:20px 2px;min-height:64px}
   .actbar{margin:0}
   .dcard h2{font-size:25px}
 }
+/* enklere forside */
+.hstart{text-align:left;padding:0}
+.hstart .fysel{margin:18px 0 0}
+.hstart .fysel select{min-height:50px;font-weight:600}
+.lblq{font-weight:700;font-size:17px;margin:22px 0 10px}
+.ptiles{margin-top:0;border:0;gap:10px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.ptile,[data-theme=dark] .ptile{flex-direction:row;align-items:center;gap:12px;min-height:64px;padding:12px 14px;border:1px solid var(--line);border-radius:12px}
+.ptile .pic,.ptile .pic svg{margin:0;width:24px;height:24px}
+.ptile b{font-size:15.5px;min-width:0;overflow-wrap:anywhere}
+@media (max-width:720px){.hstart .fysel{max-width:none}}
+.anyfag{width:100%;margin-top:12px}
+.free{color:var(--muted);font-size:15px;margin:16px 0 0;text-align:center}
+.hcta{width:100%;max-width:420px;min-height:56px;font-size:17.5px;border-radius:12px;margin-top:18px}
+.frist{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--primSoft);border:0;border-radius:14px;padding:16px 18px;margin:24px 0 0;cursor:pointer;color:var(--text)}
+.frist .d{font-size:30px;font-weight:800;letter-spacing:-1px;color:var(--prim);line-height:1}
+.frist b,.frist small{display:block}.frist small{color:var(--muted);font-size:14.5px}
+.frist .go{margin-left:auto;color:var(--muted);font-size:22px}
+.sec-h{margin:32px 0 10px}
+.crow{display:flex;align-items:center;gap:12px;padding:14px 2px;border-bottom:1px solid var(--line)}
+.sec-h button{padding:12px 0;margin:-12px 0}.bizfoot a,.links.col a{display:inline-block;padding:7px 4px}.links.col{gap:2px}.links.col a{padding-left:0}
+.calls{border-top:1px solid var(--line)}
+.crow .w{min-width:0;flex:1;cursor:pointer;background:none;border:0;padding:0;text-align:left;color:var(--text)}
+.crow .w b{display:block;line-height:1.3;overflow-wrap:anywhere}.crow .w span{color:var(--muted);font-size:14.5px}
+.crow .btn{min-height:44px;min-width:78px}
+.crow.ok b{color:var(--muted);font-weight:600}
+.crow .chk2{color:var(--prim);font-weight:700;font-size:15px}
+.opts{display:grid;gap:8px;margin-top:14px}
+.opts .btn{justify-content:flex-start;width:100%}
+.script{white-space:pre-wrap;font-size:16px;line-height:1.55;margin:12px 0 18px}
+.qrbox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;width:220px;height:220px;margin:22px 0 14px}
+.qrbox svg{width:100%;height:100%;display:block}
+.klurl{font-weight:700;overflow-wrap:anywhere;margin:0 0 14px}
+#plakat{display:none}
+@media print{body.pl{background:#fff!important}body.pl>*{display:none!important}body.pl>#plakat{display:block!important;text-align:center;color:#000;padding-top:12mm}
+ #plakat h1{font-size:44pt;line-height:1.1;margin:0 0 6mm}#plakat p{font-size:20pt;margin:0 0 8mm}#plakat svg{width:110mm;height:110mm}}
+@media (max-width:720px){nav.tabbar{grid-template-columns:repeat(4,1fr)}nav.tabbar button{font-size:13px}.ptiles{grid-template-columns:1fr 1fr;gap:8px}.ptile{padding:10px 12px;gap:10px}.ptile b{font-size:14.5px;line-height:1.2}}
+.bizfoot{display:none}body[data-page=hjem] .bizfoot,body[data-page=innst] .bizfoot{display:block}
 .bizfoot{max-width:1080px;margin:0 auto;padding:8px 20px 96px;color:var(--muted);font-size:14px;text-align:center}.bizfoot a{color:var(--link,var(--prim));font-weight:600}
 </style>
 </head>
@@ -542,8 +579,7 @@ details.panel>summary{padding:20px 2px;min-height:64px}
   <div class="logo" id="logo" title="Til forsiden"><div class="bolt">__LOGO__</div>lærlingjakt</div>
   <nav class="tabs">
     <button data-tab="hjem" class="on">Hjem</button>
-    <button data-tab="treff">Treff</button>
-    <button data-tab="alle">Alle bedrifter</button>
+    <button data-tab="treff">Bedrifter</button>
     <button data-tab="sok">Søknader</button>
     <button data-tab="profil">Profil</button>
   </nav>
@@ -555,26 +591,21 @@ details.panel>summary{padding:20px 2px;min-height:64px}
 <section id="hjem">
   <div id="h_top"></div>
   <div id="h_main">
-    <form class="hsearch" id="h_search" role="search"><input id="h_q" type="search" placeholder="Søk etter bedrift, gate eller bransje" aria-label="Søk"><button class="btn" type="submit">Søk</button></form>
-    <div class="hero"><div id="strip"></div><div class="row"><button class="btn" type="button" id="h_go">Se treffene dine</button><button class="btn ghost" type="button" id="h_saved">Lagret</button></div></div>
-    <div id="h_todo"><div class="sec-h"><h3>Å gjøre</h3></div><div class="todo steps2" id="nextsteps"></div></div>
-    <div class="sec-h"><h3>Anbefalt for deg</h3><button type="button" id="h_all">Se alle</button></div>
-    <div class="hs" id="h_best"></div>
-    <div class="sec-h"><h3>Mer</h3></div>
-    <div class="qgrid" id="h_quick"></div>
+    <button class="frist" type="button" id="strip"></button>
+    <div id="h_todo"><div class="sec-h"><h3>Neste steg</h3></div><div class="todo steps2" id="nextsteps"></div></div>
+    <div id="h_call"></div>
   </div>
 </section>
 
 <section id="profil" class="hidden">
   <h2>Profilen din</h2>
-  <p class="sub">Bare tre ting trengs: hvor du vil jobbe, hvilket fag, og hvordan bedriftene når deg. Resten er valgfritt. Alt lagres bare på denne enheten.</p>
+  <p class="sub">Fag og kontaktinfo er nok for å komme i gang.</p>
   <div class="meter" id="meter"></div>
-  <div class="gotop hidden" id="go_top_row"><button class="btn" id="go_top" type="button">Vis bedriftene som passer</button></div>
   <details class="panel" data-fold="p_fag" id="pn_fag"><summary><h3>1. Hva vil du bli?</h3><span class="val" id="pv_fag"></span></summary><div class="pbody">
     <div class="grid">
       <div><label for="p_fylke">Hvor vil du jobbe?</label><select id="p_fylke"></select></div>
-      <div><label for="p_prog">Hva går du på?</label><select id="p_prog"></select><p class="hint">Usikker? Velg «Vet ikke», så tar vi med alle fag.</p></div>
-      <div><span class="lbl">Hvilket fag?</span><details class="dd" id="dd_fag"><summary></summary><div class="menu" id="p_fag"></div></details><p class="hint">Velg ett eller flere – eller «Vet ikke».</p></div>
+      <div><label for="p_prog">Hva går du på?</label><select id="p_prog"></select></div>
+      <div><span class="lbl">Hvilket fag?</span><details class="dd" id="dd_fag"><summary></summary><div class="menu" id="p_fag"></div></details></div>
     </div>
     <details class="fold" style="margin-top:6px"><summary>Finjuster (valgfritt)</summary>
       <div class="grid" style="margin-top:8px">
@@ -619,25 +650,26 @@ details.panel>summary{padding:20px 2px;min-height:64px}
     <div class="ai" id="cvout"></div>
   </div></details>
   <div class="sp"></div>
-  <div class="row"><button class="btn" id="go" type="button">Vis bedriftene som passer</button><span class="meta" id="saved"></span></div>
+  <div class="row"><button class="btn" id="go" type="button">Vis bedriftene</button><span class="meta" id="saved"></span></div>
+  <p class="hint" style="margin-top:14px">Profilen ligger på denne enheten. Søknader du sender, lagres også hos oss, så bedriften kan se dem. <a href="personvern.html">Personvern</a></p>
 </section>
 
 <!-- TREFF -->
 <section id="treff" class="hidden">
-  <h2>Treff for deg</h2>
+  <h2>Bedrifter</h2>
   <p class="sub" id="t_sub"></p>
   <div class="filters">
-    <input id="f_q" type="search" placeholder="Søk etter bedrift, gate eller bransje">
+    <input id="f_q" type="search" placeholder="Søk etter bedrift" aria-label="Søk">
     <button class="btn ghost" id="f_more" type="button" aria-expanded="false">Filter</button>
   </div>
   <div class="more-filters hidden" id="morebox">
     <div><label for="f_fag">Fag</label><select id="f_fag"></select></div>
-    <div><label for="f_sort">Sorter etter</label><select id="f_sort"><option value="score">Best match</option><option value="laer">Flest lærlinger</option><option value="naer">Nærmest meg</option><option value="navn">Navn A–Å</option></select></div>
+    <div><label for="f_sort">Sorter etter</label><select id="f_sort"><option value="score">Passer best</option><option value="laer">Flest lærlinger</option><option value="naer">Nærmest meg</option><option value="navn">Navn A–Å</option></select></div>
     <div><label for="f_kontor">Opplæringskontor</label><select id="f_kontor"></select></div>
     <div><label for="f_type">Vis</label><select id="f_type"><option value="">Alle bedrifter</option><option value="mail">Har e-post</option><option value="laer">Har lærlinger nå</option><option value="liten">Små (under 30 ansatte)</option><option value="stor">Store (100+ ansatte)</option><option value="nett">Har nettside</option></select></div>
     <label class="chk"><input type="checkbox" id="f_skjul"> Skjul de jeg har kontaktet</label>
   </div>
-  <div class="listhead"><div class="seg" id="f_view"><button data-v="all" class="on" type="button">Alle treff</button><button data-v="saved" type="button">Lagret</button></div></div>
+  <div class="listhead"><div class="seg" id="f_view"><button data-v="all" class="on" type="button">For deg</button><button data-v="saved" type="button">Lagret</button><button data-v="alle" type="button">Alle fag</button></div></div>
   <div class="row" style="justify-content:space-between;margin-top:6px"><span class="meta" id="count"></span><button class="btn link" id="top10" type="button">Lagre de 10 beste</button></div>
   <div class="list" id="list"></div>
   <button class="btn ghost more hidden" id="more" type="button">Vis flere</button>
@@ -646,6 +678,7 @@ details.panel>summary{padding:20px 2px;min-height:64px}
 
 <!-- ALLE -->
 <section id="alle" class="hidden">
+  <button class="back" id="a_back" type="button">Tilbake</button>
   <h2>Alle bedrifter</h2>
   <p class="sub" id="a_sub">Alle godkjente lærebedrifter, i alle fag.</p>
   <div class="filters f4">
@@ -666,7 +699,7 @@ details.panel>summary{padding:20px 2px;min-height:64px}
 <section id="send" class="hidden">
   <button class="back" id="s_back" type="button">Tilbake</button>
   <h2>Søk på alle lagrede</h2>
-  <p class="sub">Én tilpasset søknad til hver bedrift, med søknadsbrev og CV som PDF.</p>
+  <p class="sub">Én egen søknad til hver bedrift.</p>
   <div class="checks" id="s_chk"></div>
   <div class="row"><button class="btn ghost sm" id="s_write" type="button">Skriv alle søknader</button><button class="btn ghost sm hidden" id="s_find" type="button">Finn manglende e-poster med AI</button></div>
   <div class="meta" id="s_prog" style="min-height:22px;margin:10px 0 4px"></div>
@@ -680,7 +713,6 @@ details.panel>summary{padding:20px 2px;min-height:64px}
 <!-- SØKNADER -->
 <section id="sok" class="hidden">
   <h2>Søknader</h2>
-  <p class="sub">Bedriftene du har satt status på.</p>
   <div class="sumline" id="strip2"></div>
   <div id="followup"></div>
   <div class="chips" id="trkchips"></div>
@@ -691,52 +723,61 @@ details.panel>summary{padding:20px 2px;min-height:64px}
 
 <!-- TIPS -->
 <section id="info" class="hidden">
-  <h2>Slik får du læreplass</h2>
-  <p class="sub">Fem steg som øker sjansene dine.</p>
-  <details class="panel" open><summary><h3>1. Søk i Vigo innen 1. mars</h3></summary><div class="pbody">Logg inn på <a href="https://www.vigo.no" target="_blank" rel="noopener">vigo.no</a> og søk læreplass i faget ditt. Dette er den formelle søknaden.</div></details>
-  <details class="panel"><summary><h3>2. Send CV og søknad</h3></summary><div class="pbody">Mange bedrifter tar inn lærlinger via et opplæringskontor – én søknad dit når mange bedrifter. Send også direkte til bedriftene du helst vil til.</div></details>
-  <details class="panel"><summary><h3>3. Ring eller møt opp</h3></summary><div class="pbody">Mindre bedrifter ansetter ofte den som tar kontakt selv. Bruk ringemanuset på bedriftssiden.</div></details>
-  <details class="panel"><summary><h3>4. Legg ved det de trenger</h3></summary><div class="pbody">CV (gjerne med bilde), søknadsbrev, karakterer og fraværsoversikt.</div></details>
-  <details class="panel"><summary><h3>5. Følg opp</h3></summary><div class="pbody">Ta kontakt igjen etter én til to uker hvis du ikke har hørt noe. Appen minner deg på det under Søknader.</div></details>
+  <button class="back" id="i_back" type="button">Tilbake</button>
+  <div id="i_body"></div>
   <div class="sp"></div>
-  <h3 style="margin-bottom:12px">Nyttige lenker</h3>
+  <h3 style="margin:16px 0 12px">Nyttige lenker</h3>
   <div class="links col">
-    <a href="https://www.vigo.no" target="_blank" rel="noopener">Vigo – søk læreplass</a>
-    <a href="https://utdanning.no/finnlarebedrift/" target="_blank" rel="noopener">utdanning.no – Finn lærebedrift</a>
-    <a href="https://nlr.udir.no/enheter?inkluderEnheter=on&inkluderAktive=on&fylkenr=03&kommunenr=0301" target="_blank" rel="noopener">Lærebedriftsregisteret (NLR)</a>
-    <a href="https://www.vilbli.no/" target="_blank" rel="noopener">Vilbli – alt om videregående og læreplass</a>
-    <a href="https://www.finn.no/job/search?q=l%C3%A6rling" target="_blank" rel="noopener">FINN – lærlingstillinger</a>
+    <a href="https://www.vigo.no" target="_blank" rel="noopener">Vigo: søk læreplass</a>
+    <a href="https://www.finn.no/job/search?q=l%C3%A6rling" target="_blank" rel="noopener">FINN: ledige lærlingplasser</a>
+    <a href="https://utdanning.no/tema/hjelp_og_veiledning/fagopplaeringskontorene" target="_blank" rel="noopener">Fagopplæringskontoret i fylket ditt</a>
+  </div>
+</section>
+
+<!-- KLASSELENKE -->
+<section id="klasse" class="hidden">
+  <button class="back" id="k_back" type="button">Tilbake</button>
+  <h2>Lenke til klassen</h2>
+  <p class="sub">Elevene kommer rett til riktig fag og fylke.</p>
+  <div class="grid" style="max-width:640px">
+    <div><label for="k_fy">Fylke</label><select id="k_fy"></select></div>
+    <div><label for="k_kl">Klasse</label><select id="k_kl"></select></div>
+  </div>
+  <div id="k_out" class="hidden">
+    <div class="qrbox" id="k_qr"></div>
+    <p class="klurl" id="k_url"></p>
+    <div class="row"><button class="btn" id="k_copy" type="button">Kopier lenke</button><button class="btn ghost" id="k_print" type="button">Skriv ut plakat</button></div>
   </div>
 </section>
 
 <!-- INNSTILLINGER -->
 <section id="innst" class="hidden">
   <h2>Innstillinger</h2>
-  <p class="sub">&nbsp;</p>
+  <div class="sp"></div>
   <input type="file" id="bk_file" accept=".json,application/json" class="hidden">
   <div style="border-top:1px solid var(--line)">
     <div class="setrow"><div class="t"><b>Utseende</b><span class="meta">Lys, mørk eller som telefonen</span></div>
       <div class="seg" id="themeSeg"><button data-th="light" type="button">Lys</button><button data-th="dark" type="button">Mørk</button><button data-th="system" type="button">Auto</button></div></div>
     <div class="setrow"><div class="t"><b>Sikkerhetskopi</b><span class="meta">Flytt profil og søknader til en annen enhet</span></div>
       <div class="row"><button class="btn ghost sm" id="bk_save" type="button">Lagre kopi</button><button class="btn ghost sm" id="bk_load" type="button">Hent kopi</button></div></div>
-    <div class="setrow"><div class="t"><b>Introduksjon</b><span class="meta">Vis velkomstskjermen igjen</span></div>
-      <button class="btn ghost sm" id="wl_again" type="button">Vis</button></div>
+    <div class="setrow"><div class="t"><b>Er du lærer?</b><span class="meta">Lag én lenke til hele klassen</span></div>
+      <button class="btn ghost sm" id="kl_open" type="button">Lag lenke</button></div>
     <div class="setrow"><div class="t"><b>Slett alle data</b><span class="meta">Profil, CV, bilde og søknader på denne enheten</span></div>
       <button class="btn ghost sm" id="reset" type="button" style="color:var(--warn)">Slett alt</button></div>
   </div>
   <details class="panel" style="margin-top:24px"><summary><h3>Om dataene</h3></summary><div class="pbody meta">Alle aktive godkjente lærebedrifter i hele Norge, i alle lærefag, fra Udirs Nasjonalt lærebedriftsregister. Telefon, e-post, nettside og antall ansatte fra Brønnøysundregistrene. Antall lærlinger og opplæringskontor fra utdanning.no finnes foreløpig bare for Oslo. Hentet __DATE__. At en bedrift er godkjent betyr at den kan ta inn lærling – ikke at den har ledig plass i år. <a href="personvern.html">Personvern og dine data</a>.</div></details>
 </section>
 </main>
-<p class="bizfoot" id="bizlink">Er du lærebedrift? <a href="bedrift.html">Se søkerne og statistikken deres</a></p>
+<p class="bizfoot" id="bizlink"><a href="#klasse" id="kl_foot">For lærere</a> &nbsp;·&nbsp; <a href="bedrift.html">For bedrifter</a></p>
 
 <nav class="tabbar" aria-label="Meny">
   <button data-tab="hjem" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>Hjem</button>
-  <button data-tab="treff" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Treff</button>
-  <button data-tab="alle" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5M9 10h.01M15 10h.01"/></svg>Alle</button>
+  <button data-tab="treff" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5M9 10h.01M15 10h.01"/></svg>Bedrifter</button>
   <button data-tab="sok" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>Søknader</button>
   <button data-tab="profil" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Profil</button>
 </nav>
 <div class="pickbar hidden" id="pickbar"><span id="pb_n"></span><span class="row" style="gap:2px"><button class="x" id="pb_clear" type="button">Tøm</button><button class="go" id="pb_go" type="button">Søk på alle →</button></span></div>
+<div id="plakat"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script type="text/plain" id="appjs">
@@ -745,7 +786,7 @@ const D=window.__D;
 const FY=D.fy||'03',FYN=D.fyn||'Oslo',FYLKER=D.fylker||[];
 const titleCase=s=>String(s||'').toLowerCase().replace(/(^|[\s-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
 const shortAddr=a=>String(a||'').replace(/,?\s*(\d{4})\s+(.+)$/,(m,z,p)=>', '+titleCase(p)).replace(/^,\s*/,'');
-function fylkeOptions(){return FYLKER.slice().sort((a,b)=>a[1].localeCompare(b[1],'no')).map(f=>`<option value="${f[0]}" ${f[0]===FY?'selected':''}>${f[1]} (${f[2]})</option>`).join('')}
+function fylkeOptions(plain){return FYLKER.slice().sort((a,b)=>a[1].localeCompare(b[1],'no')).map(f=>`<option value="${f[0]}" ${f[0]===FY?'selected':''}>${f[1]}${plain?'':' ('+f[2]+')'}</option>`).join('')}
 function setFylke(v){if(!v||v===FY)return;P.fylke=v;try{localStorage.setItem('lpe_profil',JSON.stringify(P))}catch(e){}location.hash='';location.reload()}
 const CHECK='<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>';
 const PROGS=D.progs;
@@ -839,8 +880,8 @@ function completeness(){const has=v=>!!String(v||'').trim();
   const all=must.concat(opt);
   return {pct:all.reduce((s,p)=>s+(p[0]?p[1]:0),0),miss:must.filter(p=>!p[0]).map(p=>p[2]),opt:opt.filter(p=>!p[0]).map(p=>p[2])}}
 function drawMeter(){const m=$('meter');if(!m)return;const {pct,miss,opt}=completeness();
-  m.innerHTML=`<span><b class="pct">${pct} %</b> ferdig</span><div class="bar"><i style="width:${pct}%"></i></div>`+(miss.length?`<span class="miss">Mangler ${esc(miss.join(', '))}</span>`:`<span class="miss">Klar! ${opt.length?'Vil du ha enda bedre søknader, legg til '+esc(opt.slice(0,2).join(' og '))+'.':''}</span>`);
-  drawPanelVals();const gt=$('go_top_row');if(gt)gt.classList.toggle('hidden',!P.fag.length)}
+  m.innerHTML=`<span class="miss">${miss.length?'Mangler '+esc(miss.join(', ')):'<b>Klar til å søke</b>'+(opt.length?' · '+esc(cap1(opt[0]))+' gjør søknaden bedre':'')}</span><div class="bar"><i style="width:${pct}%"></i></div>`;
+  drawPanelVals();}
 function drawPanelVals(){if(!$('pv_fag'))return;
   $('pv_fag').textContent=P.fag.length?cap1(fagText()):'Ikke valgt';
   $('pv_om').textContent=(P.navn||'').trim()||'Ikke fylt ut';
@@ -885,13 +926,13 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if(T
 document.querySelectorAll('#themeSeg button').forEach(b=>b.onclick=()=>{THEME=b.dataset.th;try{localStorage.setItem('lpe_theme',THEME)}catch(e){}applyTheme(THEME)});
 
 // ---------- navigasjon ----------
-const SECTIONS=['hjem','profil','treff','alle','detalj','send','sok','info','innst'];
+const SECTIONS=['hjem','profil','treff','alle','detalj','send','sok','info','innst','klasse'];
 let navDepth=0,lastList='treff',listScroll={};
 function show(t,push=true){
-  const tab=t.startsWith('bedrift/')?'detalj':t;if(!SECTIONS.includes(tab))return show('profil',push);
+  const tab=t.startsWith('bedrift/')?'detalj':t;if(!SECTIONS.includes(tab))return show('hjem',push);
   const curTab=SECTIONS.find(s=>!$(s).classList.contains('hidden'));if(curTab==='treff'||curTab==='alle')listScroll[curTab]=window.scrollY;
   if(push){try{history.pushState({t},'','#'+t);navDepth++}catch(e){}}
-  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===({alle:'treff',detalj:'treff',send:'treff',info:'hjem'}[tab]||tab)));
   SECTIONS.forEach(s=>$(s).classList.toggle('hidden',s!==tab));document.body.dataset.page=tab;
   if(tab==='hjem')renderHome();
   if(tab==='treff'){lastList='treff';render(true)}
@@ -900,11 +941,13 @@ function show(t,push=true){
   if(tab==='detalj')renderDetail(t.split('/')[1]);
   if(tab==='send')renderSend();
   if(tab==='innst')applyTheme(THEME);
+  if(tab==='info')renderInfo();
+  if(tab==='klasse')renderKlasse();
   updatePickbar();
   window.scrollTo(0,0);
 }
 function goBack(fallback){if(navDepth>0){history.back()}else show(fallback||lastList)}
-window.addEventListener('popstate',e=>{navDepth=Math.max(0,navDepth-1);const t=(e.state&&e.state.t)||location.hash.slice(1)||'profil';const tab=t.startsWith('bedrift/')?'detalj':t;show(t,false);if(listScroll[tab]!=null)setTimeout(()=>window.scrollTo(0,listScroll[tab]),0)});
+window.addEventListener('popstate',e=>{navDepth=Math.max(0,navDepth-1);const t=(e.state&&e.state.t)||location.hash.slice(1)||'hjem';const tab=t.startsWith('bedrift/')?'detalj':t;show(t,false);if(listScroll[tab]!=null)setTimeout(()=>window.scrollTo(0,listScroll[tab]),0)});
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.tab)));
 $('logo').onclick=()=>show('hjem');
 addEventListener('scroll',()=>document.querySelector('header').classList.toggle('scrolled',scrollY>4),{passive:true});
@@ -991,10 +1034,9 @@ $('cvbox').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('
 ['dragleave','drop'].forEach(ev=>$('cvbox').addEventListener(ev,()=>$('cvbox').classList.remove('over')));
 $('cvbox').addEventListener('drop',e=>{e.preventDefault();handleCv(e.dataTransfer.files[0])});
 $('cvfile').onchange=e=>{const f=e.target.files[0];e.target.value='';handleCv(f)};
-$('go_top').onclick=()=>$('go').onclick();
 $('go').onclick=()=>{saveP();if(!P.fag.length){toast('Velg minst ett lærefag først');$('dd_fag').scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>{$('dd_fag').open=true},0);return}show('treff')};
 drawPhoto();drawCv();drawFag();drawInt();cvKw();drawMeter();
-initFolds($('profil'),{p_fag:!P.fag.length,p_om:!(P.navn||'').trim(),p_cv:!(P.cv||'').trim()});initFolds($('treff'),{ov:false});
+initFolds($('profil'),{p_fag:!P.fag.length,p_om:!(P.navn||'').trim(),p_cv:false});initFolds($('treff'),{ov:false});
 
 // ---------- matching ----------
 function dist(c){if(!/^\d{4}$/.test(P.post||'')||!/^\d{4}$/.test(c.zip||''))return null;return Math.abs(+P.post - +c.zip)}
@@ -1023,24 +1065,26 @@ function initFilters(){
   const offs={};C.forEach(c=>c.off.forEach(o=>{offs[o]=(offs[o]||0)+1}));
   $('f_kontor').innerHTML='<option value="">Alle opplæringskontor</option><option value="_none">Uten opplæringskontor</option>'+Object.entries(offs).sort((a,b)=>b[1]-a[1]).filter(x=>x[1]>1).map(([o,n])=>`<option value="${o}">${esc(OFF[o].short)} (${n})</option>`).join('');
   ['f_q','f_fag','f_kontor','f_type','f_sort','f_skjul'].forEach(id=>$(id).addEventListener(id==='f_q'?'input':'change',()=>render(true)));
-  document.querySelectorAll('#f_view button').forEach(b=>b.onclick=()=>{VIEW=b.dataset.v;document.querySelectorAll('#f_view button').forEach(x=>x.classList.toggle('on',x===b));render(true)});
+  document.querySelectorAll('#f_view button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='alle')return show('alle');VIEW=b.dataset.v;document.querySelectorAll('#f_view button').forEach(x=>x.classList.toggle('on',x===b));render(true)});
   $('f_more').onclick=()=>{const h=$('morebox').classList.toggle('hidden');$('f_more').setAttribute('aria-expanded',String(!h))};
 }
 let shown=40,cur=[],VIEW='all';
 function updateFilterBtn(){const n=[$('f_fag').value!=='',$('f_sort').value!=='score',$('f_kontor').value!=='',$('f_type').value!=='',$('f_skjul').checked].filter(Boolean).length;
   $('f_more').innerHTML='Filter'+(n?` <span class="n">${n}</span>`:'')}
-function stripHtml(){const {days,year}=deadline();const n=sentCount(),goal=20;
-  return `<span><b>${days} ${days===1?'dag':'dager'}</b> til Vigo-fristen 1. mars ${year}</span><span>${n} av ${goal} søknader sendt</span><div class="bar"><i style="width:${Math.min(100,n/goal*100)}%"></i></div>`}
-function heroHtml(){const {days,year}=deadline();const n=sentCount(),goal=20;
-  return `<div class="big">${days}</div><div class="lbl2">${days===1?'dag':'dager'} igjen til Vigo-fristen 1. mars ${year}</div><div class="bar"><i style="width:${Math.min(100,n/goal*100)}%"></i></div><div class="lbl2">${n} av ${goal} søknader sendt</div>`}
+function stripHtml(){const {days}=deadline();const n=sentCount(),goal=20;
+  const goalTxt=`<span>${n} av ${goal} bedrifter kontaktet</span><div class="bar"><i style="width:${Math.min(100,n/goal*100)}%"></i></div>`;
+  return (late()?'':`<span><b>${days} ${days===1?'dag':'dager'}</b> til fristen 1. mars</span>`)+goalTxt}
+function fristHtml(){const {days}=deadline();
+  if(late())return '<span><b>Det er ikke for sent</b><small>Bedrifter kan ta inn lærlinger hele året</small></span><span class="go">›</span>';
+  return `<span class="d">${days}</span><span><b>${days===1?'dag':'dager'} til Vigo-fristen</b><small>${early()?'1. mars. For noen er den 1. februar':'1. mars'}</small></span><span class="go">›</span>`}
 function render(reset){
   if(reset)shown=40;
-  $('strip').innerHTML=heroHtml();drawNext();drawAdLinks();updateFilterBtn();
+  drawAdLinks();updateFilterBtn();
   $('t_sub').textContent=P.fag.length?cap1(fagText())+' i '+FYN:'Velg fag under Profil';
   document.querySelector('#f_view [data-v=saved]').textContent='Lagret'+(PICK.length?' ('+PICK.length+')':'');
   if(VIEW==='saved'){cur=PICK.map(no=>CBY[no]).filter(Boolean).map(c=>({c,...score(c)}));$('count').textContent='';$('top10').classList.add('hidden');$('more').classList.add('hidden');
     $('list').innerHTML=cur.length?cur.map(card).join(''):'<div class="empty">Ingen lagrede ennå. Trykk på bokmerket på en bedrift for å lagre den.</div>';bindCards();return}
-  if(!P.fag.length&&$('f_fag').value===''){cur=[];$('list').innerHTML='<div class="empty">Velg utdanningsprogram og lærefag under <a href="#profil" data-go="profil">Profil</a> først.</div>';$('count').textContent='';$('more').classList.add('hidden');$('top10').classList.add('hidden');bindGo($('list'));return}
+  if(!P.fag.length&&$('f_fag').value===''){cur=[];$('list').innerHTML='<div class="empty"><a href="#hjem" data-go="hjem">Velg fag</a> først, så viser vi bedriftene.</div>';$('count').textContent='';$('more').classList.add('hidden');$('top10').classList.add('hidden');bindGo($('list'));return}
   $('top10').classList.toggle('hidden',$('f_fag').value!=='');
   const q=$('f_q').value.trim().toLowerCase(),ff=$('f_fag').value,fk=$('f_kontor').value,ft=$('f_type').value,so=$('f_sort').value,skj=$('f_skjul').checked;
   const PF=new Set(progFags(P.prog));
@@ -1058,7 +1102,7 @@ function render(reset){
   const by={score:(a,b)=>b.s-a.s||b.c.laerN-a.c.laerN||a.c.name.localeCompare(b.c.name,'no'),laer:(a,b)=>b.c.laerN-a.c.laerN||b.s-a.s,naer:(a,b)=>(dist(a.c)??9999)-(dist(b.c)??9999)||b.s-a.s,navn:(a,b)=>a.c.name.localeCompare(b.c.name,'no')};
   arr.sort(by[so]||by.score);cur=arr;
   $('count').textContent=arr.length+(arr.length===1?' bedrift':' bedrifter');
-  $('list').innerHTML=arr.length?arr.slice(0,shown).map(card).join(''):'<div class="empty">Ingen treff. Prøv «Hele programmet mitt» eller «Alle fag», eller fjern filtre.</div>';
+  $('list').innerHTML=arr.length?arr.slice(0,shown).map(card).join(''):'<div class="empty">Ingen treff. Prøv et annet søk, eller velg «Alle fag».</div>';
   $('more').classList.toggle('hidden',arr.length<=shown);
   bindCards();
 }
@@ -1075,9 +1119,9 @@ function drawNext(){const items=[];
   rows.filter(([,x])=>x.s==='intervju').slice(0,2).forEach(([no])=>items.push([`Forbered intervjuet hos <b>${esc(shortName(CBY[no].name))}</b>`,()=>openCo(no)]));
   rows.filter(([,x])=>needsFollow(x)).slice(0,2).forEach(([no,x])=>items.push([`Følg opp <b>${esc(shortName(CBY[no].name))}</b> – sendt for ${daysSince(x.d)} dager siden`,()=>openCo(no)]));
   const waiting=PICK.filter(no=>!DONE.includes((ST[no]||{}).s)).length;
-  if(waiting)items.push([`${waiting} lagrede ${waiting===1?'bedrift venter':'bedrifter venter'} på søknad`,()=>show('send')]);
-  const {miss}=completeness();if(miss.length)items.push([`Gjør ferdig profilen – mangler ${miss.join(', ')}`,()=>show('profil')]);
-  const list=items.slice(0,3);
+  if(waiting)items.push([`Søk hos ${waiting===1?'bedriften':'de '+waiting+' bedriftene'} du har lagret`,()=>show('send')]);
+  const {miss}=completeness();if(miss.length)items.push([`Legg inn ${miss.join(' og ')}`,()=>{show('profil');$('pn_fag').open=!P.fag.length;$('pn_om').open=!!P.fag.length}]);
+  const list=items.slice(0,2);
   if($('h_todo'))$('h_todo').classList.toggle('hidden',!list.length);
   const box=$('nextsteps');box.innerHTML=list.map((it,i)=>`<div class="step" role="button" tabindex="0" data-i="${i}"><span>${it[0]}</span><span class="go">›</span></div>`).join('');
   box.querySelectorAll('.step').forEach(el=>{const f=list[+el.dataset.i][1];el.onclick=f;el.onkeydown=e=>{if(e.key==='Enter')f()}})}
@@ -1088,7 +1132,7 @@ $('more').onclick=()=>{shown+=40;render(false)};
 function card({c,s,why,hit}){
   const st=(ST[c.no]||{}).s||'';const on=PICK.includes(c.no);
   const meta=shortAddr(c.addr);
-  const tags=[hit.length?`<span class="pill g">${s} % match</span>`:'',...why.slice(0,1).map(w=>`<span class="pill">${esc(w)}</span>`)].join('');
+  const tags=why.slice(0,1).map(w=>`<span class="pill g">${esc(cap1(w))}</span>`).join('');
   return `<div class="co${SEEN.has(c.no)?' seen':''}" data-no="${c.no}">
    ${avHtml(c)}
    <div style="min-width:0"><h4>${esc(c.name)}</h4><div class="why">${esc(meta)}</div>${tags?`<div class="tags">${tags}</div>`:''}</div>
@@ -1100,7 +1144,7 @@ function setStatus(no,s){setST(no,{s,d:today()});toast(s?'Status: '+stName(s):'S
 // ---------- alle ----------
 let aShown=150;
 function initAll(){
-  $('a_sub').textContent='Alle godkjente lærebedrifter i '+FYN+', i alle fag.';
+  $('a_sub').textContent='Alle godkjente lærebedrifter i '+FYN+'.';
   $('a_prog').innerHTML='<option value="">Alle program</option>'+PROGS.map(p=>`<option value="${p.c}">${esc(p.n)}</option>`).join('');
   const fillA=()=>{const pc=$('a_prog').value;const fs=pc?progFags(pc):Object.keys(FAG);$('a_fag').innerHTML='<option value="">Alle fag</option>'+fs.sort(byName).map(f=>`<option value="${f}">${esc(FAG[f])} (${FAGN[f]})</option>`).join('')};
   fillA();$('a_prog').addEventListener('change',()=>{fillA();renderAll(true)});
@@ -1131,7 +1175,7 @@ function renderDetail(no){
   const web=c.web?webHref(c.web):'';
   const o0=c.off.length?OFF[c.off[0]]:null;
   const how=o0?`Bedriften tar inn lærlinger via <b>${esc(o0.name)}</b>. Søk i Vigo, send CV og søknad til opplæringskontoret – og gjerne direkte til bedriften også.`+((o0.mail||o0.tlf)?`<div style="margin-top:8px">${o0.mail?`<a href="mailto:${esc(o0.mail)}">${esc(o0.mail)}</a>`:''}${o0.mail&&o0.tlf?' · ':''}${o0.tlf?`<a href="${telHref(o0.tlf)}">${esc(o0.tlf)}</a>`:''}${o0.web?` · <a href="${esc(webHref(o0.web))}" target="_blank" rel="noopener">nettside</a>`:''}</div>`:'')
-    :!OFF.length?'Søk i Vigo innen 1. mars, og send CV og søknad <b>direkte til bedriften</b>. Mange bedrifter tar også inn lærlinger via et opplæringskontor i faget ditt – spør dem gjerne om det.'
+    :!OFF.length?(late()?'S':'Søk i Vigo innen 1. mars, og s')+'end CV og søknad <b>direkte til bedriften</b>. Mange bedrifter tar også inn lærlinger via et opplæringskontor i faget ditt – spør dem gjerne om det.'
     :'Ingen opplæringskontor registrert – søk i Vigo og send søknad <b>direkte til bedriften</b>.';
   const mailNow=st.mail||c.mail||'';
   $('d_body').innerHTML=`
@@ -1139,7 +1183,7 @@ function renderDetail(no){
    <div class="dcard">
     ${avHtml(c,'lg')}
     <h2>${esc(c.name)}</h2><div class="meta">${esc(c.nace||'')}</div>
-    <div class="facts">${hit.length?`<span class="pill g">${s} % match</span>`:'<span class="pill">Ikke i dine fag</span>'}${c.laerN?`<span class="pill">${esc(c.laer)} lærlinger nå</span>`:''}${c.emp?`<span class="pill">${c.emp} ansatte</span>`:''}${dist(c)!=null&&dist(c)<=30?'<span class="pill">Nær deg</span>':''}</div>
+    <div class="facts">${hit.length?'':'<span class="pill">Ikke i dine fag</span>'}${c.laerN?`<span class="pill">${esc(c.laer)} lærlinger nå</span>`:''}${c.emp?`<span class="pill">${c.emp} ansatte</span>`:''}${dist(c)!=null&&dist(c)<=30?'<span class="pill">Nær deg</span>':''}</div>
     <div class="cacts">
      ${c.tlf?`<a class="cact" href="${telHref(c.tlf)}"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></span>Ring</a>`:''}
      ${c.mail?`<a class="cact" href="mailto:${esc(c.mail)}"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg></span>E-post</a>`:''}
@@ -1152,7 +1196,7 @@ function renderDetail(no){
     <button class="btn ghost ${PICK.includes(c.no)?'on':''}" id="d_pick" type="button"><svg viewBox="0 0 24 24" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg><span>${PICK.includes(c.no)?'Lagret':'Lagre'}</span></button>
     <button class="btn" id="d_write" type="button">${st.letter?'Vis søknaden':'Skriv søknad'}</button>
    </div>
-   <details class="panel" data-fold="d_info" open><summary><h3>Kontakt og info</h3></summary><div class="pbody">
+   <details class="panel" data-fold="d_om"><summary><h3>Kontakt og info</h3><span class="val">${esc(c.tlf||c.mail||'')}</span></summary><div class="pbody">
     <dl class="kv">
      <dt>Adresse</dt><dd>${esc(c.addr||'–')}</dd>
      <dt>Telefon</dt><dd>${c.tlf?`<a href="${telHref(c.tlf)}">${esc(c.tlf)}</a>`:'<span class="meta">Ikke registrert</span>'}</dd>
@@ -1186,7 +1230,7 @@ function renderDetail(no){
     <div class="row"><button class="btn ghost sm" id="d_call" type="button">Ringemanus</button><button class="btn ghost sm" id="d_iv" type="button">Intervjuforberedelse</button></div>
     <div class="ai" id="d_prep"></div>
    </div></details>`;
-  initFolds($('d_body'),{d_info:true,d_min:!!st.s,d_prep:false});
+  initFolds($('d_body'),{d_om:!matchMedia('(max-width:720px)').matches,d_min:!!st.s,d_prep:false});
   $('d_letter').value=st.letter||'';
   $('d_back').onclick=()=>goBack();
   $('d_write').onclick=()=>{$('d_lcard').classList.remove('hidden');$('d_lcard').open=true;$('d_write').textContent='Vis søknaden';if(!$('d_letter').value.trim())genLetter(c,false);$('d_lcard').scrollIntoView({behavior:'smooth',block:'start'})};
@@ -1328,6 +1372,9 @@ async function downloadPdf(c){
 
 // ---------- frist og oppfølging ----------
 function deadline(){const n=new Date();let y=n.getFullYear();let d=new Date(y,2,1,23,59,59);if(n>d){y++;d=new Date(y,2,1,23,59,59)}return {days:Math.max(0,Math.ceil((d-n)/864e5)),year:y}}
+// Etter 1. mars: hjelp videre i stedet for å telle ned til neste år. Fra september gjelder det bare dem som er ferdige med Vg2.
+function late(){const n=new Date(),m=n.getMonth();return (m===2&&n.getDate()>1)||(m>2&&m<8)||(m>=8&&P.status==='ferdig')}
+function early(){const n=new Date(),m=n.getMonth();return m>=9||m===0||(m===1&&n.getDate()===1)}
 function sentCount(){return Object.values(ST).filter(x=>DONE.includes(x.s)).length}
 function daysSince(d){if(!d)return 0;const t=new Date(d+'T12:00:00');return isNaN(t)?0:Math.floor((Date.now()-t.getTime())/864e5)}
 function needsFollow(x){return !!x&&x.s==='sendt'&&daysSince(x.d)>=7}
@@ -1350,8 +1397,18 @@ ${profileBlock()}
 
 BEDRIFT:
 ${coBlock(c)}`}
+function callShort(c){return `«Hei, jeg heter ${(P.navn||'').trim()||'[navnet ditt]'}. Tar dere inn lærling i ${fagLow(fagFor(c))}?»
+
+Hvis ja:
+«Så bra! Hvem kan jeg sende søknaden til?»
+
+Hvis nei:
+«Skjønner. Vet dere om noen andre som tar inn lærlinger?»
+
+Til slutt:
+«Tusen takk for hjelpen!»`}
 function callTemplate(c){return `1. Åpning
-«Hei, jeg heter ${(P.navn||'').trim()||'[navn]'}. Jeg ${STATUSNAME[P.status||'vg2']} og ringer for å høre om dere tar inn lærling i ${fagLow(fagFor(c))} til høsten?»
+«Hei, jeg heter ${(P.navn||'').trim()||'[navn]'}. Jeg ${STATUSNAME[P.status||'vg2']} og ringer for å høre om dere tar inn lærling i ${fagLow(fagFor(c))}${late()&&new Date().getMonth()>7?'':' til høsten'}?»
 
 2. Hvorfor meg
 «Jeg er motivert, møter presis og vil lære faget skikkelig. Jeg tar gjerne en prøvedag, så dere kan se hvordan jeg jobber.»
@@ -1420,7 +1477,7 @@ $('bk_file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
     S.set('profil',p);S.set('status',j.ST&&typeof j.ST==='object'?j.ST:{});S.set('pick',Array.isArray(j.PICK)?j.PICK:[]);
     if(photo)S.set('photo',photo);else S.del('photo');if(cvpdf)S.set('cvpdf',cvpdf);else S.del('cvpdf');
     toast('Kopi hentet – laster inn på nytt');setTimeout(()=>{location.hash='';location.reload()},800)}catch(err){toast('Fila er ikke en gyldig kopi')}};
-$('reset').onclick=()=>confirmModal('Slette alle data?','Profil, CV, bilde, søknader og notater på denne enheten slettes. Dette kan ikke angres. Ta gjerne en kopi først.','Slett alt',async()=>{toast('Sletter …');await CLOUD.forget();['profil','status','pick','photo','cvpdf','seen','cloud'].forEach(k=>S.del(k));toast('Alt er slettet');setTimeout(()=>{location.hash='';location.reload()},600)});
+$('reset').onclick=()=>confirmModal('Slette alle data?','Profil, CV, bilde, søknader og notater på denne enheten slettes. Dette kan ikke angres. Ta gjerne en kopi først.','Slett alt',async()=>{toast('Sletter …');await CLOUD.forget();['profil','status','pick','photo','cvpdf','seen','cloud','ring'].forEach(k=>S.del(k));toast('Alt er slettet');setTimeout(()=>{location.hash='';location.reload()},600)});
 function confirmModal(title,text,okTxt,onOk){const m=document.createElement('div');m.className='modal';
   m.innerHTML=`<div class="card" role="dialog" aria-modal="true"><h2>${esc(title)}</h2><p class="sub">${esc(text)}</p><div class="row"><button class="btn" id="cm_ok" type="button">${esc(okTxt)}</button><button class="btn ghost" id="cm_no" type="button">Avbryt</button></div></div>`;
   document.body.appendChild(m);m.onclick=e=>{if(e.target===m)m.remove()};m.querySelector('#cm_no').onclick=()=>m.remove();m.querySelector('#cm_ok').onclick=()=>{m.remove();onOk()}}
@@ -1440,13 +1497,15 @@ const pickCos=()=>PICK.map(no=>CBY[no]).filter(Boolean);
 async function makeLetter(c){const sample=await SAMPLE;let txt='';
   if(sample){try{txt=(await sample(letterPrompt(c))).text.trim()}catch(e){txt=(e&&e.text)||''}}
   if(!txt)txt=templateLetter(c);setST(c.no,{letter:txt});return txt}
+$('i_back').onclick=()=>goBack('hjem');
+$('a_back').onclick=()=>goBack('treff');
 $('s_back').onclick=()=>goBack('treff');
 function renderSend(){
   const cos=pickCos();
-  const chk=[[!!(P.navn||'').trim(),'Navn i profilen'],[!!((P.tlf||'').trim()||(P.epost||'').trim()),'Telefon eller e-post i profilen'],[!!(CVPDF||(P.cv||'').trim()),'CV lastet opp'],[!!PHOTO,'Bilde (valgfritt)']];
-  $('s_chk').innerHTML=chk.map(([ok,t],i)=>`<div class="${ok?'ok':i===3?'meta':'bad'}">${ok?'✓':i===3?'○':'✗'} ${t}</div>`).join('');
+  const chk=[[!!(P.navn||'').trim(),'navn'],[!!((P.tlf||'').trim()||(P.epost||'').trim()),'telefon eller e-post'],[!!(CVPDF||(P.cv||'').trim()),'CV']];
+  const lack=chk.filter(x=>!x[0]).map(x=>x[1]);$('s_chk').innerHTML=lack.length&&cos.length?`<div>Mangler ${esc(lack.join(' og '))}. <a href="#profil" data-go="profil">Fyll ut</a></div>`:'';bindGo($('s_chk'));
   $('s_prog').textContent='';
-  if(!cos.length){$('s_rows').innerHTML='<div class="empty">Ingen lagrede bedrifter. Gå til <a href="#treff" data-go="treff">Treff</a> og trykk på bokmerket, eller «Lagre de 10 beste».</div>';bindGo($('s_rows'));$('s_actions').innerHTML='';$('s_note').classList.add('hidden');$('s_write').classList.add('hidden');$('s_find').classList.add('hidden');return}
+  if(!cos.length){$('s_rows').innerHTML='<div class="empty">Ingen lagrede bedrifter. <a href="#treff" data-go="treff">Finn bedrifter</a> og trykk på bokmerket for å lagre.</div>';bindGo($('s_rows'));$('s_actions').innerHTML='';$('s_note').classList.add('hidden');$('s_write').classList.add('hidden');$('s_find').classList.add('hidden');return}
   $('s_write').classList.remove('hidden');$('s_note').classList.remove('hidden');
   $('s_rows').innerHTML=cos.map(c=>{const st=ST[c.no]||{};const sent=DONE.includes(st.s);const m=mailOf(c);
     const src=!st.mail&&c.mail?'Fra Brønnøysundregistrene':st.mailSrc&&/^https:\/\//.test(st.mailSrc)?`Funnet av AI – <a href="${esc(st.mailSrc)}" target="_blank" rel="noopener">sjekk kilden</a>`:st.mailSrc==='ai'?'Funnet av AI – dobbeltsjekk':'';
@@ -1553,7 +1612,7 @@ function renderTracker(){
   $('trkchips').querySelectorAll('button').forEach(b=>b.onclick=()=>{TRKF=b.dataset.f;renderTracker()});
   if(TRKF&&!cnt(TRKF))TRKF='';
   const rows=TRKF?all.filter(r=>r.s===TRKF):all;
-  if(!rows.length){$('tracker').innerHTML='<div class="empty">Ingen ennå. Åpne en bedrift og sett status, eller send søknader fra Treff.</div>';$('csv').classList.add('hidden');return}
+  if(!rows.length){$('tracker').innerHTML='<div class="empty">Her ser du bedriftene du har søkt hos eller ringt.<div class="sp"></div><button class="btn" type="button" data-go="treff">Finn bedrifter</button></div>';bindGo($('tracker'));$('csv').classList.add('hidden');return}
   $('csv').classList.remove('hidden');
   const order=['ja','intervju','sendt','ringt','skal','nei'];rows.sort((a,b)=>order.indexOf(a.s)-order.indexOf(b.s)||(b.d||'').localeCompare(a.d||''));
   $('tracker').innerHTML=rows.map(r=>`<div class="ti"><div style="min-width:0"><a href="#bedrift/${r.c.no}" class="n" data-no="${r.c.no}">${esc(r.c.name)}</a>${needsFollow(r)?' <span class="flag">Følg opp</span>':''}<div class="meta">${r.c.tlf?`<a href="${telHref(r.c.tlf)}">${esc(r.c.tlf)}</a> · `:''}${fmtDate(r.d)}</div></div>
@@ -1568,74 +1627,112 @@ $('csv').onclick=async()=>{const rows=[['Bedrift','Org.nr','Telefon','E-post','A
   const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
   try{await saveFile('mine-soknader.csv',csv,'text/csv');toast('Regneark lastet ned')}catch(e){toast(e&&e.code==='declined'?'Avbrutt':'Klarte ikke lagre')}};
 
-// ---------- velkomst ----------
-function showWelcome(){
-  document.querySelectorAll('.modal').forEach(m=>m.remove());
-  const m=document.createElement('div');m.className='modal welcome';
-  m.innerHTML=`<div class="card" role="dialog" aria-modal="true" aria-labelledby="wl_t">
-    <div class="wlogo">${document.querySelector('.bolt').innerHTML}</div>
-    <h2 id="wl_t">Velkommen til Lærlingjakt</h2>
-    <p class="sub" style="margin:0">Finn læreplass i hele Norge – i alle fag.</p>
-    <ol>
-      <li>Velg fag og fortell litt om deg.</li>
-      <li>Se bedriftene som passer deg best.</li>
-      <li>Lag søknad og hold oversikt.</li>
-    </ol>
-    <button class="btn" id="wl_go" type="button">Kom i gang</button>
-    <div class="meta">Gratis. Alt lagres bare på telefonen din.</div></div>`;
-  document.body.appendChild(m);
-  const close=()=>{m.remove()};
-  m.querySelector('#wl_go').onclick=close;m.onclick=e=>{if(e.target===m)close()};
-}
-$('wl_again').onclick=()=>showWelcome();
-
 // ---------- hjem ----------
-const PICON={"BABAT1": "<path d=\"M3 11l9-7 9 7\"/><path d=\"M5 10v10h14V10\"/><path d=\"M10 20v-6h4v6\"/>", "ELELE1": "<path d=\"M13 2 4 14h7l-1 8 9-12h-7z\"/>", "FDFBI1": "<circle cx=\"6\" cy=\"6\" r=\"3\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><path d=\"M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12\"/>", "HSHSF1": "<path d=\"M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z\"/>", "DTDTH1": "<path d=\"M12 19l7-7 3 3-7 7-3-3z\"/><path d=\"M18 13l-1.5-7.5L2 2l3.5 14.5L13 18z\"/><path d=\"M2 2l7.6 7.6\"/><circle cx=\"11\" cy=\"11\" r=\"2\"/>", "IMIKM1": "<rect x=\"2\" y=\"3\" width=\"20\" height=\"14\" rx=\"2\"/><path d=\"M8 21h8M12 17v4\"/>", "NANAB1": "<path d=\"M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z\"/><path d=\"M2 21c0-3 1.9-5.4 5.1-6\"/>", "RMRMF1": "<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7\"/>", "SRSSR1": "<path d=\"M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z\"/><path d=\"M3 6h18M16 10a4 4 0 0 1-8 0\"/>", "TPTIP1": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 1v4M12 19v4M4.2 4.2l2.8 2.8M17 17l2.8 2.8M1 12h4M19 12h4M4.2 19.8 7 17M17 7l2.8-2.8\"/>"},QICON={"list": "<path d=\"M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5\"/>", "book": "<path d=\"M6 3h12v18l-6-4.5L6 21z\"/>", "send": "<path d=\"M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z\"/>", "tip": "<path d=\"M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z\"/>"};
+const PICON={"BABAT1": "<path d=\"M3 11l9-7 9 7\"/><path d=\"M5 10v10h14V10\"/><path d=\"M10 20v-6h4v6\"/>", "ELELE1": "<path d=\"M13 2 4 14h7l-1 8 9-12h-7z\"/>", "FDFBI1": "<circle cx=\"6\" cy=\"6\" r=\"3\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><path d=\"M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12\"/>", "HSHSF1": "<path d=\"M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z\"/>", "DTDTH1": "<path d=\"M12 19l7-7 3 3-7 7-3-3z\"/><path d=\"M18 13l-1.5-7.5L2 2l3.5 14.5L13 18z\"/><path d=\"M2 2l7.6 7.6\"/><circle cx=\"11\" cy=\"11\" r=\"2\"/>", "IMIKM1": "<rect x=\"2\" y=\"3\" width=\"20\" height=\"14\" rx=\"2\"/><path d=\"M8 21h8M12 17v4\"/>", "NANAB1": "<path d=\"M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z\"/><path d=\"M2 21c0-3 1.9-5.4 5.1-6\"/>", "RMRMF1": "<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7\"/>", "SRSSR1": "<path d=\"M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z\"/><path d=\"M3 6h18M16 10a4 4 0 0 1-8 0\"/>", "TPTIP1": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 1v4M12 19v4M4.2 4.2l2.8 2.8M17 17l2.8 2.8M1 12h4M19 12h4M4.2 19.8 7 17M17 7l2.8-2.8\"/>"};
 const svgI=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const PSHORT={BABAT1:'Bygg og anlegg',ELELE1:'Elektro og data',FDFBI1:'Frisør, blomster og design',HSHSF1:'Helse og oppvekst',DTDTH1:'Håndverk og design',IMIKM1:'IT og medie',NANAB1:'Naturbruk',RMRMF1:'Restaurant og mat',SRSSR1:'Salg og service',TPTIP1:'Teknologi og industri'};
-const PCOUNT={};PROGS.forEach(p=>{const s=new Set(progFags(p.c));PCOUNT[p.c]=C.filter(c=>c.fag.some(f=>s.has(f))).length});
-let HOMEPROG='';
+let HOMEPROG='',HOMEV='';
 function greet(){const h=new Date().getHours();const g=h<10?'God morgen':h>=18?'God kveld':'Hei';const n=((P.navn||'').trim().split(/\s+/)[0])||'';return n?`${g}, ${esc(n)}!`:`${g}!`}
+function chooseFag(prog,v,fag,all){P.prog=prog;P.vg2=v||'';P.fag=fag;P.allFag=!!all;HOMEPROG=HOMEV='';fagQ='';fillProg();fillVg2();drawFag();saveP();$('pn_fag').open=false;VIEW='all';markView();show('treff')}
+function markView(){document.querySelectorAll('#f_view button').forEach(x=>x.classList.toggle('on',x.dataset.v===VIEW))}
 function renderHome(){
   const top=$('h_top'),main=$('h_main');
   if(!P.fag.length){main.classList.add('hidden');
     if(!HOMEPROG){
-      top.innerHTML=`<div class="hstart"><h1 class="hello">Finn læreplass i hele Norge</h1><p class="sub" style="margin:0 auto;max-width:460px">Fyll ut profilen din, så viser vi deg de godkjente lærebedriftene som passer deg best.</p><button class="btn bigcta" type="button" id="h_prof">Vis bedriftene som passer</button></div><p class="meta orp">Eller velg utdanningsprogram direkte:</p>
-        <div class="ptiles">${PROGS.map(p=>`<button class="ptile" type="button" data-p="${p.c}"><span class="pic">${svgI(PICON[p.c]||'')}</span><b>${esc(PSHORT[p.c]||p.n)}</b><small>${PCOUNT[p.c]} bedrifter i ${esc(FYN)}</small></button>`).join('')}</div>`;
-      top.querySelectorAll('.ptile').forEach(b=>b.onclick=()=>{HOMEPROG=b.dataset.p;renderHome();window.scrollTo(0,0)});
-      $('h_prof').onclick=()=>show('profil');
+      top.innerHTML=`<div class="hstart"><h1 class="hello">Finn læreplassen din</h1>
+        <div class="fysel"><label for="h_fy">Hvor vil du jobbe?</label><select id="h_fy">${fylkeOptions(true)}</select></div></div>
+        <p class="lblq">Hva går du på?</p>
+        <div class="ptiles">${PROGS.map(p=>`<button class="ptile" type="button" data-p="${p.c}"><span class="pic">${svgI(PICON[p.c]||'')}</span><b>${esc(PSHORT[p.c]||p.n)}</b></button>`).join('')}</div>
+        <button class="btn ghost anyfag" type="button" id="h_any">Vet ikke ennå</button>
+        <p class="free">Gratis. Ingen innlogging.</p>`;
+      top.querySelectorAll('.ptile').forEach(b=>b.onclick=()=>{HOMEPROG=b.dataset.p;HOMEV='';renderHome();window.scrollTo(0,0)});
+      $('h_fy').onchange=e=>setFylke(e.target.value);
+      $('h_any').onclick=()=>chooseFag('','',Object.keys(FAG),true);
     }else{
-      const fs=progFags(HOMEPROG).sort((a,b)=>FAGN[b]-FAGN[a]);
-      top.innerHTML=`<button class="back" type="button" id="h_back">Alle programmer</button><h1 class="hello">Hvilket fag?</h1><p class="sub" style="margin:0">${esc(PSHORT[HOMEPROG]||progName(HOMEPROG))} – velg faget du vil ha læreplass i.</p>
-        <div class="flist">${fs.map(f=>`<button type="button" data-f="${f}">${esc(FAG[f])}<small>${FAGN[f]} bedrifter</small><span class="chev">›</span></button>`).join('')}</div>`;
-      $('h_back').onclick=()=>{HOMEPROG='';renderHome()};
-      top.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{P.prog=HOMEPROG;P.vg2='';P.fag=[b.dataset.f];P.allFag=false;HOMEPROG='';
-        fillProg();fillVg2();drawFag();saveP();show('treff');toast('Viser bedrifter for '+fagLow(b.dataset.f))});
+      const v=HOMEV&&VG2[HOMEV];const fs=(v?v.f.filter(f=>FAG[f]):progFags(HOMEPROG)).slice().sort((a,b)=>FAGN[b]-FAGN[a]);
+      top.innerHTML=`<button class="back" type="button" id="h_back">Tilbake</button><h1 class="hello">Hvilket fag?</h1><p class="sub" style="margin:0">${esc(v?v.n:PSHORT[HOMEPROG]||progName(HOMEPROG))} · ${esc(FYN)}</p>
+        <div class="flist">${fs.map(f=>`<button type="button" data-f="${f}">${esc(FAG[f])}<small>${FAGN[f]===1?'1 bedrift':FAGN[f]+' bedrifter'}</small><span class="chev">›</span></button>`).join('')}</div>
+        <button class="btn ghost anyfag" type="button" id="h_any">Vet ikke ennå, vis alle</button>`;
+      $('h_back').onclick=()=>{HOMEPROG=HOMEV='';renderHome();window.scrollTo(0,0)};
+      const go=l=>chooseFag(HOMEPROG,HOMEV,l);
+      top.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>go([b.dataset.f]));$('h_any').onclick=()=>go(fs);
     }
     return}
   main.classList.remove('hidden');
-  const cc=completeness(),cp=cc.pct,cdone=!cc.miss.length;
-  top.innerHTML=`<h1 class="hello">${greet()}</h1><p class="sub" style="margin:0">Læreplass i ${esc(fagText(true))} · ${esc(FYN)}</p><button class="btn hprof${cdone?' ghost':''}" type="button" id="h_prof">${cdone?'Endre profilen':'Fyll ut profilen ('+cp+' %)'}</button>`;
-  $('h_prof').onclick=()=>show('profil');
-  $('strip').innerHTML=heroHtml();drawNext();
-  const best=[];for(const c of C){const sc=score(c);if(sc.hit.length&&!DONE.includes((ST[c.no]||{}).s))best.push({c,...sc})}
-  best.sort((a,b)=>b.s-a.s||b.c.laerN-a.c.laerN);
-  $('h_best').innerHTML=best.slice(0,8).map(x=>`<button class="hcard" type="button" data-no="${x.c.no}">${avHtml(x.c)}<b>${esc(x.c.name)}</b><span class="meta">${esc(shortAddr(x.c.addr))}</span><span class="pill g" style="align-self:flex-start">${x.s} % match</span></button>`).join('');
-  $('h_best').querySelectorAll('.hcard').forEach(b=>b.onclick=()=>openCo(b.dataset.no));
-  const nSt=Object.values(ST).filter(x=>x.s).length;
-  const q=[['list','Alle bedrifter',C.length+' i '+FYN,()=>show('alle')],['book','Lagret',PICK.length+(PICK.length===1?' bedrift':' bedrifter'),()=>{VIEW='saved';document.querySelectorAll('#f_view button').forEach(x=>x.classList.toggle('on',x.dataset.v==='saved'));show('treff')}],
-    ['send','Søknader',nSt+' med status',()=>show('sok')],['tip','Slik får du læreplass','5 enkle steg',()=>show('info')]];
-  $('h_quick').innerHTML=q.map((x,i)=>`<button class="qtile" type="button" data-i="${i}"><span class="ic">${svgI(QICON[x[0]])}</span><b>${x[1]}</b><span>${x[2]}</span></button>`).join('');
-  $('h_quick').querySelectorAll('.qtile').forEach(b=>b.onclick=q[+b.dataset.i][3]);
+  const n=C.filter(c=>c.fag.some(f=>P.fag.includes(f))).length;
+  top.innerHTML=`<h1 class="hello">${greet()}</h1><p class="sub" style="margin:0">${n===1?'1 bedrift':n+' bedrifter'} i ${esc(FYN)} kan ha lærling i ${esc(fagText(true))}.</p><button class="btn hcta" type="button" id="h_go">Se bedriftene</button>`;
+  $('h_go').onclick=()=>{VIEW='all';markView();show('treff')};
+  $('strip').innerHTML=fristHtml();$('strip').onclick=()=>show('info');
+  drawNext();drawCalls();
 }
-$('h_go').onclick=()=>{VIEW='all';document.querySelectorAll('#f_view button').forEach(x=>x.classList.toggle('on',x.dataset.v==='all'));show('treff')};
-$('h_saved').onclick=()=>{VIEW='saved';document.querySelectorAll('#f_view button').forEach(x=>x.classList.toggle('on',x.dataset.v==='saved'));show('treff')};
-$('h_all').onclick=()=>$('h_go').onclick();
-$('h_search').onsubmit=e=>{e.preventDefault();$('f_q').value=$('h_q').value.trim();VIEW='all';document.querySelectorAll('#f_view button').forEach(x=>x.classList.toggle('on',x.dataset.v==='all'));show('treff');$('h_q').value=''};
+
+// ---------- ring tre ----------
+const FRI=['1-1','5-1','5-17','12-24','12-25','12-26','12-31'];
+function callDay(){const n=new Date(),d=new Date(n.getFullYear(),n.getMonth(),n.getDate());const off=x=>x.getDay()===0||x.getDay()===6||FRI.includes((x.getMonth()+1)+'-'+x.getDate());
+  if(n.getHours()>=16)d.setDate(d.getDate()+1);while(off(d))d.setDate(d.getDate()+1);
+  const diff=Math.round((d-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);
+  return {key:d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),txt:diff===0?'i dag':diff===1?'i morgen':'på '+['søndag','mandag','tirsdag','onsdag','torsdag','fredag','lørdag'][d.getDay()]}}
+const waitingReply=x=>!!x&&((x.s==='sendt'&&daysSince(x.d)>=7)||(x.s==='ringt'&&daysSince(x.d)>=21));
+function callList(){const day=callDay(),k=[day.key,FY,...P.fag].join('|').slice(0,400);let R=S.get('ring',null);
+  if(!R||R.k!==k||!Array.isArray(R.nos)){
+    const tel=new Set(),pool=[];
+    for(const c of C){if(!c.tlf||!c.fag.some(f=>P.fag.includes(f)))continue;const st=ST[c.no]||{},again=waitingReply(st);if(DONE.includes(st.s)&&!again)continue;
+      pool.push({c,p:score(c).s+(again?300:0)+(PICK.includes(c.no)?150:0)+(c.mail?0:12)-(c.emp>500?40:0)})}
+    pool.sort((a,b)=>b.p-a.p||b.c.laerN-a.c.laerN);const nos=[];
+    for(const x of pool){const h=telHref(x.c.tlf);if(tel.has(h))continue;tel.add(h);nos.push(x.c.no);if(nos.length===3)break}
+    R={k,nos,done:{}};S.set('ring',R)}
+  R.done=R.done||{};return {R,day}}
+function drawCalls(){const {R,day}=callList();const box=$('h_call');const cs=R.nos.map(no=>CBY[no]).filter(Boolean);
+  if(!cs.length){box.innerHTML='';return}
+  const left=cs.filter(c=>!R.done[c.no]).length;
+  box.innerHTML=`<div class="sec-h"><h3>Ring ${cs.length===3?'tre':cs.length===2?'to':'én'} ${day.txt}</h3>${left?'<button type="button" id="c_say">Hva sier jeg?</button>':''}</div>
+   <div class="calls">${cs.map(c=>`<div class="crow${R.done[c.no]?' ok':''}"><button class="w" type="button" data-no="${c.no}"><b>${esc(c.name)}</b><span>${R.done[c.no]?esc(R.done[c.no]):(waitingReply(ST[c.no])?'Ring på nytt · ':'')+esc(c.tlf)}</span></button>${R.done[c.no]?'<span class="chk2" aria-label="Ferdig">✓</span>':`<a class="btn" href="${telHref(c.tlf)}" data-call="${c.no}">Ring</a>`}</div>`).join('')}</div>
+   ${left?'':'<p class="free">Bra jobba! Du får nye bedrifter neste hverdag.</p>'}`;
+  box.querySelectorAll('.w').forEach(b=>b.onclick=()=>openCo(b.dataset.no));
+  box.querySelectorAll('[data-call]').forEach(a=>a.onclick=()=>{const no=a.dataset.call;CLOUD.ev(no,'contact');setTimeout(()=>askCall(no),400)});
+  if($('c_say'))$('c_say').onclick=()=>{const c=cs.find(x=>!R.done[x.no]);sheet('Hva sier jeg?',`<div class="script">${esc(callShort(c))}</div><button class="btn" type="button" data-x>Lukk</button>`)}}
+function sheet(title,html){document.querySelectorAll('.modal').forEach(m=>m.remove());const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div class="card" role="dialog" aria-modal="true"><h2>${esc(title)}</h2>${html}</div>`;document.body.appendChild(m);
+  m.onclick=e=>{if(e.target===m||e.target.closest('[data-x]'))m.remove()};return m}
+function askCall(no){const c=CBY[no];const o=[['intervju','Jeg fikk intervju'],['skal','De vil ha en søknad'],['ringt','De skal tenke på det'],['nei','De har ikke plass'],['','Ingen svarte']];
+  const m=sheet('Hvordan gikk det?',`<p class="sub" style="margin:0">${esc(c.name)}</p><div class="opts">${o.map((x,i)=>`<button class="btn ghost" type="button" data-i="${i}">${x[1]}</button>`).join('')}</div><button class="btn link" type="button" data-x style="margin-top:12px">Jeg ringte ikke</button>`);
+  m.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const [s,txt]=o[+b.dataset.i];m.remove();const {R}=callList();R.done[no]=txt;S.set('ring',R);
+    if(s)setST(no,{s,d:today()});
+    if(s==='skal'){if(!PICK.includes(no)&&PICK.length<MAXPICK){PICK.push(no);savePick()}openCo(no);toast('Lagret. Skriv søknaden nå');return}
+    renderHome()})}
+
+// ---------- slik får du læreplass ----------
+function renderInfo(){const L=late();const st=L?[
+   ['Ring på nytt','Mange bedrifter bestemmer seg i juni og august. Ring dem du ikke har hørt fra.'],
+   ['Prøv flere bedrifter','Se etter små bedrifter, nabofylker og fag som ligner. Du kan bytte fylke og fag under Profil.'],
+   ['Snakk med fylket','Fagopplæringskontoret kan hjelpe deg med å finne en bedrift. Lenken er nederst.'],
+   ['Ha en plan B','Har du rett til videregående og søkte i Vigo, skal du få et annet tilbud, ofte Vg3 i skole. Får du læreplass senere, kan du bytte.']
+  ]:[
+   ['Søk i Vigo innen 1. mars','Søk på <a href="https://www.vigo.no" target="_blank" rel="noopener">vigo.no</a>. <b>Fristen er 1. februar</b> hvis du søker som lærekandidat eller praksisbrevkandidat, eller har behov for særskilt tilrettelegging. Usikker? Spør rådgiveren din.'],
+   ['Søk direkte hos bedriftene','Vigo er ikke nok alene. Send CV og søknad til dem du helst vil til.'],
+   ['Ring eller møt opp','Mange små bedrifter velger den som tar kontakt selv.'],
+   ['Følg opp','Ikke hørt noe på en uke? Ring. Vi minner deg på det.']];
+  $('i_body').innerHTML=`<h2>${L?'Fortsatt på jakt?':'Slik får du læreplass'}</h2><p class="sub">${L?'Det er ikke for sent. Lærekontrakter kan skrives hele året.':'Fire steg.'}</p>`+
+   st.map(([h,b],i)=>`<details class="panel"${i?'':' open'}><summary><h3>${i+1}. ${h}</h3></summary><div class="pbody">${b}</div></details>`).join('')}
+
+// ---------- klasselenke ----------
+let klInit=false;
+function renderKlasse(){if(!klInit){klInit=true;$('k_fy').innerHTML=fylkeOptions(true);
+    $('k_kl').innerHTML='<option value="">Velg klasse</option>'+PROGS.map(p=>`<optgroup label="${esc(p.n)}"><option value="${p.c}">Vg1 ${esc(p.n)}</option>${p.v.filter(v=>!v.c.startsWith('X')).map(v=>`<option value="${v.c}">Vg2 ${esc(v.n)}</option>`).join('')}</optgroup>`).join('');
+    $('k_fy').onchange=$('k_kl').onchange=drawKlasse;if(window.top!==window)$('k_print').classList.add('hidden')}
+  drawKlasse()}
+async function drawKlasse(){const kl=$('k_kl').value,fy=$('k_fy').value;$('k_out').classList.toggle('hidden',!kl);if(!kl)return;
+  const url='https://laerlingjakt.no/?k='+fy+'-'+kl;$('k_url').textContent=url.replace('https://','');
+  $('k_copy').onclick=async()=>{try{await navigator.clipboard.writeText(url);toast('Lenken er kopiert')}catch(e){toast('Marker lenken og kopier')}};
+  let svg='';try{await loadScript('qr.js',()=>!!window.qrcode);const q=qrcode(0,'M');q.addData(url);q.make();svg=q.createSvgTag({cellSize:4,margin:16,scalable:true})}catch(e){}
+  if($('k_kl').value!==kl||$('k_fy').value!==fy)return;
+  $('k_qr').innerHTML=svg;$('k_qr').classList.toggle('hidden',!svg);$('k_print').disabled=!svg;
+  const kn=$('k_kl').selectedOptions[0].textContent,fn=(FYLKER.find(f=>f[0]===fy)||[])[1]||'';
+  $('k_print').onclick=()=>{$('plakat').innerHTML=`<h1>Finn læreplassen din</h1><p>${esc(kn)} · ${esc(fn)}</p>${svg}<p>${esc(url.replace('https://',''))}</p>`;document.body.classList.add('pl');window.print();document.body.classList.remove('pl')}}
+$('kl_open').onclick=()=>show('klasse');$('kl_foot').onclick=e=>{e.preventDefault();show('klasse')};$('k_back').onclick=()=>goBack('hjem');
 
 // ---------- oppstart ----------
 initFilters();initAll();updatePickbar();
-if(!S.get('welcomed',null)){S.set('welcomed',1);showWelcome()}
 if(DEMO_ON){try{const c=document.createElement('canvas');c.width=300;c.height=375;const g=c.getContext('2d');
   g.fillStyle='#cfe3f5';g.fillRect(0,0,300,375);g.fillStyle='#8a5a3c';g.beginPath();g.arc(150,150,72,0,7);g.fill();
   g.fillStyle='#2f4f7a';g.beginPath();g.ellipse(150,380,130,120,0,0,7);g.fill();
@@ -1644,12 +1741,17 @@ if(DEMO_ON){try{const c=document.createElement('canvas');c.width=300;c.height=37
 if(S.get('demo_done',null)&&P.navn==='Test Testesen'){const n=document.createElement('div');n.className='note';n.style.marginBottom='14px';
   n.innerHTML='Dette er <b>oppdiktet testdata</b>. Slett den under Innstillinger → «Slett alt».';$('profil').insertBefore(n,$('profil').children[2])}
 try{CLOUD.loadProfiles()}catch(e){}
+// klasselenke: ?k=<fylke>-<Vg1- eller Vg2-kode>. Endrer aldri fag eleven allerede har valgt.
+(()=>{const m=/[?&]k=\d{2}-(\w+)/.exec(location.search);if(!m)return;
+  if(!P.fag.length){const v=VG2[m[1]],p=v?v.prog:(PROGS.find(x=>x.c===m[1])||{}).c;P.fylke=FY;if(p){P.prog=p;P.vg2=v?m[1]:''}S.set('profil',P);fillProg();fillVg2()}
+  try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}})();
+if(!P.fag.length&&P.prog){HOMEPROG=P.prog;HOMEV=P.vg2||''}
 (()=>{const h=decodeURIComponent(location.hash.slice(1));if(h&&(SECTIONS.includes(h)||h.startsWith('bedrift/'))&&h!=='detalj')show(h,false);else show('hjem',false)})();
 </script>
 <script src="sb.js"></script>
 <script>
 (function(){
-  var fy='03';try{var pp=JSON.parse(localStorage.getItem('lpe_profil')||'null');if(pp&&/^\d{2}$/.test(pp.fylke||''))fy=pp.fylke}catch(e){}
+  var fy='03';try{var pp=JSON.parse(localStorage.getItem('lpe_profil')||'null');if(pp&&/^\d{2}$/.test(pp.fylke||''))fy=pp.fylke;var k=/[?&]k=(\d{2})-/.exec(location.search);if(k&&!(pp&&pp.fag&&pp.fag.length))fy=k[1]}catch(e){}
   var top=document.getElementById('h_top');if(top)top.innerHTML='<p class="meta" style="padding:40px 0">Laster bedrifter …</p>';
   function start(d){window.__D=d;var s=document.createElement('script');s.textContent=document.getElementById('appjs').textContent;document.body.appendChild(s)}
   function fail(){if(top)top.innerHTML='<div style="padding:40px 0"><h1 class="hello">Fikk ikke lastet bedriftene</h1><p class="sub">Sjekk nettet og prøv igjen.</p><button class="btn" type="button" onclick="location.reload()">Prøv igjen</button></div>'}

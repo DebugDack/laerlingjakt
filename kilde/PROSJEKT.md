@@ -30,13 +30,13 @@ Lærlingjakt is a Norwegian web app (PWA) that helps students find and apply for
 - **The template, `kilde/app.html`:**
   - The main JS is inside `<script type="text/plain" id="appjs">`. A loader fetches `data/f{fylke}.json` (from the profile's county, default 03 Oslo), sets `window.__D`, then runs the app code.
   - Placeholders: `__LOGO__` (logo.svg.txt), `__DATE__` (date.txt), `__DEMO__` (true only in James's artifact), and `<!--PWA-->`.
-- **`build.py`** builds web/index.html (for GitHub, with PWA tags), art_james/ (with demo data) and art_friend/, and copies bedrift.html. The paths inside are absolute (/home/claude/...), so adjust them if the folders change.
+- **`build.py`** (`python3 kilde/build.py [out dir]`) writes index.html and the copied files to the repo root, and art_james/ (demo data) and art_friend/ to the out dir.
 - **`build_nat.py`** builds the per-county data files from NLR (nlr.udir.no) and Brreg data. The raw input files are not in the repo; the built data/*.json is.
 - **Tests:**
-  - `test_app.py` drives the student app through the artifact emulator with Playwright: 437 checks, all passing.
+  - `test_app.py` drives the student app: `python3 kilde/test_app.py .`. Uses the artifact emulator if installed, otherwise plain Chromium. `LJ_ITER=1|2|3` runs one of the three pupils, so they can run at the same time.
   - `test_bedrift.py` tests the company dashboard with plain Playwright, using file://.
 - **Deploying:**
-  - GitHub: upload the built files at github.com/DebugDack/laerlingjakt/upload/main using James's Chrome. When sw.js changes, bump its cache name; the current one is `laerlingjakt-v12`.
+  - GitHub: upload the built files at github.com/DebugDack/laerlingjakt/upload/main using James's Chrome. When sw.js changes, bump its cache name; read it in sw.js.
   - Artifacts: publish_files to both slugs.
 - **localStorage:** keys start with `lpe_` for the student app and `lpb_` for the dashboard demo. Supabase sessions are stored under `lj_sb` (student) and `lj_sbb` (company).
 
@@ -83,3 +83,10 @@ Note: the old debugdack.github.io address has a different origin, so profiles sa
 Scheduled tasks on claude.ai. All of them write their results to the private **Agent HQ** page, https://claude.ai/artifact/GSQx82RNAMcohssFf6qmkD (slug 7d056f20-43df-46b4-a77a-4de9d474810a), using `kilde/agenter/logg.py`. The board template is `kilde/agenter/tavle.html`.
 - One scheduled task, «Lærlingjakt · Agents», runs every morning at 06:47: bug check (`python3 kilde/sjekk.py`) and TikTok package daily, weekly report and company leads on Mondays, data check on Sundays.
 The agents write in English for James. The app itself stays in Norwegian.
+
+## Simpler student app (29 December 2026)
+- Four tabs: Hjem, Bedrifter, Søknader, Profil. «Alle bedrifter» is reached from Bedrifter → «Alle fag». The welcome box is gone; the front page asks county and programme.
+- Class link: `https://laerlingjakt.no/?k=<county>-<Vg1 or Vg2 code>`, for example `?k=46-ELELE2`. Teachers make it under «For lærere». It never changes a trade the pupil has already chosen. `qr.js` is qrcode-generator 1.4.4 (MIT).
+- «Ring tre»: three companies per working day, stored in `lpe_ring`.
+- After 1 March (`late()`): no countdown to next year. It runs 2 March to 31 August, and all autumn for pupils marked «Ferdig med Vg2».
+- Match percentages are no longer shown, because most companies got the same number. The score still sorts the list.

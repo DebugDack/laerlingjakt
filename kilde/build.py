@@ -1,7 +1,11 @@
-import re, os, shutil
-t=open('/home/claude/all/app.html',encoding='utf8').read()
-logo=open('/home/claude/all/logo.svg.txt',encoding='utf8').read()
-b=t.replace('__LOGO__',logo).replace('__DATE__',open('/home/claude/all/date.txt').read().strip() if os.path.exists('/home/claude/all/date.txt') else '')
+#!/usr/bin/env python3
+"""Bygger nettstedet fra kilde/. Kjør: python3 kilde/build.py [mappe for artefaktene, standard /tmp/laerlingjakt-art]
+Skriver index.html + kopier til repo-roten, og art_james/ (demodata) og art_friend/ til mappen."""
+import os, shutil, sys
+K=os.path.dirname(os.path.abspath(__file__));ROOT=os.path.dirname(K)
+OUT=sys.argv[1] if len(sys.argv)>1 else '/tmp/laerlingjakt-art'
+rd=lambda n:open(os.path.join(K,n),encoding='utf8').read()
+b=rd('app.html').replace('__LOGO__',rd('logo.svg.txt')).replace('__DATE__',rd('date.txt').strip())
 art=b.replace('<!--PWA-->\n','')
 pwa='''<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -12,16 +16,12 @@ pwa='''<link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Lærlingjakt">
 '''
 w=b.replace('__DEMO__','false').replace('<!--PWA-->\n',pwa).replace('</body>',"<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>\n</body>")
-open('/home/claude/web/index.html','w',encoding='utf8').write(w)
-for d,demo in (('/home/claude/art_james','true'),('/home/claude/art_friend','false')):
-    os.makedirs(d,exist_ok=True)
+open(os.path.join(ROOT,'index.html'),'w',encoding='utf8').write(w)
+FILES=[f for f in ('bedrift.html','sb.js','personvern.html','qr.js') if os.path.exists(os.path.join(K,f))]
+for f in FILES: shutil.copy(os.path.join(K,f),os.path.join(ROOT,f))
+for d,demo in (('art_james','true'),('art_friend','false')):
+    d=os.path.join(OUT,d);shutil.rmtree(d,ignore_errors=True);os.makedirs(d)
     open(d+'/index.html','w',encoding='utf8').write(art.replace('__DEMO__',demo))
-    if os.path.isdir('/home/claude/web/data'):
-        shutil.rmtree(d+'/data',ignore_errors=True); shutil.copytree('/home/claude/web/data',d+'/data')
-js=re.findall(r'<script type="text/plain" id="appjs">\n\'use strict\';([\s\S]*?)</script>',b)[0];open('/tmp/a.js','w').write(js)
-
-import shutil
-for d in ['/home/claude/web','/home/claude/art_james','/home/claude/art_friend']:
-    for f in ('bedrift.html','sb.js','personvern.html'):
-        shutil.copy('/home/claude/all/'+f,d+'/'+f)
-print('bedrift copied')
+    shutil.copytree(os.path.join(ROOT,'data'),d+'/data')
+    for f in FILES: shutil.copy(os.path.join(K,f),d+'/'+f)
+print('Bygget:',ROOT,OUT)

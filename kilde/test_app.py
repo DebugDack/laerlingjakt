@@ -7,10 +7,9 @@ SHOTS = sys.argv[2] if len(sys.argv) > 2 else ""
 os.environ.setdefault("NO_PROXY", "127.0.0.1,localhost")
 for n in ("NODE_OPTIONS", "NODE_PATH", "NODE_COMPILE_CACHE", "PLAYWRIGHT_NODEJS_PATH"): os.environ.pop(n, None)
 os.environ["WS_NO_BUFFER_UTIL"] = os.environ["WS_NO_UTF_8_VALIDATE"] = "1"
-out = tempfile.mkdtemp(prefix="test-", dir=WORK_DIR)
+out = tempfile.mkdtemp(prefix="test-", dir=WORK_DIR if os.path.isdir(WORK_DIR) else None)
 
 RESULTS = []
-WELCOME = []
 def check(name, cond, info=""):
     RESULTS.append((name, bool(cond), str(info)[:200]))
 
@@ -20,31 +19,37 @@ ITER = [
     {"prog": "HSHSF1", "vg2": "", "fag": None, "navn": "Ali Ahmed", "post": "0960", "tlf": "90000000", "epost": "", "int": 8, "q": "omsorg"},
 ]
 
-serve = subprocess.Popen([COMMAND, "serve", os.path.abspath(SOURCE), "--shell-dir", SHELL_DIR, "--runtime-dir", RUNTIME_DIR], stdout=subprocess.PIPE, text=True)
+EMU = os.path.exists(COMMAND)  # uten emulatoren testes siden rett i Chromium
+CONTENT = os.environ.get("LJ_ITER")
+if CONTENT: ITER = [ITER[int(CONTENT) - 1]]
+PORT = 8700 + os.getpid() % 90
+serve = subprocess.Popen([COMMAND, "serve", os.path.abspath(SOURCE), "--shell-dir", SHELL_DIR, "--runtime-dir", RUNTIME_DIR] if EMU else [sys.executable, "-m", "http.server", str(PORT), "--bind", "127.0.0.1"], cwd=None if EMU else SOURCE, stdout=subprocess.PIPE if EMU else subprocess.DEVNULL, stderr=None if EMU else subprocess.DEVNULL, text=True)
 try:
-    ready = json.loads(serve.stdout.readline())
+    ready = json.loads(serve.stdout.readline()) if EMU else time.sleep(1)
     with sync_playwright() as pw:
-        browser = pw.chromium.connect_over_cdp(ready["cdp"])
-        ctx = browser.contexts[0]
+        browser = pw.chromium.connect_over_cdp(ready["cdp"]) if EMU else pw.chromium.launch()
+        ctx = browser.contexts[0] if EMU else browser.new_context(viewport={"width": 1200, "height": 800}, service_workers="block")
         errors = []
         IGN = ("Content-Security-Policy", "ERR_TUNNEL", "fonts.g", "cdnjs", "ERR_FAILED", "net::", "Failed to load resource")
         def fresh_page():
-            p = ctx.new_page()
+            p = ctx.new_page(); p.set_default_timeout(8000)
             p.on("console", lambda m: m.type == "error" and not any(s in m.text for s in IGN) and errors.append(m.text[:300]))
             p.on("pageerror", lambda e: errors.append("uncaught: " + str(e)[:400]))
             return p
         page = fresh_page()
 
-        def load():
-            page.goto(ready["shellUrl"])
-            page.wait_for_function("() => (window.__frameEmulator?.diag()?.marks ?? []).some(m => m.ev === 'ready')", timeout=20000)
-            page.wait_for_timeout(800)
-            fr = next(f for f in page.frames if f.url.startswith(ready["contentOrigin"] + "/_f/"))
-            w = fr.evaluate("() => !!document.querySelector('.welcome')")
-            WELCOME.append(w)
-            if w:
-                fr.click("#wl_go")
-            return fr
+        def frame():
+            return next(f for f in page.frames if f.url.startswith(ready["contentOrigin"] + "/_f/")) if EMU else page
+
+        def load(q=""):
+            if EMU:
+                page.goto(ready["shellUrl"])
+                page.wait_for_function("() => (window.__frameEmulator?.diag()?.marks ?? []).some(m => m.ev === 'ready')", timeout=20000)
+                page.wait_for_timeout(800)
+            else:
+                page.goto("about:blank"); page.goto(f"http://127.0.0.1:{PORT}/index.html{q}")
+                page.wait_for_function("() => typeof renderHome === 'function' && document.body.dataset.page", timeout=20000)
+            return frame()
 
         def shot(fr, name):
             if SHOTS:
@@ -60,13 +65,8 @@ try:
                 ev("() => { Object.keys(localStorage).filter(k=>k.startsWith('lpe_')).forEach(k=>localStorage.removeItem(k)); }")
                 F = load(); ev = F.evaluate
                 # ---------- PROFIL ----------
-                check(f"{tag} velkomstskjerm vises første gang", WELCOME[-1])
-                F = load(); ev = F.evaluate
-                check(f"{tag} velkomstskjerm vises ikke igjen", not WELCOME[-1])
-                ev("() => showWelcome()")
-                check(f"{tag} intro kan åpnes fra innstillinger", ev("() => !!document.querySelector('.welcome #wl_go')"))
-                F.click(".welcome #wl_go")
-                check(f"{tag} intro lukkes", ev("() => !document.querySelector('.welcome')"))
+                check(f"{tag} ingen velkomstboks foran forsiden", ev("() => !document.querySelector('.modal')"))
+                check(f"{tag} fylke kan velges på forsiden", ev("() => document.querySelectorAll('#h_fy option').length") > 10)
                 check(f"{tag} starter på Hjem", ev("() => !document.getElementById('hjem').classList.contains('hidden')"))
                 check(f"{tag} programfliser vises", ev("() => document.querySelectorAll('#h_top .ptile').length") == 10)
                 F.click(f"#h_top .ptile[data-p='{cfg['prog']}']")
@@ -78,10 +78,10 @@ try:
                 F.click("#h_top .flist [data-f] >> nth=0")
                 check(f"{tag} valg av fag åpner treff", ev("() => !document.getElementById('treff').classList.contains('hidden') && cur.length>0 && P.fag.length===1"))
                 ev("() => show('hjem')")
-                check(f"{tag} hjem viser status og beste treff", ev("() => !document.getElementById('h_main').classList.contains('hidden') && document.querySelectorAll('#h_best .hcard').length>0 && document.querySelectorAll('#h_quick .qtile').length===4"))
-                F.click("#h_best .hcard >> nth=0")
+                check(f"{tag} hjem viser status og beste treff", ev("() => !document.getElementById('h_main').classList.contains('hidden') && document.querySelectorAll('#h_call .crow').length>0 && !!document.getElementById('h_go')"))
+                F.click("#h_call .crow .w >> nth=0")
                 check(f"{tag} kort på hjem åpner bedrift", ev("() => !document.getElementById('detalj').classList.contains('hidden')"))
-                ev("() => show('profil')")
+                ev("() => { show('profil'); document.querySelectorAll('#profil details.panel').forEach(d => d.open = true) }")
                 F.select_option("#p_prog", cfg["prog"])
                 ev("() => document.querySelectorAll('#profil details.fold').forEach(d=>d.open=true)")
                 if cfg["vg2"]:
@@ -122,7 +122,7 @@ try:
                 F.fill("#p_cv", "CV\nNavn: " + cfg["navn"] + "\nErfaring: kundeservice i butikk, sveis-kurs, data")
                 check(f"{tag} CV-nøkkelord vises", ev("() => document.querySelectorAll('#cvkw .tag').length") >= 1)
                 check(f"{tag} CV-boks oppdatert", "CV-tekst" in ev("() => document.getElementById('cvbox').textContent"))
-                check(f"{tag} profilmåler oppdateres", int(ev("() => parseInt(document.querySelector('#meter .pct').textContent)")) >= 70, ev("() => document.getElementById('meter').textContent"))
+                check(f"{tag} profilmåler oppdateres", ev("() => completeness().pct") >= 70 and "Klar" in ev("() => document.getElementById('meter').textContent"), ev("() => document.getElementById('meter').textContent"))
                 stored = ev("() => JSON.parse(localStorage.getItem('lpe_profil'))")
                 check(f"{tag} profil lagret i localStorage", stored.get("navn") == cfg["navn"] and stored.get("prog") == cfg["prog"] and stored.get("fag"), stored.get("fag"))
                 # CV-sjekk (mal)
@@ -153,7 +153,7 @@ try:
                 top = ev("() => cur[0] && cur[0].s")
                 check(f"{tag} beste match har poeng", top and top > 40, top)
                 check(f"{tag} sortert etter match", ev("() => cur.every((x,i)=>i===0||cur[i-1].s>=x.s)"))
-                check(f"{tag} fristen vises", "dager" in ev("() => document.getElementById('strip').textContent") or "dag" in ev("() => document.getElementById('strip').textContent"))
+                check(f"{tag} fristen vises", ev("() => { renderHome(); return /dag|ikke for sent/.test(document.getElementById('strip').textContent) }"))
                 if n > 40:
                     F.click("#more"); check(f"{tag} vis flere", ev("() => document.querySelectorAll('#list .co').length") == min(n, 80))
                 check(f"{tag} filter er skjult som standard", ev("() => document.getElementById('morebox').classList.contains('hidden')"))
@@ -244,7 +244,7 @@ try:
                 F.click("#d_back"); page.wait_for_timeout(300)
                 check(f"{tag} tilbake går til treff", ev("() => !document.getElementById('treff').classList.contains('hidden')"))
                 check(f"{tag} besøkt bedrift merkes som sett", ev("(no) => document.querySelector(`.co[data-no='${no}']`).classList.contains('seen')", no))
-                check(f"{tag} neste steg vises", ev("() => document.querySelectorAll('#nextsteps .step').length") >= 1)
+                check(f"{tag} neste steg vises", ev("() => { drawNext(); return document.querySelectorAll('#nextsteps .step').length }") >= 1)
                 check(f"{tag} lenker til ledige plasser", "FINN" in ev("() => document.getElementById('adlinks').textContent"))
                 check(f"{tag} status vises som merke på kortet", ev("(no) => !!document.querySelector(`.co[data-no='${no}'] .badge`)", no))
                 # ---------- SEND ----------
@@ -253,7 +253,7 @@ try:
                 F.click("#pb_go")
                 check(f"{tag} sendeside åpner", ev("() => !document.getElementById('send').classList.contains('hidden')"))
                 check(f"{tag} rader for alle valgte", ev("() => document.querySelectorAll('#s_rows .srow').length") == np2)
-                check(f"{tag} sjekkliste viser navn ok", "✓ Navn" in ev("() => document.getElementById('s_chk').textContent"))
+                check(f"{tag} sendeside maser ikke om navn som er fylt ut", "navn" not in ev("() => document.getElementById('s_chk').textContent"))
                 F.click("#s_write"); page.wait_for_timeout(800)
                 check(f"{tag} alle søknader skrevet", ev("() => pickCos().every(c=>(ST[c.no]||{}).letter)"))
                 F.click("#s_rows [data-rm] >> nth=0")
@@ -307,6 +307,29 @@ try:
                 check(f"{tag} alle: åpner detalj", ev("() => !document.getElementById('detalj').classList.contains('hidden')"))
                 page.go_back(); page.wait_for_timeout(300)
                 check(f"{tag} nettleserens tilbake-knapp fungerer", ev("() => !document.getElementById('alle').classList.contains('hidden')"))
+                # ---------- RING TRE ----------
+                ev("() => { S.del('ring'); show('hjem') }")
+                nos = ev("() => S.get('ring').nos")
+                check(f"{tag} ring tre: ulike bedrifter med telefon i riktig fag", 1 <= len(nos) <= 3 and len(set(nos)) == len(nos) and ev("(n) => n.every(x => CBY[x].tlf && CBY[x].fag.some(f => P.fag.includes(f)))", nos), nos)
+                check(f"{tag} ring tre: Ring er en tel-lenke", ev("() => [...document.querySelectorAll('#h_call a[data-call]')].every(a => /^tel:\\+?\\d+$/.test(a.getAttribute('href')))"))
+                ev("() => renderHome()")
+                check(f"{tag} ring tre: samme liste hele dagen", ev("() => S.get('ring').nos") == nos)
+                F.click("#c_say")
+                check(f"{tag} ring tre: hva sier jeg", "Hei, jeg heter " + cfg["navn"] in ev("() => document.querySelector('.modal .script').textContent"))
+                F.click(".modal [data-x]")
+                ev("(n) => askCall(n)", nos[0]); F.click(".opts [data-i='2']")
+                check(f"{tag} ring tre: svar lagres som ringt", ev("(n) => ST[n].s === 'ringt' && !!S.get('ring').done[n]", nos[0]))
+                if len(nos) > 1:
+                    ev("(n) => askCall(n)", nos[1]); F.click(".opts [data-i='4']")
+                    check(f"{tag} ring tre: ingen svarte endrer ikke status", ev("(n) => (ST[n]||{}).s !== 'ringt' && !!S.get('ring').done[n]", nos[1]))
+                if len(nos) > 2:
+                    ev("(n) => askCall(n)", nos[2]); F.click(".opts [data-i='1']")
+                    check(f"{tag} ring tre: vil ha søknad lagrer og åpner bedriften", ev("(n) => PICK.includes(n) && detailNo === n && ST[n].s === 'skal'", nos[2]))
+                # ---------- KLASSELENKE ----------
+                ev("() => show('klasse')")
+                F.select_option("#k_fy", "46"); F.select_option("#k_kl", cfg["vg2"] or cfg["prog"])
+                page.wait_for_timeout(500)
+                check(f"{tag} klasselenke: adresse og QR", ev("() => document.getElementById('k_url').textContent") == "laerlingjakt.no/?k=46-" + (cfg["vg2"] or cfg["prog"]) and ev("() => !!document.querySelector('#k_qr svg')"))
                 # ---------- INNSTILLINGER ----------
                 F.click("header .iconbtn")
                 check(f"{tag} innstillinger åpner", ev("() => !document.getElementById('innst').classList.contains('hidden')"))
@@ -322,15 +345,15 @@ try:
                 check(f"{tag} slett spør først", ev("() => !!document.querySelector('.modal #cm_ok')"))
                 F.click(".modal #cm_no")
                 check(f"{tag} avbryt sletter ikke", ev("() => !!localStorage.getItem('lpe_profil')"))
-                if it == 3:
+                if cfg["navn"] == "Ali Ahmed":
                     F.click("#reset"); F.click(".modal #cm_ok"); page.wait_for_timeout(1500)
-                    F = next(f for f in page.frames if f.url.startswith(ready["contentOrigin"] + "/_f/")); ev = F.evaluate
+                    F = frame(); ev = F.evaluate
                     check(f"{tag} slett alt tømmer data", ev("() => !localStorage.getItem('lpe_profil') && !localStorage.getItem('lpe_status') && !localStorage.getItem('lpe_photo')"))
                 # ---------- MOBIL ----------
                 for w in (360, 390, 430):
                     page.set_viewport_size({"width": w, "height": 820}); page.wait_for_timeout(250)
-                    F = next(f for f in page.frames if f.url.startswith(ready["contentOrigin"] + "/_f/")); ev = F.evaluate
-                    for sec in ["hjem", "profil", "treff", "alle", "sok", "info", "innst", "send"]:
+                    F = frame(); ev = F.evaluate
+                    for sec in ["hjem", "profil", "treff", "alle", "sok", "info", "innst", "send", "klasse"]:
                         ev(f"() => show('{sec}')"); page.wait_for_timeout(80)
                         ovf = ev("() => [document.documentElement.scrollWidth, window.innerWidth]")
                         check(f"{tag} mobil {w}px: {sec} uten sideveis scroll", ovf[0] <= ovf[1], ovf)
@@ -341,12 +364,34 @@ try:
                     ev("() => show('hjem')")
                     check(f"{tag} mobil {w}px: bunnmeny synlig", ev("() => getComputedStyle(document.querySelector('nav.tabbar')).display") == "grid")
                 page.set_viewport_size({"width": 1200, "height": 800}); page.wait_for_timeout(200)
-                F = next(f for f in page.frames if f.url.startswith(ready["contentOrigin"] + "/_f/")); ev = F.evaluate
+                F = frame(); ev = F.evaluate
 
 
             except Exception as ex:
                 check(f"[{it}] KRASJ", False, repr(ex)[:300])
                 F = load(); ev = F.evaluate
+        # ---------- klasselenke åpnet av elev, og årstider ----------
+        if not EMU:
+            def elev(q="", when=None):
+                c2 = browser.new_context(viewport={"width": 390, "height": 844}, service_workers="block"); p2 = c2.new_page()
+                p2.on("pageerror", lambda e: errors.append("uncaught: " + str(e)[:400]))
+                if when: p2.clock.set_fixed_time(when)
+                p2.goto(f"http://127.0.0.1:{PORT}/index.html{q}"); p2.wait_for_function("() => typeof renderHome === 'function' && document.body.dataset.page"); return p2
+            p2 = elev("?k=46-ELELE2")
+            check("klasselenke: Vestland og Vg2-fag", p2.evaluate("() => FY==='46' && [...document.querySelectorAll('.flist [data-f]')].every(b=>VG2.ELELE2.f.includes(b.dataset.f))") and "?k" not in p2.url)
+            p2.click(".flist [data-f] >> nth=0")
+            check("klasselenke: gir treff", p2.evaluate("() => cur.length>0 && P.vg2==='ELELE2' && P.fylke==='46'"))
+            f0 = p2.evaluate("() => P.fag"); p2.goto(f"http://127.0.0.1:{PORT}/index.html?k=03-RMRMF1"); p2.wait_for_timeout(700)
+            check("klasselenke: overskriver ikke valgt fag", p2.evaluate("() => P.fag") == f0 and p2.evaluate("() => FY") == "46")
+            for bad in ("?k=99-TULL", "?k=03-TULL", "?k=<b>"):
+                p2 = elev(bad); check(f"klasselenke: ugyldig {bad} gir vanlig forside", p2.evaluate("() => document.querySelectorAll('.ptile').length") == 10)
+            for when, want in (("2027-01-15T12:00:00", "1. februar"), ("2027-02-10T12:00:00", "1. mars"), ("2027-03-01T12:00:00", "Vigo-fristen"), ("2027-03-02T12:00:00", "ikke for sent"), ("2027-08-31T12:00:00", "ikke for sent"), ("2027-09-01T12:00:00", "Vigo-fristen")):
+                p2 = elev("", when); p2.click(".ptile >> nth=0"); p2.click(".flist [data-f] >> nth=0"); p2.evaluate("() => show('hjem')")
+                check(f"årstid {when[:10]}: {want}", want in p2.inner_text("#strip"), p2.inner_text("#strip"))
+                p2.click("#strip"); check(f"årstid {when[:10]}: hjelpesiden passer", ("Fortsatt på jakt" in p2.inner_text("#i_body")) == ("sent" in want))
+            for when, want in (("2026-12-29T12:00:00", "i dag"), ("2026-12-29T17:00:00", "i morgen"), ("2026-12-30T17:00:00", "på mandag"), ("2027-01-09T12:00:00", "på mandag")):
+                p2 = elev("", when); p2.click(".ptile >> nth=0"); p2.click(".flist [data-f] >> nth=0"); p2.evaluate("() => show('hjem')")
+                check(f"ring tre {when}: {want}", p2.inner_text("#h_call h3").endswith(want), p2.inner_text("#h_call h3"))
         # ---------- skjermbilder ----------
         if SHOTS:
             ev("() => { Object.keys(localStorage).filter(k=>k.startsWith('lpe_')).forEach(k=>localStorage.removeItem(k)); }")
