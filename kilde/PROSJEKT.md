@@ -92,6 +92,18 @@ The agents write in English for James. The app itself is in Norwegian first; see
 - After 1 March (`late()`): no countdown to next year. It runs 2 March to 31 August, and all autumn for pupils marked «Ferdig med Vg2».
 - Match percentages are no longer shown, because most companies got the same number. The score still sorts the list.
 
+## Pluss (29 December 2026)
+- The AI on the live site is behind Pluss: letters, call script, interview prep, CV check and email search. The templates stay free. Artifact copies still use Claude directly and show no Pluss.
+- Server: `kilde/pluss/pluss.sql` (codes, access, limits) and `kilde/pluss/ai/index.ts` (Supabase Edge Function named `ai`). Secrets in Supabase: `ANTHROPIC_API_KEY`, and optionally `AI_MODEL` (default `claude-opus-5-6`).
+- The function calls `ai_use` with the pupil's own login, so access and limits are checked in the database, not in the page. No secret database key is used.
+- Limits per pupil per season: 100 letters, 60 prep texts, 6 email searches of 8 companies. All pupils together: 1000 calls a month (`private.ai_config`, which also has an on/off switch: `update private.ai_config set enabled=false;`).
+- New code: `select private.new_code(20, '2027-08-31', 'who it is for');` in the SQL Editor. Never commit a code: the repo is public.
+- Prompts for the live site are in `index.ts`; the ones in `app.html` are only for the artifacts.
+- Name, phone, email and national ID number are taken out in the browser (`clean`, `aiData`) and put back afterwards. If that changes, update personvern.html.
+- Turn off JWT verification for the `ai` function in Supabase. `ai_use` checks the login itself.
+- App texts say «KI», not «AI». Letters are always Norwegian; call scripts, interview prep and CV advice are also explained in the pupil's app language (`sprak`).
+- Payment is not built. When it is, it only has to create a code in `private.pluss_codes`.
+
 ## Languages (29 December 2026)
 - The student app and personvern.html can be shown in English, Polish, Ukrainian, Russian, Arabic, Dari (code `fa`) and Somali. Norwegian is the default. The pupil picks with the globe at the top or under Innstillinger; `?lang=pl` in a link also works. The choice is stored in `lpe_lang`. The company dashboard is Norwegian only.
 - What the pupil sends to companies (application, PDF, CV) stays Norwegian. Phone scripts show the Norwegian text to say first, then what it means. Trade and programme names keep their official Norwegian name, with the translation beside it.

@@ -392,72 +392,47 @@
 "Meny": "Menu",
 "Tøm": "Wyczyść",
 "Søk hos alle →": "Aplikuj do wszystkich →",
-"{n} plasser": {
-"one": "{n} miejsce",
-"few": "{n} miejsca",
-"many": "{n} miejsc",
-"other": "{n} miejsc"
-},
-"{n} fag": {
-"one": "{n} zawód",
-"few": "{n} zawody",
-"many": "{n} zawodów",
-"other": "{n} zawodów"
-},
-"<b>{n} dager</b> til fristen 1. mars": {
-"one": "<b>{n} dzień</b> do terminu 1 marca",
-"few": "<b>{n} dni</b> do terminu 1 marca",
-"many": "<b>{n} dni</b> do terminu 1 marca",
-"other": "<b>{n} dni</b> do terminu 1 marca"
-},
-"dager til Vigo-fristen": {
-"one": "dzień do terminu w Vigo",
-"few": "dni do terminu w Vigo",
-"many": "dni do terminu w Vigo",
-"other": "dni do terminu w Vigo"
-},
-"{n} bedrifter": {
-"one": "{n} firma",
-"few": "{n} firmy",
-"many": "{n} firm",
-"other": "{n} firm"
-},
-"Følg opp <b>{x}</b>, sendt for {n} dager siden": {
-"one": "Przypomnij się w firmie <b>{x}</b>, wysłano {n} dzień temu",
-"few": "Przypomnij się w firmie <b>{x}</b>, wysłano {n} dni temu",
-"many": "Przypomnij się w firmie <b>{x}</b>, wysłano {n} dni temu",
-"other": "Przypomnij się w firmie <b>{x}</b>, wysłano {n} dni temu"
-},
-"Søk hos de {n} bedriftene du har lagret": {
-"one": "Aplikuj do zapisanej firmy",
-"few": "Aplikuj do {n} zapisanych firm",
-"many": "Aplikuj do {n} zapisanych firm",
-"other": "Aplikuj do {n} zapisanych firm"
-},
-"{n} ansatte": {
-"one": "{n} pracownik",
-"few": "{n} pracowników",
-"many": "{n} pracowników",
-"other": "{n} pracowników"
-},
-"{n} bedrifter lagret": {
-"one": "Zapisano {n} firmę",
-"few": "Zapisano {n} firmy",
-"many": "Zapisano {n} firm",
-"other": "Zapisano {n} firm"
-},
-"{n} bedrifter har ikke svart på en uke eller mer.": {
-"one": "{n} firma nie odpowiada od tygodnia lub dłużej.",
-"few": "{n} firmy nie odpowiadają od tygodnia lub dłużej.",
-"many": "{n} firm nie odpowiada od tygodnia lub dłużej.",
-"other": "{n} firm nie odpowiada od tygodnia lub dłużej."
-},
-"{n} bedrifter i {sted} kan ha lærling i {fag}.": {
-"one": "{n} firma może przyjąć ucznia. Okręg: {sted}. Zawód: {fag}.",
-"few": "{n} firmy mogą przyjąć ucznia. Okręg: {sted}. Zawód: {fag}.",
-"many": "{n} firm może przyjąć ucznia. Okręg: {sted}. Zawód: {fag}.",
-"other": "{n} firm może przyjąć ucznia. Okręg: {sted}. Zawód: {fag}."
-}
+"{n} plasser": {"one": "{n} miejsce", "few": "{n} miejsca", "many": "{n} miejsc", "other": "{n} miejsc"},
+"{n} fag": {"one": "{n} zawód", "few": "{n} zawody", "many": "{n} zawodów", "other": "{n} zawodów"},
+"<b>{n} dager</b> til fristen 1. mars": {"one": "<b>{n} dzień</b> do terminu 1 marca", "few": "<b>{n} dni</b> do terminu 1 marca", "many": "<b>{n} dni</b> do terminu 1 marca", "other": "<b>{n} dni</b> do terminu 1 marca"},
+"dager til Vigo-fristen": {"one": "dzień do terminu w Vigo", "few": "dni do terminu w Vigo", "many": "dni do terminu w Vigo", "other": "dni do terminu w Vigo"},
+"{n} bedrifter": {"one": "{n} firma", "few": "{n} firmy", "many": "{n} firm", "other": "{n} firm"},
+"Følg opp <b>{x}</b>, sendt for {n} dager siden": {"one": "Przypomnij się w firmie <b>{x}</b>, wysłano {n} dzień temu", "few": "Przypomnij się w firmie <b>{x}</b>, wysłano {n} dni temu", "many": "Przypomnij się w firmie <b>{x}</b>, wysłano {n} dni temu", "other": "Przypomnij się w firmie <b>{x}</b>, wysłano {n} dni temu"},
+"Søk hos de {n} bedriftene du har lagret": {"one": "Aplikuj do zapisanej firmy", "few": "Aplikuj do {n} zapisanych firm", "many": "Aplikuj do {n} zapisanych firm", "other": "Aplikuj do {n} zapisanych firm"},
+"{n} ansatte": {"one": "{n} pracownik", "few": "{n} pracowników", "many": "{n} pracowników", "other": "{n} pracowników"},
+"{n} bedrifter lagret": {"one": "Zapisano {n} firmę", "few": "Zapisano {n} firmy", "many": "Zapisano {n} firm", "other": "Zapisano {n} firm"},
+"{n} bedrifter har ikke svart på en uke eller mer.": {"one": "{n} firma nie odpowiada od tygodnia lub dłużej.", "few": "{n} firmy nie odpowiadają od tygodnia lub dłużej.", "many": "{n} firm nie odpowiada od tygodnia lub dłużej.", "other": "{n} firm nie odpowiada od tygodnia lub dłużej."},
+"{n} bedrifter i {sted} kan ha lærling i {fag}.": {"one": "{n} firma może przyjąć ucznia. Okręg: {sted}. Zawód: {fag}.", "few": "{n} firmy mogą przyjąć ucznia. Okręg: {sted}. Zawód: {fag}.", "many": "{n} firm może przyjąć ucznia. Okręg: {sted}. Zawód: {fag}.", "other": "{n} firm może przyjąć ucznia. Okręg: {sted}. Zawód: {fag}."},
+"Skriv med KI": "Napisz z pomocą AI",
+"Ny mal": "Nowy szablon",
+"Skrevet med KI. Les gjennom før du sender.": "Napisane przez AI. Przeczytaj przed wysłaniem.",
+"Uendret": "Bez zmian",
+"Aktivt til {x}": "Aktywny do {x}",
+"KI som skriver søknadene for deg": "AI, która pisze podania za Ciebie",
+"Søknader skrevet av KI, én til hver bedrift": "Podania napisane przez AI, osobne do każdej firmy",
+"Ringemanus og intervjuhjelp laget for deg": "Scenariusz rozmowy telefonicznej i pomoc przed rozmową kwalifikacyjną, przygotowane dla Ciebie",
+"Finner e-postadresser som mangler": "Znajduje brakujące adresy e-mail",
+"<b>149 kr</b> for hele sesongen": "<b>149 kr</b> za cały sezon",
+"Betaling er ikke åpnet ennå. Har du fått en kode, bruker du den her.": "Płatność nie jest jeszcze dostępna. Jeśli masz kod, wpisz go tutaj.",
+"Kode": "Kod",
+"Bruk": "Użyj",
+"KI-en får profilen og CV-en din, men ikke navn, telefon eller e-post.": "AI otrzymuje Twój profil i CV, ale nie imię i nazwisko, telefon ani e-mail.",
+"Pluss er på": "Pluss jest włączony",
+"Fikk ikke sjekket koden. Prøv igjen om litt.": "Nie udało się sprawdzić kodu. Spróbuj ponownie za chwilę.",
+"Koden er allerede brukt opp.": "Ten kod został już wykorzystany.",
+"Koden stemmer ikke.": "Kod jest nieprawidłowy.",
+"Du har brukt opp KI-hjelpen for sesongen": "Pomoc AI na ten sezon została wykorzystana",
+"KI-en er ikke tilgjengelig nå": "AI jest teraz niedostępna",
+"KI-en svarte ikke. Prøv igjen.": "AI nie odpowiedziała. Spróbuj ponownie.",
+"Lag min egen med KI": "Przygotuj moją wersję z AI",
+"Har du Pluss, trenger du koden på nytt etterpå.": "Jeśli masz Pluss, kod będzie potem znowu potrzebny.",
+"Skriv alle med KI": "Napisz wszystkie z pomocą AI",
+"Finn manglende e-postadresser med KI": "Znajdź brakujące adresy e-mail z pomocą AI",
+"Alle har e-post": "Wszystkie firmy mają adres e-mail",
+"Leter etter e-postadresser … (kan ta et minutt)": "Szukam adresów e-mail … (może to potrwać minutę)",
+"{n} av {g} har e-post. Sjekk dem KI fant, og fyll inn resten.": "{n} z {g} ma adres e-mail. Sprawdź te, które znalazła AI, i uzupełnij resztę.",
+"Pluss": "Pluss",
+"Se Pluss": "Zobacz Pluss"
 },
 "f": {
 "Bygg- og anleggsteknikk": "Budownictwo",
@@ -717,9 +692,9 @@
 },
 "pv": [
 "Prywatność",
-"W skrócie: Twój profil pozostaje na Twoim urządzeniu. U nas zapisujemy tylko podania, które sam/-a wyślesz, i widzi je tylko firma, do której aplikujesz.",
+"W skrócie: Twój profil pozostaje na Twoim urządzeniu. U nas zapisujemy tylko podania, które sam/-a wyślesz, i widzi je tylko firma, do której aplikujesz. Jeśli korzystasz z pomocy AI w Pluss, potrzebne jej informacje są wysyłane do dostawcy AI.",
 "Co pozostaje tylko na Twoim urządzeniu",
-"Profil, CV, zdjęcie, notatki i lista zapisanych firm znajdują się w przeglądarce na Twoim telefonie lub komputerze. Nie widzimy tych danych i nie są one do nas wysyłane.",
+"Profil, CV, zdjęcie, notatki i lista zapisanych firm znajdują się w przeglądarce na Twoim telefonie lub komputerze. Nie widzimy tych danych i nie są one do nas wysyłane. Wyjątkiem jest korzystanie z pomocy AI w Pluss, zobacz niżej.",
 "Co zapisujemy, gdy wysyłasz podanie",
 "Gdy wysyłasz podanie przez Lærlingjakt, zapisujemy kopię, aby firma mogła je zobaczyć w swoim panelu:",
 "imię i nazwisko, e-mail, telefon i szkołę z Twojego profilu",
@@ -727,6 +702,12 @@
 "datę wysłania i status ustawiony przez firmę (np. „Rozmowa” lub „Zatrudniono”)",
 "informację o przyjęciu lub odmowie, jeśli sam/-a ją zaznaczysz",
 "Aby powiązać podania z Tobą, używamy anonimowego identyfikatora, który tworzy się automatycznie. Nie potrzebujesz konta ani hasła.",
+"Pomoc AI w Pluss",
+"Pomoc AI to program komputerowy, a nie człowiek. Może się mylić, więc zawsze przeczytaj tekst przed wysłaniem. Jest używana tylko po włączeniu Pluss i na Twoją prośbę.",
+"Do AI wysyłane są: szkoła, wykształcenie, prawo jazdy, niska absencja, zainteresowania, doświadczenie, opis „o mnie” i tekst CV, razem z publicznymi informacjami o firmie. Zdjęcie nigdy nie jest wysyłane.",
+"Imię i nazwisko, telefon, e-mail i numer osobisty są najpierw automatycznie usuwane. Jeśli w CV są zapisane w nietypowy sposób, mogą mimo to zostać wysłane. Nie pisz o zdrowiu ani innych prywatnych sprawach.",
+"Dostawcą jest Anthropic w USA. Może przechowywać tekst do 30 dni, a dłużej, jeśli narusza on jego zasady. Nie używa go do trenowania AI.",
+"Nie zapisujemy tekstu. Zapisujemy tylko to, że użyto AI, kiedy i jaki masz kod Pluss.",
 "Anonimowa statystyka",
 "Liczymy otwarcia strony firmy oraz kliknięcia w telefon, e-mail lub stronę internetową. Dane te są powiązane z anonimowym identyfikatorem, a nie z Twoim nazwiskiem. Firma widzi tylko liczby. Nie używamy reklamowych plików cookie i nie sprzedajemy danych.",
 "Kto może zobaczyć dane?",

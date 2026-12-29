@@ -392,50 +392,47 @@
 "Meny": "Liiska",
 "Tøm": "Madhi",
 "Søk hos alle →": "U codso dhammaan →",
-"{n} plasser": {
-"one": "{n} boos",
-"other": "{n} boos"
-},
-"{n} fag": {
-"one": "{n} xirfad",
-"other": "{n} xirfadood"
-},
-"<b>{n} dager</b> til fristen 1. mars": {
-"one": "<b>{n} maalin</b> ayaa ka hartay 1 Maarso",
-"other": "<b>{n} maalmood</b> ayaa ka hartay 1 Maarso"
-},
-"dager til Vigo-fristen": {
-"one": "maalin ayaa ka hartay waqtiga Vigo",
-"other": "maalmood ayaa ka haray waqtiga Vigo"
-},
-"{n} bedrifter": {
-"one": "{n} shirkad",
-"other": "{n} shirkadood"
-},
-"Følg opp <b>{x}</b>, sendt for {n} dager siden": {
-"one": "La soco <b>{x}</b>, waxaa la diray {n} maalin ka hor",
-"other": "La soco <b>{x}</b>, waxaa la diray {n} maalmood ka hor"
-},
-"Søk hos de {n} bedriftene du har lagret": {
-"one": "U codso shirkadda aad keydisay",
-"other": "U codso {n} shirkadood ee aad keydisay"
-},
-"{n} ansatte": {
-"one": "{n} shaqaale",
-"other": "{n} shaqaale"
-},
-"{n} bedrifter lagret": {
-"one": "{n} shirkad waa la keydiyey",
-"other": "{n} shirkadood waa la keydiyey"
-},
-"{n} bedrifter har ikke svart på en uke eller mer.": {
-"one": "{n} shirkad kama jawaabin toddobaad ama ka badan.",
-"other": "{n} shirkadood kama jawaabin toddobaad ama ka badan."
-},
-"{n} bedrifter i {sted} kan ha lærling i {fag}.": {
-"one": "{n} shirkad oo ku taal {sted} ayaa qaadan karta tababare. Xirfad: {fag}.",
-"other": "{n} shirkadood oo ku yaal {sted} ayaa qaadan kara tababare. Xirfad: {fag}."
-}
+"{n} plasser": {"one": "{n} boos", "other": "{n} boos"},
+"{n} fag": {"one": "{n} xirfad", "other": "{n} xirfadood"},
+"<b>{n} dager</b> til fristen 1. mars": {"one": "<b>{n} maalin</b> ayaa ka hartay 1 Maarso", "other": "<b>{n} maalmood</b> ayaa ka hartay 1 Maarso"},
+"dager til Vigo-fristen": {"one": "maalin ayaa ka hartay waqtiga Vigo", "other": "maalmood ayaa ka haray waqtiga Vigo"},
+"{n} bedrifter": {"one": "{n} shirkad", "other": "{n} shirkadood"},
+"Følg opp <b>{x}</b>, sendt for {n} dager siden": {"one": "La soco <b>{x}</b>, waxaa la diray {n} maalin ka hor", "other": "La soco <b>{x}</b>, waxaa la diray {n} maalmood ka hor"},
+"Søk hos de {n} bedriftene du har lagret": {"one": "U codso shirkadda aad keydisay", "other": "U codso {n} shirkadood ee aad keydisay"},
+"{n} ansatte": {"one": "{n} shaqaale", "other": "{n} shaqaale"},
+"{n} bedrifter lagret": {"one": "{n} shirkad waa la keydiyey", "other": "{n} shirkadood waa la keydiyey"},
+"{n} bedrifter har ikke svart på en uke eller mer.": {"one": "{n} shirkad kama jawaabin toddobaad ama ka badan.", "other": "{n} shirkadood kama jawaabin toddobaad ama ka badan."},
+"{n} bedrifter i {sted} kan ha lærling i {fag}.": {"one": "{n} shirkad oo ku taal {sted} ayaa qaadan karta tababare. Xirfad: {fag}.", "other": "{n} shirkadood oo ku yaal {sted} ayaa qaadan kara tababare. Xirfad: {fag}."},
+"Skriv med KI": "Ku qor AI",
+"Ny mal": "Qaab cusub",
+"Skrevet med KI. Les gjennom før du sender.": "Waxaa qoray AI. Akhri ka hor intaadan dirin.",
+"Uendret": "Isbeddel ma jiro",
+"Aktivt til {x}": "Wuu shaqaynayaa ilaa {x}",
+"KI som skriver søknadene for deg": "AI codsiyada kuu qorta",
+"Søknader skrevet av KI, én til hver bedrift": "Codsiyo ay AI qortay, mid gaar ah shirkad kasta",
+"Ringemanus og intervjuhjelp laget for deg": "Qoraalka wicitaanka iyo caawimaad wareysi oo adiga laguu sameeyey",
+"Finner e-postadresser som mangler": "Waxay heshaa ciwaannada iimaylka ee maqan",
+"<b>149 kr</b> for hele sesongen": "<b>149 kr</b> xilliga codsiga oo dhan",
+"Betaling er ikke åpnet ennå. Har du fått en kode, bruker du den her.": "Lacag-bixintu weli ma furna. Haddii lagu siiyey kood, halkan ku isticmaal.",
+"Kode": "Koodka",
+"Bruk": "Isticmaal",
+"KI-en får profilen og CV-en din, men ikke navn, telefon eller e-post.": "AI waxay heshaa profile-kaaga iyo CV-gaaga, laakiin ma hesho magacaaga, telefoonkaaga ama iimaylkaaga.",
+"Pluss er på": "Pluss waa shidan yahay",
+"Fikk ikke sjekket koden. Prøv igjen om litt.": "Koodka lama hubin karin. Wax yar ka dib isku day mar kale.",
+"Koden er allerede brukt opp.": "Koodkan hore ayaa loo wada isticmaalay.",
+"Koden stemmer ikke.": "Koodku sax ma aha.",
+"Du har brukt opp KI-hjelpen for sesongen": "Waad dhammaysay caawimaada AI ee xilligan",
+"KI-en er ikke tilgjengelig nå": "AI hadda lama heli karo",
+"KI-en svarte ikke. Prøv igjen.": "AI ma jawaabin. Mar kale isku day.",
+"Lag min egen med KI": "Kaygii AI ha ii samayso",
+"Har du Pluss, trenger du koden på nytt etterpå.": "Haddii aad Pluss leedahay, koodka mar kale ayaad u baahan doontaa ka dib.",
+"Skriv alle med KI": "Dhammaan ku qor AI",
+"Finn manglende e-postadresser med KI": "AI ku raadi ciwaannada iimaylka ee maqan",
+"Alle har e-post": "Dhammaantood iimayl bay leeyihiin",
+"Leter etter e-postadresser … (kan ta et minutt)": "Waxaa la raadinayaa ciwaannada iimaylka … (daqiiqad ayay qaadan kartaa)",
+"{n} av {g} har e-post. Sjekk dem KI fant, og fyll inn resten.": "{n} ka mid ah {g} iimayl bay leeyihiin. Hubi kuwa ay AI heshay, kuna qor inta kale.",
+"Pluss": "Pluss",
+"Se Pluss": "Eeg Pluss"
 },
 "f": {
 "Bygg- og anleggsteknikk": "Dhismaha",
@@ -695,9 +692,9 @@
 },
 "pv": [
 "Asturnaanta",
-"Si kooban: Profile-kaagu wuxuu ku jirayaa qalabkaaga. Annagu waxaan keydinnaa oo keliya codsiyada aad adigu dirto, waxaana arki kara oo keliya shirkadda aad codsatay.",
+"Si kooban: Profile-kaagu wuxuu ku jirayaa qalabkaaga. Annagu waxaan keydinnaa oo keliya codsiyada aad adigu dirto, waxaana arki kara oo keliya shirkadda aad codsatay. Haddii aad isticmaasho caawimaada AI ee Pluss, xogta ay u baahan tahay waxaa loo diraa shirkadda AI bixisa.",
 "Waxa ku jira qalabkaaga oo keliya",
-"Profile-ka, CV-ga, sawirka, qoraallada iyo liiska shirkadaha aad keydisay waxay ku jiraan browser-ka telefoonkaaga ama kombiyuutarkaaga. Annagu ma aragno, nalooma soo diro.",
+"Profile-ka, CV-ga, sawirka, qoraallada iyo liiska shirkadaha aad keydisay waxay ku jiraan browser-ka telefoonkaaga ama kombiyuutarkaaga. Annagu ma aragno, nalooma soo diro. Waxaa ka reeban haddii aad isticmaasho caawimaada AI ee Pluss, hoos eeg.",
 "Waxa aan keydinno marka aad codsi dirto",
 "Marka aad codsi ku dirto Lærlingjakt, waxaan keydinnaa nuqul si shirkaddu ugu aragto boggeeda:",
 "magaca, iimaylka, telefoonka iyo dugsiga profile-kaaga ku qoran",
@@ -705,6 +702,12 @@
 "goorta aad codsatay, iyo xaaladda shirkaddu dejiso (tusaale “Wareysi” ama “La shaqaaleeyey”)",
 "inaad boos heshay ama lagu diiday, haddii aad adigu calaamadiso",
 "Si codsiyada adiga laguugu xiro, waxaan isticmaalnaa aqoonsi aan magac lahayn oo si toos ah loo sameeyo. Uma baahnid akoon ama furaha sirta ah.",
+"Caawimaada AI ee Pluss",
+"Caawimaada AI waa barnaamij kombiyuutar, ma aha qof. Way khaldami kartaa, markaa had iyo jeer akhri ka hor intaadan dirin. Waxaa la isticmaalaa oo keliya marka aad Pluss shiddo oo aad adigu caawimaad weydiisato.",
+"Dugsigaaga, waxbarashadaada, liisanka darawalnimada, maqnaanshaha yar, waxyaabaha aad xiisayso, khibraddaada, “aniga igu saabsan” iyo qoraalka CV-gaaga ayaa AI loo diraa, oo ay la socoto xogta dadweynaha ee shirkadda. Sawirka weligiis lama diro.",
+"Magaca, telefoonka, iimaylka iyo lambarka aqoonsiga qaranka marka hore si toos ah ayaa looga saaraa. Haddii si aan caadi ahayn loogu qoray CV-ga, weli way raaci karaan. Ha ka qorin caafimaadka ama arrimo kale oo gaar ah.",
+"Bixiyuhu waa Anthropic oo Mareykanka ku taal. Waxay qoraalka kaydin karaan ilaa 30 maalmood, iyo in ka badan haddii uu jebiyo xeerarkooda. Uma isticmaalaan tababarka AI.",
+"Annagu qoraalka ma kaydinno. Waxaan kaydinnaa oo keliya in AI la isticmaalay, goorta, iyo koodka Pluss ee aad haysato.",
 "Tirakoob aan magac lahayn",
 "Waxaan tirinnaa marka bogga shirkad la furo, iyo marka la taabto telefoonka, iimaylka ama bogga internetka ee halkaas ku yaal. Tirintu waxay ku xiran tahay aqoonsiga aan magaca lahayn, kuma xirna magacaaga. Shirkaddu tirooyin oo keliya ayay aragtaa. Ma isticmaalno cookies xayaysiis, xogna ma iibinno.",
 "Yaa arki kara macluumaadka?",

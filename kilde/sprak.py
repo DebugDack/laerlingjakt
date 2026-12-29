@@ -8,8 +8,8 @@ from html.parser import HTMLParser
 K=os.path.dirname(os.path.abspath(__file__));ROOT=os.path.dirname(K)
 CODES=['en','pl','uk','ru','ar','fa','so']
 FORMS={'en':['one','other'],'so':['one','other'],'fa':['one','other'],'pl':['one','few','many'],'uk':['one','few','many'],'ru':['one','few','many'],'ar':['zero','one','two','few','many','other']}
-# tekst som bare finnes i artefakten med Gmail og KI, og derfor ikke trenger oversettelse
-ONLY_ART={'Gmail er ikke tilgjengelig her','Alle har e-post','Finn manglende e-postadresser med KI'}
+# tekst som bare finnes i artefakten med Gmail, og derfor ikke trenger oversettelse
+ONLY_ART={'Gmail er ikke tilgjengelig her'}
 # slås opp med variabler i koden
 DYN=['God morgen','God kveld','Hei','i dag','i morgen','på søndag','på mandag','på tirsdag','på onsdag','på torsdag','på fredag','på lørdag',
  'Si dette på norsk','Dette betyr det','@kort','@manus','@intervju',

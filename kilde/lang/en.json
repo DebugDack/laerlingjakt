@@ -392,50 +392,47 @@
 "Meny": "Menu",
 "Tøm": "Clear",
 "Søk hos alle →": "Apply to all →",
-"{n} plasser": {
-"one": "{n} place",
-"other": "{n} places"
-},
-"{n} fag": {
-"one": "{n} trade",
-"other": "{n} trades"
-},
-"<b>{n} dager</b> til fristen 1. mars": {
-"one": "<b>{n} day</b> until the 1 March deadline",
-"other": "<b>{n} days</b> until the 1 March deadline"
-},
-"dager til Vigo-fristen": {
-"one": "day until the Vigo deadline",
-"other": "days until the Vigo deadline"
-},
-"{n} bedrifter": {
-"one": "{n} company",
-"other": "{n} companies"
-},
-"Følg opp <b>{x}</b>, sendt for {n} dager siden": {
-"one": "Follow up with <b>{x}</b>, sent {n} day ago",
-"other": "Follow up with <b>{x}</b>, sent {n} days ago"
-},
-"Søk hos de {n} bedriftene du har lagret": {
-"one": "Apply to the company you have saved",
-"other": "Apply to the {n} companies you have saved"
-},
-"{n} ansatte": {
-"one": "{n} employee",
-"other": "{n} employees"
-},
-"{n} bedrifter lagret": {
-"one": "{n} company saved",
-"other": "{n} companies saved"
-},
-"{n} bedrifter har ikke svart på en uke eller mer.": {
-"one": "{n} company has not replied in a week or more.",
-"other": "{n} companies have not replied in a week or more."
-},
-"{n} bedrifter i {sted} kan ha lærling i {fag}.": {
-"one": "{n} company in {sted} can take on an apprentice. Trade: {fag}.",
-"other": "{n} companies in {sted} can take on an apprentice. Trade: {fag}."
-}
+"{n} plasser": {"one": "{n} place", "other": "{n} places"},
+"{n} fag": {"one": "{n} trade", "other": "{n} trades"},
+"<b>{n} dager</b> til fristen 1. mars": {"one": "<b>{n} day</b> until the 1 March deadline", "other": "<b>{n} days</b> until the 1 March deadline"},
+"dager til Vigo-fristen": {"one": "day until the Vigo deadline", "other": "days until the Vigo deadline"},
+"{n} bedrifter": {"one": "{n} company", "other": "{n} companies"},
+"Følg opp <b>{x}</b>, sendt for {n} dager siden": {"one": "Follow up with <b>{x}</b>, sent {n} day ago", "other": "Follow up with <b>{x}</b>, sent {n} days ago"},
+"Søk hos de {n} bedriftene du har lagret": {"one": "Apply to the company you have saved", "other": "Apply to the {n} companies you have saved"},
+"{n} ansatte": {"one": "{n} employee", "other": "{n} employees"},
+"{n} bedrifter lagret": {"one": "{n} company saved", "other": "{n} companies saved"},
+"{n} bedrifter har ikke svart på en uke eller mer.": {"one": "{n} company has not replied in a week or more.", "other": "{n} companies have not replied in a week or more."},
+"{n} bedrifter i {sted} kan ha lærling i {fag}.": {"one": "{n} company in {sted} can take on an apprentice. Trade: {fag}.", "other": "{n} companies in {sted} can take on an apprentice. Trade: {fag}."},
+"Skriv med KI": "Write with AI",
+"Ny mal": "New template",
+"Skrevet med KI. Les gjennom før du sender.": "Written by AI. Read it through before you send it.",
+"Uendret": "Unchanged",
+"Aktivt til {x}": "Active until {x}",
+"KI som skriver søknadene for deg": "AI that writes the applications for you",
+"Søknader skrevet av KI, én til hver bedrift": "Applications written by AI, one for each company",
+"Ringemanus og intervjuhjelp laget for deg": "Call script and interview help made for you",
+"Finner e-postadresser som mangler": "Finds missing email addresses",
+"<b>149 kr</b> for hele sesongen": "<b>149 kr</b> for the whole season",
+"Betaling er ikke åpnet ennå. Har du fått en kode, bruker du den her.": "Payment is not open yet. If you have been given a code, use it here.",
+"Kode": "Code",
+"Bruk": "Use",
+"KI-en får profilen og CV-en din, men ikke navn, telefon eller e-post.": "The AI gets your profile and CV, but not your name, phone number or email.",
+"Pluss er på": "Pluss is on",
+"Fikk ikke sjekket koden. Prøv igjen om litt.": "Could not check the code. Try again in a little while.",
+"Koden er allerede brukt opp.": "The code has already been used up.",
+"Koden stemmer ikke.": "The code is not correct.",
+"Du har brukt opp KI-hjelpen for sesongen": "You have used up the AI help for this season",
+"KI-en er ikke tilgjengelig nå": "The AI is not available right now",
+"KI-en svarte ikke. Prøv igjen.": "The AI did not answer. Try again.",
+"Lag min egen med KI": "Make my own with AI",
+"Har du Pluss, trenger du koden på nytt etterpå.": "If you have Pluss, you will need the code again afterwards.",
+"Skriv alle med KI": "Write all with AI",
+"Finn manglende e-postadresser med KI": "Find missing email addresses with AI",
+"Alle har e-post": "All of them have an email address",
+"Leter etter e-postadresser … (kan ta et minutt)": "Looking for email addresses … (may take a minute)",
+"{n} av {g} har e-post. Sjekk dem KI fant, og fyll inn resten.": "{n} of {g} have an email address. Check the ones AI found, and fill in the rest.",
+"Pluss": "Pluss",
+"Se Pluss": "See Pluss"
 },
 "f": {
 "Bygg- og anleggsteknikk": "Building and construction",
@@ -695,9 +692,9 @@
 },
 "pv": [
 "Privacy",
-"In short: Your profile stays on your own device. Only applications you send yourself are stored by us, and only the company you applied to can see them.",
+"In short: Your profile stays on your own device. Only applications you send yourself are stored by us, and only the company you applied to can see them. If you use the AI help in Pluss, the information it needs is sent to the AI provider.",
 "What stays only on your device",
-"Your profile, CV, photo, notes and the list of companies you have saved are kept in the browser on your own phone or computer. We cannot see this, and it is not sent to us.",
+"Your profile, CV, photo, notes and the list of companies you have saved are kept in the browser on your own phone or computer. We cannot see this, and it is not sent to us. The exception is if you use the AI help in Pluss, see below.",
 "What we store when you send an application",
 "When you send an application through Lærlingjakt, we store a copy so that the company can see it in its dashboard:",
 "name, email, phone and school from your profile",
@@ -705,6 +702,12 @@
 "when you applied, and the status the company sets (for example “Interview” or “Hired”)",
 "whether you got the place or were rejected, if you mark it yourself",
 "To connect the applications to you, we use an anonymous user ID that is created automatically. You do not need an account or a password.",
+"The AI help in Pluss",
+"The AI help is a computer program, not a person. It can make mistakes, so always read everything before you send it. It is only used after you have turned on Pluss and ask for help yourself.",
+"Your school, education, driving licence, low absence, interests, experience, “about me” and CV text are sent to the AI, together with public information about the company. Your photo is never sent.",
+"Your name, phone number, email and national ID number are removed automatically first. If they are written in an unusual way in your CV, they may still be included. Do not write about health or other private matters.",
+"The provider is Anthropic in the USA. They can store the text for up to 30 days, and longer if it breaks their rules. They do not use it to train AI.",
+"We do not store the text. We only store that the AI was used, when, and which Pluss code you have.",
 "Anonymous statistics",
 "We count when a company page is opened, and when someone taps the phone number, email or website there. The count is linked to the anonymous ID, not to your name. The company only sees numbers. We do not use advertising cookies, and we do not sell any data.",
 "Who can see the information?",
