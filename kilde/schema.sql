@@ -288,3 +288,58 @@ revoke all on all functions in schema private from public, anon, authenticated;
 revoke all on all tables in schema private from public, anon, authenticated;
 revoke all on function public.claim_company(text), public.company_team(text), public.company_access(text,text,boolean) from public, anon;
 grant execute on function public.claim_company(text), public.company_team(text), public.company_access(text,text,boolean) to authenticated;
+
+-- v4 (29.12.2026): grenser for størrelse og antall. Kjørt i databasen 29.12.2026.
+-- Lærlingjakt: size limits and fair counting. Safe to run more than once.
+-- Changes no saved rows. The limits apply to new and changed rows.
+
+-- 1. No giant texts
+do $$ begin
+  alter table public.applications add constraint applications_size check (
+  coalesce(length(company_name),0) <= 300 and coalesce(length(fag),0) <= 200 and coalesce(length(student_name),0) <= 200
+  and coalesce(length(student_email),0) <= 254 and coalesce(length(student_phone),0) <= 60 and coalesce(length(school),0) <= 200) not valid;
+exception when duplicate_object then null; end $$;
+do $$ begin
+  alter table public.student_profiles add constraint student_profiles_size check (length(data::text) <= 100000) not valid;
+exception when duplicate_object then null; end $$;
+do $$ begin
+  alter table public.company_profiles add constraint company_profiles_size check (
+  coalesce(length(contact_mail),0) <= 254 and coalesce(length(contact_tlf),0) <= 100
+  and cardinality(fag) <= 300 and length(fag::text) <= 20000) not valid;
+exception when duplicate_object then null; end $$;
+
+-- 2. At most 300 applications per student
+create schema if not exists private;
+create or replace function private.applications_limit() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform pg_advisory_xact_lock(hashtextextended('app' || new.student_id::text, 0));
+  if (select count(*) from public.applications a where a.student_id = new.student_id) >= 300 then
+    raise exception 'Du kan ikke registrere flere søknader.' using errcode = '23514'; end if;
+  return new;
+end $$;
+create or replace trigger applications_limit before insert on public.applications for each row execute function private.applications_limit();
+
+-- 3. A view or click counts once per person, company and day, and at most 300 a day per person. The rest is ignored quietly.
+create index if not exists events_session on public.events(session, created_at);
+create or replace function private.events_once() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare since timestamptz := date_trunc('day', now() at time zone 'Europe/Oslo') at time zone 'Europe/Oslo';
+begin
+  if new.session is null then return null; end if;
+  perform pg_advisory_xact_lock(hashtextextended('ev' || new.session::text, 0));
+  if exists (select 1 from public.events e where e.session = new.session and e.created_at >= since and e.org_no = new.org_no and e.kind = new.kind)
+    or (select count(*) from public.events e where e.session = new.session and e.created_at >= since) >= 300 then return null; end if;
+  return new;
+end $$;
+create or replace trigger events_once before insert on public.events for each row execute function private.events_once();
+-- The browser may only say which company and what kind. Person and time are filled in by the database.
+revoke insert on public.events from anon, authenticated;
+grant insert (org_no, kind) on public.events to authenticated;
+revoke all on function private.applications_limit(), private.events_once() from public, anon, authenticated;
+
+select case when (select count(*) from pg_constraint where conname in ('applications_size','student_profiles_size','company_profiles_size')) = 3
+         and (select count(*) from pg_trigger where tgname in ('applications_limit','events_once') and tgenabled = 'O') = 2
+         and not has_column_privilege('authenticated','public.events','created_at','INSERT')
+         and has_column_privilege('authenticated','public.events','kind','INSERT')
+       then 'ALL OK' else 'SOMETHING IS MISSING' end as "Result";
