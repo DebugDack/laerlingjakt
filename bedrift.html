@@ -58,8 +58,8 @@ input:focus,select:focus,textarea:focus,.btn:focus-visible,button:focus-visible{
 .top .sp{flex:1}
 .av{flex:none;width:52px;height:52px;border-radius:12px;background:var(--prim);color:var(--primInk);display:grid;place-items:center;font-weight:800;font-size:19px}
 .coid{display:flex;gap:14px;align-items:center}
-.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 24px;overflow-x:auto}
-.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:12px 14px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap;margin-bottom:-1px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 24px;overflow-x:auto;overflow-y:hidden}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:12px 14px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
 .tabs button.on{color:var(--text);border-color:var(--prim)}
 .tabs .n{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:var(--prim);color:var(--primInk);font-size:12px;margin-left:6px;line-height:20px;text-align:center}
 .seg{display:inline-flex;border:1px solid var(--fline);border-radius:var(--r);overflow:hidden}
@@ -137,6 +137,7 @@ input:focus,select:focus,textarea:focus,.btn:focus-visible,button:focus-visible{
 .plan .btn{margin-top:auto}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:12px 18px;border-radius:var(--r);font-size:15px;opacity:0;transition:.25s;pointer-events:none;z-index:20;max-width:calc(100% - 32px)}
 .toast.on{opacity:1;transform:translateX(-50%)}
+.tm .m b{white-space:normal;overflow-wrap:anywhere}.tm .acts{justify-content:flex-end}
 .msg.err{color:var(--warn);font-weight:500}
 .sbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 14px}
 .sbar input{flex:1;min-width:200px}
@@ -172,7 +173,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--muted);fon
     <form id="lf" novalidate>
       <div><label for="l_org">Organisasjonsnummer</label><input type="text" id="l_org" inputmode="numeric" autocomplete="off" placeholder="9 siffer" maxlength="11" aria-describedby="l_msg"></div>
       <div><label for="l_mail">E-post</label><input type="email" id="l_mail" autocomplete="email" placeholder="navn@bedrift.no"></div>
-      <div id="codewrap" class="hidden"><label for="l_code">Kode fra e-posten</label><input type="text" id="l_code" inputmode="numeric" maxlength="6" placeholder="6 siffer" autocomplete="one-time-code"><p class="meta" style="margin:6px 0 0"><button class="lnk" type="button" id="l_back" style="padding:0">Bruk en annen e-post</button> · <button class="lnk" type="button" id="l_resend" style="padding:0">Send ny kode</button></p></div>
+      <div id="codewrap" class="hidden"><label for="l_code">Kode fra e-posten</label><input type="text" id="l_code" inputmode="numeric" maxlength="24" placeholder="Bare tall" autocomplete="one-time-code"><p class="meta" style="margin:6px 0 0"><button class="lnk" type="button" id="l_back" style="padding:0">Bruk en annen e-post</button> · <button class="lnk" type="button" id="l_resend" style="padding:0">Send ny kode</button></p></div>
       <button class="btn" type="submit" id="l_btn">Send meg en kode</button>
       <p class="msg" id="l_msg" role="status"></p>
     </form>
@@ -198,6 +199,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--muted);fon
     <button type="button" data-t="o" class="on" role="tab">Oversikt</button>
     <button type="button" data-t="s" role="tab">Søkere<span class="n" id="newn"></span></button>
     <button type="button" data-t="p" role="tab">Profil</button>
+    <button type="button" data-t="t" role="tab" id="tab_t">Tilgang<span class="n hidden" id="askn"></span></button>
     <button type="button" data-t="k" role="tab">Pakke</button>
   </nav>
 
@@ -227,7 +229,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--muted);fon
   <div id="t_p" class="hidden">
     <div class="cols">
       <form class="form" id="pf" novalidate>
-        <div class="sw"><div class="m"><h3>Vi tar inn lærlinger nå</h3><p class="meta" style="margin:2px 0 0">Gir et merke i søket, og dere vises høyere for søkere i fagene deres.</p></div><label class="tg" aria-label="Vi tar inn lærlinger nå"><input type="checkbox" id="p_open"><span></span></label></div>
+        <div class="sw"><div class="m"><h3>Vi tar inn lærlinger nå</h3><p class="meta" style="margin:2px 0 0">Elever i fagene deres ser et merke, og dere vises før bedrifter som ikke har slått på dette. Gjelder til fristen.</p></div><label class="tg" aria-label="Vi tar inn lærlinger nå"><input type="checkbox" id="p_open"><span></span></label></div>
         <div class="g2">
           <div><label for="p_n">Antall ledige læreplasser</label><input type="number" id="p_n" min="0" max="99"></div>
           <div><label for="p_dl">Søknadsfrist</label><input type="date" id="p_dl"><p class="warnl hidden" id="p_dlw">Fristen har gått ut. Oppdater den, eller slå av «Vi tar inn lærlinger nå».</p></div>
@@ -238,17 +240,25 @@ footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--muted);fon
           <div><label for="p_mail">Søknader sendes til</label><input type="email" id="p_mail"></div>
           <div><label for="p_tlf">Telefon</label><input type="text" id="p_tlf" inputmode="tel"></div>
         </div>
+        <p class="meta" style="margin:0">E-post og telefon vises for elevene i appen.</p>
         <div class="acts"><button class="btn" type="submit" id="p_save">Lagre profilen</button><span class="unsaved hidden" id="p_dirty">Endringer er ikke lagret</span></div>
       </form>
       <div><p class="lbl">Slik ser søkerne profilen deres</p><div class="prev" id="prev"></div></div>
     </div>
   </div>
 
+  <div id="t_t" class="hidden">
+    <h2>Hvem ser søkerne?</h2><p class="sub" id="tm_sub" style="margin-bottom:18px"></p>
+    <form class="sbar hidden" id="tm_f" novalidate><input type="email" id="tm_mail" autocomplete="off" placeholder="E-posten til en kollega" aria-label="E-posten til en kollega"><button class="btn sm" type="submit" id="tm_btn">Gi tilgang</button></form>
+    <p class="msg" id="tm_msg" role="status"></p>
+    <div class="list" id="tm_list"></div>
+  </div>
+
   <div id="t_k" class="hidden">
     <h2>Pakke</h2><p class="sub" style="margin-bottom:18px">Grunnprofilen er gratis for alle godkjente lærebedrifter.</p>
     <div class="plans">
       <div class="plan cur"><h3>Gratis</h3><div class="p">0 kr</div><ul><li>Profil og kontaktinfo</li><li>Merket «Tar inn lærlinger nå»</li><li>Se søkere og statistikk</li></ul><button class="btn ghost" type="button" disabled>Dette har dere</button></div>
-      <div class="plan"><h3>Fremhevet</h3><div class="p">490 kr <span class="meta">/ mnd</span></div><ul><li>Øverst i søket i fagene deres</li><li>Logo og bilder på profilen</li><li>Varsel når nye søkere i området lager profil</li></ul><button class="btn" type="button" id="upg">Bli fremhevet</button></div>
+      <div class="plan"><h3>Fremhevet</h3><div class="p">490 kr <span class="meta">/ mnd</span></div><ul><li>Øverst i søket i fagene deres</li><li>Logo og bilder på profilen</li><li>Varsel når nye søkere i området lager profil</li></ul><button class="btn" type="button" id="upg" disabled>Kommer snart</button></div>
     </div>
   </div>
 </section>
@@ -315,15 +325,19 @@ function errMsg(e){const m=String(e&&e.message||'');
 function toStep(n){STEP=n;$('codewrap').classList.toggle('hidden',n!==2);$('l_org').disabled=$('l_mail').disabled=n===2;
   busy(false,n===2?'Logg inn':'Send meg en kode');if(n===2)setTimeout(()=>$('l_code').focus(),50)}
 async function sendCode(){busy(true,'Sender …');try{await CB.otp(LMAIL);toStep(2);lmsg('Vi har sendt en kode til '+LMAIL+'. Sjekk også søppelposten.')}catch(err){busy(false);lmsg(errMsg(err),1)}}
+function waitMsg(r){r=r||{};return 'Vi fant '+(r.name||'bedriften')+', men '+LMAIL+' har ikke tilgang ennå. Vi har lagret at du ber om det. '+
+  (r.mail?'Bedriften er registrert med '+r.mail+'. Logg inn med den, så kommer du rett inn og kan gi tilgang til kolleger.'
+   :r.managed?'Be den som styrer tilgangen hos dere, om å slippe deg inn under «Tilgang».'
+   :'Vi må bekrefte at du jobber der først. Skriv gjerne til laerlingjaktkontakt@gmail.com.')}
 $('lf').onsubmit=async e=>{
   e.preventDefault();
-  if(STEP===2){const code=$('l_code').value.replace(/\D/g,'');if(code.length!==6){lmsg('Koden har 6 siffer.',1);$('l_code').focus();return}
+  if(STEP===2){const code=$('l_code').value.replace(/\D/g,'');if(code.length<6){lmsg('Skriv inn hele koden fra e-posten.',1);$('l_code').focus();return}
     busy(true,'Logger inn …');
     try{await CB.verify(LMAIL,code)}catch(err){busy(false,'Logg inn');lmsg(errMsg(err),1);return}
     try{const r=await CB.rpc('claim_company',{p_org:LORG});
       if(r&&r.verified){await enterReal(LORG);toStep(1);$('l_code').value='';lmsg('');return}
       busy(false,'Logg inn');toStep(1);
-      lmsg('Vi fant '+(r&&r.name||'bedriften')+', men '+LMAIL+' står ikke registrert på den. Logg inn med e-posten som står i Brønnøysundregistrene, eller en adresse på bedriftens eget domene.',1)}
+      lmsg(waitMsg(r))}
     catch(err){busy(false,'Logg inn');lmsg(errMsg(err),1)}
     return}
   const org=$('l_org').value.replace(/\s/g,''),mail=$('l_mail').value.trim().toLowerCase();
@@ -335,14 +349,14 @@ $('lf').onsubmit=async e=>{
 };
 $('l_back').onclick=()=>{toStep(1);lmsg('');$('l_mail').focus()};
 $('l_resend').onclick=()=>{if(LMAIL)sendCode()};
-$('l_code').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);if($('l_msg').classList.contains('err'))lmsg('')});
+$('l_code').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,10);if($('l_msg').classList.contains('err'))lmsg('')});
 const titleCase=s=>String(s||'').toLowerCase().replace(/(^|[\s\-\/])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
 async function enterReal(org){
   const mine=await CB.rpc('my_companies',{});const m=(mine||[]).find(x=>x.org_no===org&&x.verified);if(!m)throw Object.assign(new Error('Ingen tilgang til denne bedriften.'),{code:'P0001'});
   CO={name:m.name,sted:'',fag:[]};ORG=org;
   try{const d=await (await fetch('data/f'+(m.fylke||'03')+'.json')).json();const row=(d.co||[]).find(r=>String(r[0])===org);
     if(row){CO.fag=(row[2]||[]).map(f=>d.fag[f]&&d.fag[f][0]||f).filter(Boolean);const mm=/\d{4}\s+(.+)$/.exec(row[3]||'');CO.sted=mm?titleCase(mm[1]):(d.fyn||'')}else CO.sted=d.fyn||''}catch(e){}
-  await loadReal();if(!CO.fag.length)CO.fag=(PROF.fag||[]).slice();MODE='real';S.set('in','real');S.set('org',org);open();
+  await Promise.all([loadReal(),loadTeam()]);if(!CO.fag.length)CO.fag=(PROF.fag||[]).slice();MODE='real';S.set('in','real');S.set('org',org);open();
 }
 async function loadReal(){
   const [rows,s30,sAll,prof]=await Promise.all([
@@ -356,10 +370,35 @@ async function loadReal(){
         :{open:false,n:0,dl:'',fag:CO.fag.length===1?CO.fag.slice():[],desc:'',mail:'',tlf:''};
 }
 $('l_org').addEventListener('input',e=>{const d=e.target.value.replace(/\D/g,'').slice(0,9);e.target.value=d.replace(/(\d{3})(?=\d)/g,'$1 ');if($('l_msg').classList.contains('err'))lmsg('')});
+/* ---------- tilgang ---------- */
+const DEMO_TEAM=()=>({admin:true,people:[{email:'kari@eksempel.no',st:'ber'},{email:'post@eksempel.no',st:'styrer',me:true,fast:true},{email:'ola@eksempel.no',st:'inne'}]});
+let TEAM=DEMO_TEAM();
+async function loadTeam(){try{TEAM=await CB.rpc('company_team',{p_org:ORG})}catch(e){TEAM=null}}
+const TST={ber:'Ber om tilgang',styrer:'Styrer tilgangen',inne:'Har tilgang',invitert:'Kan logge inn'};
+function tmsg(m,err){$('tm_msg').textContent=m;$('tm_msg').classList.toggle('err',!!err)}
+function renderTeam(){
+  $('tab_t').classList.toggle('hidden',!TEAM);if(!TEAM)return;
+  const L=TEAM.people||[],n=TEAM.admin?L.filter(x=>x.st==='ber').length:0;$('askn').textContent=n;$('askn').classList.toggle('hidden',!n);
+  $('tm_sub').textContent=TEAM.admin?'Bare de du slipper inn, kan se søkerne og endre profilen.':'Du har tilgang. Vil dere slippe inn flere, spør den som styrer tilgangen:';
+  $('tm_f').classList.toggle('hidden',!TEAM.admin);
+  $('tm_list').innerHTML=L.map((x,i)=>`<div class="row tm"><div class="m"><b>${esc(x.email)}</b><span class="meta">${x.me?'Deg · ':''}${TST[x.st]||''}</span></div>${!TEAM.admin||x.me||x.fast?'':`<div class="acts">${x.st==='ber'?`<button class="btn sm" type="button" data-on="1" data-i="${i}">Slipp inn</button>`:''}<button class="btn ghost sm" type="button" data-i="${i}">${x.st==='ber'?'Avslå':'Fjern'}</button></div>`}</div>`).join('');
+  $('tm_list').querySelectorAll('button').forEach(b=>b.onclick=()=>{const x=L[+b.dataset.i],on=!!b.dataset.on;
+    if(!on&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Er du sikker?';return}
+    b.disabled=true;setAccess(x.email,on)});
+}
+async function setAccess(mail,on){
+  try{
+    if(real()){await CB.rpc('company_access',{p_org:ORG,p_email:mail,p_on:on});await loadTeam()}
+    else{const x=TEAM.people.find(p=>p.email===mail);if(!on)TEAM.people=TEAM.people.filter(p=>p!==x);else if(!x)TEAM.people.push({email:mail,st:'invitert'});else if(x.st==='ber')x.st='inne'}
+    tmsg(on?mail+' kan nå logge inn her med organisasjonsnummeret og sin egen e-post. Si gjerne fra til kollegaen.':mail+' har ikke lenger tilgang.');renderTeam();return true
+  }catch(e){renderTeam();tmsg(e&&e.code==='P0001'?e.message:'Fikk ikke lagret. Prøv igjen.',1)}}
+$('tm_f').onsubmit=async e=>{e.preventDefault();const m=$('tm_mail').value.trim().toLowerCase();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){tmsg('Skriv inn en gyldig e-postadresse.',1);$('tm_mail').focus();return}
+  $('tm_btn').disabled=true;if(await setAccess(m,true))$('tm_mail').value='';$('tm_btn').disabled=false};
 $('l_demo').onclick=()=>{toDemo();S.set('in',true);open()};
-function toDemo(){MODE='demo';ORG='';CO=DEMO_CO;APPS=S.get('v',0)===DATA_V&&S.get('apps',null)||makeApps();if(!Array.isArray(APPS)||APPS.some(a=>!a||!a.tlf||!a.mail||!STAT[a.st]))APPS=makeApps();PROF=Object.assign({},DEF_PROF,S.get('prof',{}));FILT='alle';QS='';OPEN=''}
+function toDemo(){MODE='demo';TEAM=DEMO_TEAM();ORG='';CO=DEMO_CO;APPS=S.get('v',0)===DATA_V&&S.get('apps',null)||makeApps();if(!Array.isArray(APPS)||APPS.some(a=>!a||!a.tlf||!a.mail||!STAT[a.st]))APPS=makeApps();PROF=Object.assign({},DEF_PROF,S.get('prof',{}));FILT='alle';QS='';OPEN=''}
 $('logout').onclick=async()=>{if(real()){try{await CB.signOut()}catch(e){}S.del('org')}toDemo();S.del('in');$('v_dash').classList.add('hidden');$('v_login').classList.remove('hidden');$('logout').classList.add('hidden');scrollTo(0,0)};
-$('d_reset').onclick=()=>{S.del('apps');S.del('prof');APPS=makeApps();PROF=Object.assign({},DEF_PROF);FILT='alle';QS='';$('s_q').value='';renderAll();fillProf();toast('Eksempelet er nullstilt')};
+$('d_reset').onclick=()=>{TEAM=DEMO_TEAM();tmsg('');renderTeam();S.del('apps');S.del('prof');APPS=makeApps();PROF=Object.assign({},DEF_PROF);FILT='alle';QS='';$('s_q').value='';renderAll();fillProf();toast('Eksempelet er nullstilt')};
 
 /* ---------- dashbord ---------- */
 const inPeriod=a=>PERIOD==='all'||NOW-a.t<=30*DAY;
@@ -372,7 +411,7 @@ function open(){
   $('c_av').textContent=initials(CO.name.replace(' AS',''));$('c_name').textContent=CO.name;
   $('c_sub').textContent=real()?'Org.nr. '+ORG.replace(/(\d{3})(?=\d)/g,'$1 ')+(CO.sted?' · '+CO.sted:''):'Eksempelbedrift · '+CO.sted;
   $('demobar').classList.toggle('hidden',real());
-  renderAll();fillProf();scrollTo(0,0);
+  tmsg('');$('tm_mail').value='';renderTeam();tab('o');renderAll();fillProf();scrollTo(0,0);
 }
 function renderAll(){renderKpis();renderChart();renderFunnel();renderRecent();renderApps();
   const n=APPS.filter(a=>a.st==='ny').length;$('newn').textContent=n;$('newn').classList.toggle('hidden',!n)}
@@ -460,7 +499,7 @@ function updChips(build){const cnt={alle:APPS.length};Object.keys(STAT).forEach(
   $('sfilt').querySelectorAll('button').forEach(b=>b.querySelector('span').textContent=cnt[b.dataset.f])}
 
 $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
-function tab(t){$('tabs').querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x.dataset.t===t);x.setAttribute('aria-selected',x.dataset.t===t)});['o','s','p','k'].forEach(k=>$('t_'+k).classList.toggle('hidden',k!==t));if(t==='s')renderApps();if(t==='o')renderChart()}
+function tab(t){$('tabs').querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x.dataset.t===t);x.setAttribute('aria-selected',x.dataset.t===t)});['o','s','p','t','k'].forEach(k=>$('t_'+k).classList.toggle('hidden',k!==t));if(t==='s')renderApps();if(t==='o')renderChart()}
 $('seeall').onclick=()=>{OPEN='';tab('s')};
 $('s_q').addEventListener('input',e=>{QS=e.target.value;OPEN='';renderApps()});
 $('s_csv').onclick=csv;
@@ -478,11 +517,13 @@ const norm=o=>JSON.stringify([!!o.open,+o.n||0,o.dl||'',(o.desc||'').trim(),(o.m
 function dirty(){const d=norm(readProf())!==norm(PROF);$('p_dirty').classList.toggle('hidden',!d);return d}
 function drawPrev(){const p=readProf();$('p_dlw').classList.toggle('hidden',!(p.open&&p.dl&&new Date(p.dl+'T23:59')<new Date()));dirty();
   const dl=p.dl?new Date(p.dl+'T12:00').toLocaleDateString('nb-NO',{day:'numeric',month:'long'}):'';
+  const inn=p.open&&!(p.dl&&new Date(p.dl+'T23:59')<new Date());
   $('prev').innerHTML=`<div class="h"><div class="av" style="width:44px;height:44px;font-size:16px">${initials(CO.name.replace(' AS',''))}</div><div><b>${esc(CO.name)}</b><div class="meta">${esc(CO.sted)}</div></div></div>
-  ${p.open?`<span class="badge">Tar inn lærlinger nå${p.n?' · '+p.n+(p.n===1?' plass':' plasser'):''}</span>`:'<span class="meta">Tar ikke inn lærlinger nå</span>'}
-  ${p.open&&dl?`<p class="meta" style="margin:10px 0 0">Søknadsfrist ${dl}</p>`:''}
+  ${inn?`<span class="badge">Tar inn lærlinger nå${p.n?' · '+p.n+(p.n===1?' plass':' plasser'):''}</span>`:'<span class="meta">Tar ikke inn lærlinger nå</span>'}
+  ${inn&&dl?`<p class="meta" style="margin:10px 0 0">Søknadsfrist ${dl}</p>`:''}
   <p style="margin:12px 0;font-size:15px">${esc(p.desc)||'<span class="meta">Ingen beskrivelse ennå.</span>'}</p>
-  <p class="meta" style="margin:0">${esc(p.fag.join(' · '))||'Ingen fag valgt'}</p>`}
+  <p class="meta" style="margin:0">${esc(p.fag.join(' · '))||'Ingen fag valgt'}</p>
+  ${p.tlf||p.mail?`<p class="meta" style="margin:10px 0 0;overflow-wrap:anywhere">${[p.tlf,p.mail].filter(Boolean).map(esc).join('<br>')}</p>`:''}`}
 ['p_open','p_n','p_dl','p_desc','p_mail','p_tlf'].forEach(id=>$(id).addEventListener('input',()=>{$('p_cnt').textContent=$('p_desc').value.length;drawPrev()}));
 $('p_open').addEventListener('change',drawPrev);
 $('p_fag').addEventListener('change',drawPrev);
@@ -495,7 +536,6 @@ $('pf').onsubmit=e=>{e.preventDefault();const p=readProf();
       .then(()=>{PROF=p;renderFunnel();dirty();toast('Profilen er lagret')}).catch(()=>toast('Fikk ikke lagret. Prøv igjen.')).finally(()=>b.disabled=false);return}
   PROF=p;S.set('prof',p);renderFunnel();dirty();toast('Profilen er lagret')};
 addEventListener('beforeunload',e=>{if(!$('v_dash').classList.contains('hidden')&&dirty()){e.preventDefault();e.returnValue=''}});
-$('upg').onclick=()=>toast('Fremhevet kommer snart. Dere bruker gratisprofilen så lenge.');
 
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!$('t_o').classList.contains('hidden'))renderChart()},150)});
 (async()=>{const st=S.get('in',false);

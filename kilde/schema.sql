@@ -164,3 +164,127 @@ language sql stable security definer set search_path = public as $$
 $$;
 revoke all on function public.my_companies() from public, anon;
 grant execute on function public.my_companies() to authenticated;
+
+-- v3 (29.12.2026): bedriften kan lagre profilen, og styrer selv hvem som ser søkerne. Erstatter claim_company over.
+grant update (org_no) on public.company_profiles to authenticated;
+-- ===== Only the right people at a company see applicants =====
+-- Who gets in:
+--   1. The company's registered email. Always, and nobody can remove it.
+--   2. People that the company has let in from its own dashboard.
+--   3. If no email is registered: the first person with an address on the company's own website domain.
+-- Everyone else becomes a request and sees nothing until the company, or James, lets them in.
+-- "admin" = may decide who else gets in.
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated;
+
+do $$ begin
+  if not exists (select 1 from information_schema.columns
+      where table_schema = 'public' and table_name = 'company_members' and column_name = 'admin') then
+    alter table public.company_members add column admin boolean not null default false;
+    -- Runs once: anyone let in under the old, looser rules must be confirmed again.
+    update public.company_members m set
+      admin    = exists (select 1 from public.companies c where c.org_no = m.org_no and lower(trim(c.mail)) = lower(m.email)),
+      verified = exists (select 1 from public.companies c where c.org_no = m.org_no and lower(trim(c.mail)) = lower(m.email));
+  end if;
+end $$;
+
+create table if not exists public.company_invites(
+  org_no text not null references public.companies on delete cascade,
+  email text not null check (email = lower(email) and length(email) <= 254),
+  created_at timestamptz not null default now(),
+  primary key (org_no, email));
+alter table public.company_invites enable row level security;   -- no policies = only the functions below can use it
+revoke all on public.company_invites from public, anon, authenticated;
+
+create or replace function private.mail_domain(p text) returns text
+language sql immutable set search_path = '' as $$
+  select nullif(lower(split_part(trim(coalesce(p,'')),'@',2)),'') $$;
+create or replace function private.web_domain(p text) returns text
+language sql immutable set search_path = '' as $$
+  select nullif(regexp_replace(regexp_replace(lower(trim(coalesce(p,''))),'^(https?://)?(www[.])?',''),'[/:?#].*$',''),'') $$;
+
+create or replace function public.claim_company(p_org text) returns json
+language plpgsql security definer set search_path = '' as $$
+declare
+  u uuid := auth.uid(); e text := lower(trim(coalesce(auth.jwt()->>'email',''))); d text;
+  c public.companies; reg text; adm boolean := false; ok boolean := false; managed boolean;
+  -- Addresses that anyone, or any pupil, can have.
+  shared text[] := array['gmail.com','googlemail.com','hotmail.com','hotmail.no','outlook.com','live.no','live.com','yahoo.com','yahoo.no','ymail.com','icloud.com','me.com','mac.com','online.no','msn.com','getmail.no','start.no','frisurf.no','broadpark.no','c2i.net','lyse.net','epost.no','enivest.net','mimer.no','haugnett.no','tiscali.no','gmx.com','ebnett.no','chello.no','sensewave.com','aol.com','aol.no','proton.me','protonmail.com','altibox.no','osloskolen.no','skole.rogfk.no'];
+begin
+  if u is null or e = '' or coalesce((auth.jwt()->>'is_anonymous')::boolean,false) then
+    raise exception 'Logg inn med e-post først'; end if;
+  select * into c from public.companies where org_no = p_org for update;   -- one at a time per company
+  if not found then raise exception 'Fant ingen godkjent lærebedrift med dette organisasjonsnummeret'; end if;
+  reg := nullif(lower(trim(coalesce(c.mail,''))),'');
+  d := private.mail_domain(e);
+  select exists (select 1 from public.company_members m where m.org_no = p_org and m.admin) into managed;
+  if reg = e then adm := true; ok := true;
+  elsif exists (select 1 from public.company_invites i where i.org_no = p_org and i.email = e) then ok := true;
+  elsif reg is null and not managed and d = private.web_domain(c.web) and not (d = any(shared))
+    and not exists (select 1 from public.companies o where o.org_no <> p_org
+      and (private.mail_domain(o.mail) = d or private.web_domain(o.web) = d)) then adm := true; ok := true;
+  end if;
+  insert into public.company_members as m (user_id, org_no, email, verified, admin) values (u, p_org, e, ok, adm)
+    on conflict (user_id, org_no) do update set email = excluded.email,
+      verified = m.verified or excluded.verified, admin = m.admin or excluded.admin
+    returning m.verified into ok;
+  return json_build_object('org_no', c.org_no, 'name', c.name, 'verified', ok, 'managed', managed, 'mail', reg);
+end $$;
+
+-- Who has access. People who are not admin only see who to ask.
+create or replace function public.company_team(p_org text) returns json
+language plpgsql stable security definer set search_path = '' as $$
+declare reg text; adm boolean;
+begin
+  if not public.is_member(p_org) then raise exception 'Ingen tilgang' using errcode = '42501'; end if;
+  select nullif(lower(trim(coalesce(c.mail,''))),'') into reg from public.companies c where c.org_no = p_org;
+  select m.admin into adm from public.company_members m where m.org_no = p_org and m.user_id = auth.uid();
+  return json_build_object('admin', adm, 'people', (select coalesce(json_agg(x order by x.st, x.email), '[]'::json) from (
+    select m.email, case when not m.verified then 'ber' when m.admin then 'styrer' else 'inne' end as st,
+           m.user_id = auth.uid() as me, m.email is not distinct from reg as fast
+      from public.company_members m where m.org_no = p_org and (adm or m.admin)
+    union all
+    select i.email, 'invitert', false, false from public.company_invites i where i.org_no = p_org and adm
+      and not exists (select 1 from public.company_members m where m.org_no = p_org and m.email = i.email)) x));
+end $$;
+
+-- The company lets someone in (p_on = true) or takes the access away (false).
+create or replace function public.company_access(p_org text, p_email text, p_on boolean) returns void
+language plpgsql security definer set search_path = '' as $$
+declare e text := lower(trim(coalesce(p_email,''))); reg text;
+begin
+  select nullif(lower(trim(coalesce(c.mail,''))),'') into reg from public.companies c where c.org_no = p_org for update;
+  if not exists (select 1 from public.company_members m where m.org_no = p_org and m.user_id = auth.uid() and m.verified and m.admin) then
+    raise exception 'Ingen tilgang' using errcode = '42501'; end if;
+  if e !~ '^[^@[:space:]]+@[^@[:space:]]+[.][^@[:space:]]+$' or length(e) > 254 then raise exception 'Skriv inn en gyldig e-postadresse.'; end if;
+  if p_on then
+    if (select count(*) from public.company_invites i where i.org_no = p_org) >= 20 then raise exception 'Dere kan slippe inn opptil 20 personer.'; end if;
+    insert into public.company_invites(org_no, email) values (p_org, e) on conflict do nothing;
+    update public.company_members m set verified = true where m.org_no = p_org and m.email = e;
+  else
+    if e = reg then raise exception 'Bedriftens registrerte e-post kan ikke fjernes.'; end if;
+    if exists (select 1 from public.company_members m where m.org_no = p_org and m.email = e and m.user_id = auth.uid()) then
+      raise exception 'Du kan ikke fjerne deg selv.'; end if;
+    delete from public.company_invites i where i.org_no = p_org and i.email = e;
+    delete from public.company_members m where m.org_no = p_org and m.email = e;
+  end if;
+end $$;
+
+-- For James, from the SQL Editor only. See who is waiting:   select * from private.company_requests;
+create or replace view private.company_requests as
+  select m.created_at, m.email, c.org_no, c.name, c.mail as registered_email, c.web as website,
+         exists (select 1 from public.company_members a where a.org_no = m.org_no and a.admin) as company_can_answer
+    from public.company_members m join public.companies c on c.org_no = m.org_no where not m.verified;
+-- Let one in, after calling the company on a number you looked up yourself:
+--   select private.approve_company('ORG-NUMBER', 'EMAIL');
+create or replace function private.approve_company(p_org text, p_email text) returns text
+language plpgsql set search_path = '' as $$
+begin
+  update public.company_members m set verified = true, admin = true where m.org_no = p_org and m.email = lower(trim(p_email));
+  return case when found then 'OK' else 'No request found' end;
+end $$;
+
+revoke all on all functions in schema private from public, anon, authenticated;
+revoke all on all tables in schema private from public, anon, authenticated;
+revoke all on function public.claim_company(text), public.company_team(text), public.company_access(text,text,boolean) from public, anon;
+grant execute on function public.claim_company(text), public.company_team(text), public.company_access(text,text,boolean) to authenticated;

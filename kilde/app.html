@@ -461,7 +461,8 @@ details.panel>summary{padding:20px 2px;min-height:64px}
 .pill,.pill.g{background:none;padding:0;border-radius:0;font-size:14px;font-weight:500;color:var(--muted)}
 .pill.g{color:var(--prim);font-weight:700}
 .co .tags{gap:0 8px}
-.co .tags .pill+.pill::before,.facts .pill+.pill::before{content:'·';margin-inline-end:8px;color:var(--muted);font-weight:400}
+.co .tags .pill+.pill::before{content:'·';margin-inline-end:8px;color:var(--muted);font-weight:400}
+.facts .pill:not(:last-child)::after{content:'·';margin-inline-start:4px;color:var(--muted);font-weight:400}
 .rows{background:transparent;border-radius:0;box-shadow:none;border-top:1px solid var(--line)}
 .r:hover{background:transparent}.r:hover .n{text-decoration:underline}
 .seg button{border-radius:8px;padding:8px 14px}
@@ -511,6 +512,9 @@ details.panel>summary{padding:20px 2px;min-height:64px}
 .dcard .av{margin:0 0 14px}
 .dcard h2{font-size:30px}
 .facts{justify-content:flex-start;gap:0 8px}
+.cdesc{margin:12px 0 0;max-width:62ch;white-space:pre-line;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.cdesc.all{display:block}
+.cmore{background:none;border:0;padding:8px 0;min-height:40px;font:inherit;font-weight:700;color:var(--prim);cursor:pointer}
 .dmatch{margin:10px 0 0}
 .cacts{justify-content:flex-start;max-width:none;margin:22px 0 0;gap:10px;flex-wrap:wrap}
 .cact{flex:none;flex-direction:row;gap:8px;font-size:15px;border:1px solid var(--fline);border-radius:8px;padding:0 14px;min-height:44px}
@@ -949,7 +953,7 @@ function initFolds(root,defaults){(root||document).querySelectorAll('details.pan
 function setST(no,patch){const prev=(ST[no]||{}).s||'';const cur={...(ST[no]||{}),...patch};const empty=!cur.s&&!cur.n&&!cur.letter&&!cur.mail;if(empty)delete ST[no];else ST[no]=cur;S.set('status',ST);if('s' in patch&&(patch.s||'')!==prev)cloudSt(no,prev,patch.s||'')}
 // ---------- sky (Supabase): søknader, visninger og merke ----------
 const CLOUD=(()=>{let cl=null;try{cl=window.LJCloud?LJCloud('lj_sb'):null}catch(e){}
-  const apps=S.get('cloud',{}),done=new Set(),open={};let profLoaded=false;
+  const apps=S.get('cloud',{}),done=new Set(),prof={};let profLoaded=false;
   const ok=no=>!!cl&&/^\d{9}$/.test(String(no));
   const demo=()=>DEMO||(P.navn||'').trim()==='Test Testesen';
   const fagFor=c=>{const h=c.fag.find(f=>(P.fag||[]).includes(f))||c.fag[0];return FAG[h]||null};
@@ -967,10 +971,26 @@ const CLOUD=(()=>{let cl=null;try{cl=window.LJCloud?LJCloud('lj_sb'):null}catch(
     ai:(kind,data,onLine,signal)=>cl.stream('ai',{kind,data},onLine,signal),
     async forget(){if(!cl)return;try{if(cl.user())await cl.rpc('delete_me',{},{timeout:6000})}catch(e){}cl.clear()},
     loadProfiles(){if(!cl||profLoaded)return;profLoaded=true;
-      cl.rest('company_profiles?select=org_no,places,deadline&open=eq.true',{auth:false}).then(r=>{(r||[]).forEach(p=>open[p.org_no]=p);if(detailNo)CLOUD.badge(detailNo)}).catch(()=>{})},
-    badge(no){const p=open[no],f=document.querySelector('#d_body .facts');if(!p||!f||f.querySelector('.open'))return;
-      f.insertAdjacentHTML('afterbegin',`<span class="pill g open">${T('Tar inn lærlinger nå')}${p.places?' · '+TN('{n} plass','{n} plasser',+p.places):''}</span>`)}
+      (async()=>{let n=0;
+        for(let i=0;i<20;i++){const r=await cl.rest('company_profiles?select=org_no,open,places,deadline,fag,description,contact_mail,contact_tlf&order=org_no&limit=1000&offset='+i*1000,{auth:false});
+          (r||[]).forEach(p=>{const c=CBY[p.org_no];if(!c)return;n++;prof[c.no]=p;
+            const m=(p.contact_mail||'').trim(),t=(p.contact_tlf||'').trim();
+            if(/^[\w.+'-]+@[^\s@,;?&<>"]+\.[a-z]{2,}$/i.test(m)){c.mail=m;c.msrc='b'}
+            if(/^\+?[\d ()-]{5,20}$/.test(t))c.tlf=t});
+          if(!r||r.length<1000)break}
+        if(n)profReady()})().catch(()=>{})},
+    prof(no){return prof[no]||null},
+    // fagene bedriften tar inn lærlinger i nå. Tom liste hvis den ikke tar inn, eller fristen har gått ut
+    openFag(c){const p=prof[c.no];return !p||!p.open||(p.deadline&&p.deadline<today())?[]:c.fag.filter(f=>(p.fag||[]).includes(FAG[f]))}
   }})();
+const takesIn=(c,fs)=>CLOUD.openFag(c).some(f=>!fs||fs.includes(f));
+let dTouched=false;['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest('#d_body'))dTouched=true},true));
+// profilene kommer rett etter at siden er tegnet: tegn på nytt, men aldri mens eleven holder på med noe
+function profReady(){const pg=document.body.dataset.page;
+  if(pg==='hjem'&&P.fag.length)drawCalls();
+  else if(pg==='treff'&&scrollY<200)render(false);
+  else if(pg==='detalj'&&detailNo&&CLOUD.prof(detailNo)&&!dTouched)renderDetail(detailNo);
+  else if(pg==='send'&&!$('send').contains(document.activeElement))renderSend()}
 function cloudSt(no,prev,s){try{if(s==='sendt'&&!DONE.includes(prev))CLOUD.apply(no);else if(s==='ja'||s==='nei')CLOUD.outcome(no,s==='ja'?'fikk':'ikke');else if(prev==='ja'||prev==='nei')CLOUD.outcome(no,'')}catch(e){}}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#d_body .cacts a, #d_body dl.kv a');if(a&&detailNo&&!/google\.[a-z]+\/maps/.test(a.href))CLOUD.ev(detailNo,'contact')},true);
 
@@ -1153,9 +1173,9 @@ function render(reset){
     if(skj&&DONE.includes((ST[c.no]||{}).s))continue;
     if(q&&!c.search.includes(q))continue;
     const sc=score(c);if(ff===''&&!sc.hit.length)continue;
-    arr.push({c,...sc});
+    arr.push({c,...sc,o:!DONE.includes((ST[c.no]||{}).s)&&takesIn(c,ff==='*'?null:ff==='P'?[...PF]:ff?[ff]:P.fag)?1:0});
   }
-  const by={score:(a,b)=>b.s-a.s||b.c.laerN-a.c.laerN||a.c.name.localeCompare(b.c.name,'no'),laer:(a,b)=>b.c.laerN-a.c.laerN||b.s-a.s,naer:(a,b)=>(dist(a.c)??9999)-(dist(b.c)??9999)||b.s-a.s,navn:(a,b)=>a.c.name.localeCompare(b.c.name,'no')};
+  const by={score:(a,b)=>b.o-a.o||b.s-a.s||b.c.laerN-a.c.laerN||a.c.name.localeCompare(b.c.name,'no'),laer:(a,b)=>b.c.laerN-a.c.laerN||b.s-a.s,naer:(a,b)=>(dist(a.c)??9999)-(dist(b.c)??9999)||b.s-a.s,navn:(a,b)=>a.c.name.localeCompare(b.c.name,'no')};
   arr.sort(by[so]||by.score);cur=arr;
   $('count').textContent=TN('{n} bedrift','{n} bedrifter',arr.length);
   $('list').innerHTML=arr.length?arr.slice(0,shown).map(card).join(''):`<div class="empty">${T('Ingen treff. Prøv et annet søk, eller velg «Alle fag».')}</div>`;
@@ -1188,7 +1208,7 @@ $('more').onclick=()=>{shown+=40;render(false)};
 function card({c,s,why,hit}){
   const st=(ST[c.no]||{}).s||'';const on=PICK.includes(c.no);
   const meta=shortAddr(c.addr);
-  const tags=why.slice(0,1).map(w=>`<span class="pill g">${esc(cap1(w))}</span>`).join('');
+  const tags=takesIn(c,P.fag.length?P.fag:null)?`<span class="pill g open">${T('Tar inn lærlinger nå')}</span>`:why.slice(0,1).map(w=>`<span class="pill g">${esc(cap1(w))}</span>`).join('');
   return `<div class="co${SEEN.has(c.no)?' seen':''}" data-no="${c.no}">
    ${avHtml(c)}
    <div style="min-width:0"><h4>${esc(c.name)}</h4><div class="why">${esc(meta)}</div>${tags?`<div class="tags">${tags}</div>`:''}</div>
@@ -1225,7 +1245,7 @@ function renderAll(reset){
 // ---------- detalj ----------
 let detailNo=null;
 function renderDetail(no){
-  const c=CBY[no];detailNo=no;if(c)markSeen(no);
+  const c=CBY[no];detailNo=no;dTouched=false;if(c)markSeen(no);
   if(!c){$('d_body').innerHTML=`<button class="back" type="button" id="d_back">${T('Tilbake')}</button><div class="empty">${T('Fant ikke bedriften.')}</div>`;$('d_back').onclick=()=>goBack();return}
   const {s,why,hit}=score(c);const st=ST[c.no]||{};
   const web=c.web?webHref(c.web):'';
@@ -1234,12 +1254,15 @@ function renderDetail(no){
     :!OFF.length?(late()?T('Send CV og søknad <b>direkte til bedriften</b>.'):T('Søk i Vigo innen 1. mars, og send CV og søknad <b>direkte til bedriften</b>.'))+' '+T('Mange bedrifter tar også inn lærlinger via et opplæringskontor i faget ditt. Spør dem gjerne om det.')
     :T('Ingen opplæringskontor er registrert. Søk i Vigo, og send søknad <b>direkte til bedriften</b>.');
   const mailNow=st.mail||c.mail||'';
+  const cp=CLOUD.prof(c.no)||{},of=CLOUD.openFag(c),desc=(cp.description||'').trim();
+  const inn=of.length?`<span class="pill g open">${!P.fag.length||of.some(f=>P.fag.includes(f))?T('Tar inn lærlinger nå'):T('Tar inn lærlinger i {x}',{x:iso(esc(of.map(fagLow).join(', ')))})}</span>${+cp.places?`<span class="pill">${TN('{n} plass','{n} plasser',+cp.places)}</span>`:''}${cp.deadline?`<span class="pill">${T('Søknadsfrist {x}',{x:iso(fmtDate(cp.deadline))})}</span>`:''}`:'';
   $('d_body').innerHTML=`
    <button class="back" type="button" id="d_back">${T('Tilbake')}</button>
    <div class="dcard">
     ${avHtml(c,'lg')}
     <h2>${esc(c.name)}</h2><div class="meta">${esc(c.nace||'')}</div>
-    <div class="facts">${hit.length?'':`<span class="pill">${T('Ikke i dine fag')}</span>`}${c.laerN?`<span class="pill">${T('{x} lærlinger nå',{x:iso(esc(c.laer))})}</span>`:''}${c.emp?`<span class="pill">${TN('{n} ansatt','{n} ansatte',c.emp)}</span>`:''}${dist(c)!=null&&dist(c)<=30?`<span class="pill">${cap1(T('nær deg'))}</span>`:''}</div>
+    <div class="facts">${inn}${hit.length?'':`<span class="pill">${T('Ikke i dine fag')}</span>`}${c.laerN&&!inn?`<span class="pill">${T('{x} lærlinger nå',{x:iso(esc(c.laer))})}</span>`:''}${c.emp&&!inn?`<span class="pill">${TN('{n} ansatt','{n} ansatte',c.emp)}</span>`:''}${dist(c)!=null&&dist(c)<=30?`<span class="pill">${cap1(T('nær deg'))}</span>`:''}</div>
+    ${desc?`<p class="cdesc" id="d_desc" lang="nb" dir="auto">${esc(desc)}</p><button class="cmore hidden" id="d_more" type="button">${T('Vis mer')}</button>`:''}
     <div class="cacts">
      ${c.tlf?`<a class="cact" href="${telHref(c.tlf)}"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></span>${T('Ring')}</a>`:''}
      ${c.mail?`<a class="cact" href="mailto:${esc(c.mail)}"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg></span>${T('E-post')}</a>`:''}
@@ -1301,7 +1324,8 @@ function renderDetail(no){
   $('d_mail').oninput=e=>setST(c.no,{mail:e.target.value.trim()});
   $('d_copy').onclick=async()=>{try{await navigator.clipboard.writeText($('d_letter').value);toast(T('Kopiert'))}catch(e){$('d_letter').select();toast(T('Marker teksten og kopier'))}};
   $('d_send').onclick=()=>sendMail(c);
-  CLOUD.ev(c.no,'view');CLOUD.badge(c.no);
+  CLOUD.ev(c.no,'view');
+  if(desc){const d=$('d_desc'),b=$('d_more');b.classList.toggle('hidden',d.scrollHeight<=d.clientHeight+2);b.onclick=()=>{d.classList.add('all');b.classList.add('hidden')}}
   $('d_pdf').onclick=()=>downloadPdf(c);
   $('d_st').onchange=e=>{setStatus(c.no,e.target.value);$('d_stv').textContent=e.target.value?stName(e.target.value):T('Ingen status');$('d_upd').textContent=T('Sist endret {x}',{x:fmtDate(today())})};
   $('d_note').oninput=e=>{setST(c.no,{n:e.target.value,d:today()})};
@@ -1629,7 +1653,7 @@ function renderSend(){
   if(!cos.length){$('s_rows').innerHTML=`<div class="empty">${T('Ingen lagrede bedrifter. <a>Finn bedrifter</a> og trykk på bokmerket for å lagre.').replace('<a>','<a href="#treff" data-go="treff">')}</div>`;bindGo($('s_rows'));$('s_actions').innerHTML='';$('s_note').classList.add('hidden');$('s_write').classList.add('hidden');$('s_find').classList.add('hidden');return}
   $('s_write').classList.remove('hidden');$('s_note').classList.remove('hidden');
   $('s_rows').innerHTML=cos.map(c=>{const st=ST[c.no]||{};const sent=DONE.includes(st.s);const m=mailOf(c);
-    const src=!st.mail&&c.mail?T('Fra Brønnøysundregistrene'):st.mailSrc&&/^https:\/\//.test(st.mailSrc)?`Funnet av KI: <a href="${esc(st.mailSrc)}" target="_blank" rel="noopener">sjekk kilden</a>`:st.mailSrc==='ai'?'Funnet av KI. Dobbeltsjekk.':'';
+    const src=!st.mail&&c.mail?(c.msrc==='b'?T('Oppgitt av bedriften'):T('Fra Brønnøysundregistrene')):st.mailSrc&&/^https:\/\//.test(st.mailSrc)?`Funnet av KI: <a href="${esc(st.mailSrc)}" target="_blank" rel="noopener">sjekk kilden</a>`:st.mailSrc==='ai'?'Funnet av KI. Dobbeltsjekk.':'';
     return `<div class="srow"><div style="min-width:0"><div class="n" data-no="${c.no}">${esc(c.name)}</div><div class="src">${src}</div></div>
       <input type="email" data-mail="${c.no}" value="${esc(m)}" placeholder="${T('Bedriftens e-post')}" aria-label="${T('Bedriftens e-post')}: ${esc(c.name)}">
       <span class="meta" data-lst="${c.no}">${sent?`<span class="ok">${T('Sendt')}</span>`:st.letter?T('Søknad klar'):T('Ikke skrevet')}</span>
