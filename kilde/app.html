@@ -1377,9 +1377,10 @@ BEDRIFT:
 ${co}`}
 let tplN=0;
 function templateLetter(c){const f=fagFor(c);const nm=(P.navn||'').trim()||'[Navnet ditt]';const fag=fagLow(f);const short=shortName(c.name);
-  const fr=parseInt(P.fravaer,10);const ints=P.int.map(k=>k.replace(/ \(.*\)$/,'').toLowerCase());const big=(c.emp||0)>=100;const prog=vg2Name();
+  const fr=parseInt(P.fravaer,10);const ints=P.int.map(k=>k.replace(/ \(.*\)$/,'').toLowerCase());const big=(c.emp||0)>=100;const linje=vg2Name();const liten=linje.replace(/^\p{Lu}(?=\p{Ll})/u,x=>x.toLowerCase());
+  const prog=P.vg2&&VG2[P.vg2]&&!P.vg2.startsWith('X')?`Vg2 ${liten}`:liten;const gar=P.vg2&&VG2[P.vg2]&&!P.vg2.startsWith('X')||!P.prog?'går':'går på';
   const where=P.skole?` på ${P.skole.trim()}`:'';
-  const statusTxt={vg2:`går ${prog}${where}`,ferdig:`har fullført ${prog}${where}`,voksen:`har bakgrunn fra ${prog}`,annet:`har lyst til å bli lærling`}[P.status||'vg2']||`går ${prog}${where}`;
+  const statusTxt={vg2:`${gar} ${prog}${where}`,ferdig:`har fullført ${prog}${where}`,voksen:`har bakgrunn fra ${prog}`,annet:`har lyst til å bli lærling`}[P.status||'vg2']||`${gar} ${prog}${where}`;
   const intro=[`Jeg heter ${nm} og ${statusTxt}. Jeg søker læreplass i ${fag} hos ${short}, og dere er et av stedene jeg helst vil lære faget.`,
     `Mitt navn er ${nm}, og jeg ${statusTxt}. Nå er jeg klar for neste steg, og jeg vil gjerne ta læretiden min i ${fag} hos ${short}.`,
     `Jeg er ${nm}, og jeg søker læreplass i ${fag}. Jeg ${statusTxt}, og jeg vet at dette er faget jeg vil jobbe med – ${short} er et sted jeg tror jeg kan lære mye.`];
