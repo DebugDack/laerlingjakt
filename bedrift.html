@@ -129,7 +129,7 @@ input:focus,select:focus,textarea:focus,.btn:focus-visible,button:focus-visible{
 .badge:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--prim)}
 .badge.f{background:var(--acc);color:#1d3b12}
 .badge.f:before{background:#1d3b12}
-.plans{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.plans{display:grid;grid-template-columns:minmax(0,440px);gap:14px}
 .plan{border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:8px}
 .plan.cur{border-color:var(--prim);box-shadow:0 0 0 1px var(--prim) inset}
 .plan .p{font-size:24px;font-weight:800}
@@ -258,7 +258,6 @@ footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--muted);fon
     <h2>Pakke</h2><p class="sub" style="margin-bottom:18px">Grunnprofilen er gratis for alle godkjente lærebedrifter.</p>
     <div class="plans">
       <div class="plan cur"><h3>Gratis</h3><div class="p">0 kr</div><ul><li>Profil og kontaktinfo</li><li>Merket «Tar inn lærlinger nå»</li><li>Se søkere og statistikk</li></ul><button class="btn ghost" type="button" disabled>Dette har dere</button></div>
-      <div class="plan"><h3>Fremhevet</h3><div class="p">490 kr <span class="meta">/ mnd</span></div><ul><li>Øverst i søket i fagene deres</li><li>Logo og bilder på profilen</li><li>Varsel når nye søkere i området lager profil</li></ul><button class="btn" type="button" id="upg" disabled>Kommer snart</button></div>
     </div>
   </div>
 </section>
