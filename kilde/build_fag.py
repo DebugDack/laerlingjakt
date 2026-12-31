@@ -91,6 +91,7 @@ def side(sti,tittel,besk,smuler,kropp):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/laereplass/stil.css">
+<script src="/teller.js" defer></script>
 <script type="application/ld+json">{ld}</script>
 </head>
 <body>

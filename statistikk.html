@@ -84,6 +84,8 @@ dl{margin:0;display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px 16px
 <label for="f_fag">Fag<select id="f_fag"><option value="">Alle fag</option></select></label>
 <div class="seg" id="period" role="group" aria-label="Periode"><button data-d="30">30 dager</button><button data-d="91">3 måneder</button><button data-d="364">12 måneder</button></div>
 </div></div>
+<section id="besok" style="border-top:0;padding-top:0" hidden><h2>Besøk på nettsiden</h2><p class="sub" id="be_s"></p>
+<div class="cols" style="margin-top:18px"><div><h3>Hvor de kommer fra</h3><div class="bars" id="b_src"></div></div><div><h3>Hvor de havner</h3><div class="bars" id="b_page"></div></div></div></section>
 <div id="few" class="empty" hidden><h2>For få elever til å vise tall</h2><p>Utvalget har færre enn fem elever. Velg et større område eller en lengre periode.</p></div>
 <p id="err" role="alert" class="empty" hidden></p>
 <div id="data">
@@ -99,6 +101,7 @@ dl{margin:0;display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px 16px
 <div class="cols" style="margin-top:18px"><div><h3>Status satt av bedriften</h3><div class="bars" id="b_status"></div></div><div><h3>Resultat meldt av eleven</h3><div class="bars" id="b_outcome"></div></div></div></section>
 </div>
 <section><h2>Slik teller vi</h2><dl style="margin-top:14px">
+<dt>Besøk</dt><dd>Hver gang noen åpner nettsiden utenfra. Samme person kan telle flere ganger, og egne besøk er med. Oppdatering av siden og klikk inne på nettstedet telles ikke. Besøk gjelder hele nettstedet og følger ikke filtrene for fylke og fag.</dd>
 <dt>Elever</dt><dd>Anonyme brukere som har åpnet en bedriftsside, trykket på kontaktinfo eller sendt en søknad. Samme elev på to enheter telles to ganger. En elev kan telle med i flere fylker og fag.</dd>
 <dt>Visninger</dt><dd>Åpnede bedriftssider. Databasen lagrer ikke fag for visninger og kontaktklikk.</dd>
 <dt>Kontaktklikk</dt><dd>Trykk på telefon, e-post eller nettside hos en bedrift.</dd>
@@ -167,6 +170,12 @@ $('chart').onpointermove=$('chart').onpointerdown=e=>{const x=e.clientX-$('chart
 $('chart').onpointerleave=$('chart').onblur=()=>at(-1);
 $('chart').onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(!d)return;e.preventDefault();at(Math.max(0,Math.min(PT.length-1,(AT<0?PT.length:AT)+d)))};
 
+const SRC={direkte:'Direkte eller ukjent',google:'Google',sok:'Andre søkemotorer',tiktok:'TikTok',snapchat:'Snapchat',instagram:'Instagram',facebook:'Facebook',klasse:'Klasselenke',skole:'E-post til skoler',annonse:'Annonse',annet:'Andre nettsider'},SIDE={app:'Appen',fagside:'Sidene for Google',bedrift:'For bedrifter',annet:'Annet'};
+async function besok(){
+  const d=Q.days;let v;try{v=await CB.rpc('owner_visits',{p_days:d})}catch(e){$('besok').hidden=true;return}
+  if(d!==Q.days||!CB.user())return;$('besok').hidden=false;
+  $('be_s').textContent=v.since?`${nf(v.total)} besøk i perioden, ${nf(v.today)} i dag. Telt siden ${lang(pd(v.since))}.`:'Ingen besøk telt ennå.';
+  bars($('b_src'),v.src,'n',k=>SRC[k]||k);bars($('b_page'),v.page,'n',k=>SIDE[k]||k)}
 async function render(){
   $('f_fylke').value=Q.fylke;$('f_fag').value=Q.fag;const min=++nr;$('data').classList.add('wait');$('err').hidden=true;
   document.querySelectorAll('#period button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d===Q.days));
@@ -195,7 +204,7 @@ async function render(){
   $('b_status').innerHTML=li(R.status,[['ny','Ny'],['lest','Lest'],['intervju','Intervju'],['ansatt','Ansatt'],['avslag','Ikke aktuell']]);
   $('b_outcome').innerHTML=li(R.outcome,[['fikk','Fikk plassen'],['ikke','Fikk den ikke'],['ingen','Ikke meldt']]);
   draw();at(-1)}
-const set=p=>{Object.assign(Q,p);return render()};
+const set=p=>{Object.assign(Q,p);if(p.days)besok();return render()};
 $('f_fylke').onchange=e=>set({fylke:e.target.value});$('f_fag').onchange=e=>set({fag:e.target.value});
 $('period').onclick=e=>{const b=e.target.closest('button');if(b)set({days:+b.dataset.d})};
 $('kpis').onclick=e=>{const b=e.target.closest('button');if(b){set({m:b.dataset.m}).then(()=>document.querySelector(`[data-m=${b.dataset.m}]`)?.focus({preventScroll:true}))}};
@@ -205,7 +214,7 @@ const view=v=>{$('app').hidden=v!=='app';$('login').hidden=v!=='login';$('logout
 const msg=t=>$('l_msg').textContent=t;
 const steg=n=>{step=n;$('lw_mail').hidden=n===2;$('lw_code').hidden=n!==2;$('l_back').hidden=n!==2;$('l_code').value='';$('l_btn').disabled=false;$('l_btn').textContent=n===2?'Logg inn':'Send meg en kode';$('l_txt').textContent=n===2?'Skriv inn koden vi sendte til '+mail+'.':'Siden er bare for eieren av Lærlingjakt.';msg('');view('login');$(n===2?'l_code':'l_mail').focus()};
 const feil=e=>e.status===429?'For mange forsøk. Vent litt og prøv igjen.':/expired|invalid/i.test(e.message)?'Koden er feil eller utløpt.':'Noe gikk galt. Sjekk nettet og prøv igjen.';
-$('logout').onclick=async()=>{R=null;$('kpis').innerHTML=$('b_fylke').innerHTML=$('b_fag').innerHTML='';document.querySelectorAll('table').forEach(t=>t.innerHTML='');await CB.signOut();steg(1)};
+$('logout').onclick=async()=>{R=null;$('kpis').innerHTML=$('b_fylke').innerHTML=$('b_fag').innerHTML=$('b_src').innerHTML=$('b_page').innerHTML=$('be_s').textContent='';document.querySelectorAll('table').forEach(t=>t.innerHTML='');await CB.signOut();steg(1)};
 $('l_back').onclick=()=>steg(1);
 $('lf').noValidate=true;
 $('lf').onsubmit=async e=>{e.preventDefault();msg('');
@@ -215,7 +224,7 @@ $('lf').onsubmit=async e=>{e.preventDefault();msg('');
   $('l_btn').disabled=true;
   try{if(step===1){await CB.otp(mail);steg(2)}else{await CB.verify(mail,kode);await start()}}catch(x){msg(feil(x))}
   $('l_btn').disabled=false};
-async function start(){if(!CB?.user())return steg(1);view('app');await render()}
+async function start(){if(!CB?.user())return steg(1);view('app');besok();await render()}
 const ro=new ResizeObserver(()=>{draw();at(-1)});ro.observe($('chart'));
 start();
 }
