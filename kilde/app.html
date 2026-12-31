@@ -201,6 +201,7 @@ details.panel[open]>summary:hover{border-radius:var(--r) var(--r) 0 0}
 .lhead{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
 .lhead .row{margin-inline-start:auto}
 .paper{min-height:420px;font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:1.65;background:var(--paper);color:var(--paperInk);border-color:var(--fline);padding:22px 24px}
+.share{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px}.share .chk{margin-top:10px}
 .sendrow{display:grid;grid-template-columns:minmax(200px,1fr) auto auto;gap:8px;margin-top:12px}
 .pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--prim);margin-inline-end:6px;animation:pl 1s infinite;vertical-align:middle}
 @keyframes pl{50%{opacity:.25}}
@@ -683,6 +684,9 @@ details.panel[open]>summary::after{margin-inline-start:auto}
     <details class="fold"><summary>Lim inn CV-tekst i stedet</summary><textarea id="p_cv" placeholder="Lim inn CV-teksten her" style="min-height:120px"></textarea></details>
     <div class="kw" id="cvkw"></div>
     <div class="sp"></div>
+    <label for="p_kar">Karakterer (valgfritt)</label><textarea id="p_kar" maxlength="2000" placeholder="F.eks. norsk 4, matte 3, programfag 5"></textarea>
+    <p class="hint">Blir på enheten din til du selv velger å dele dem med en bedrift.</p>
+    <div class="sp"></div>
     <span class="lbl">Bilde (kommer på søknaden)</span>
     <div class="photo"><img id="photoimg" class="hidden" alt="Ditt bilde"><button class="btn ghost sm" id="photobtn" type="button">Last opp bilde</button><button class="btn ghost sm hidden" id="photorm" type="button">Fjern</button></div>
     <input type="file" id="photofile" accept="image/*" class="hidden">
@@ -966,7 +970,7 @@ let FOLD=S.get('fold',{})||{};
 function initFolds(root,defaults){(root||document).querySelectorAll('details.panel[data-fold]').forEach(d=>{const k=d.dataset.fold;
   const def=defaults&&k in defaults?defaults[k]:d.hasAttribute('open');d.open=k in FOLD?!!FOLD[k]:def;
   d.addEventListener('toggle',()=>{FOLD[k]=d.open;S.set('fold',FOLD)})})}
-function setST(no,patch){const prev=(ST[no]||{}).s||'';const cur={...(ST[no]||{}),...patch};const empty=!cur.s&&!cur.n&&!cur.letter&&!cur.mail;if(empty)delete ST[no];else ST[no]=cur;S.set('status',ST);if('s' in patch&&(patch.s||'')!==prev)cloudSt(no,prev,patch.s||'')}
+function setST(no,patch){const prev=(ST[no]||{}).s||'';const cur={...(ST[no]||{}),...patch};const empty=!cur.s&&!cur.n&&!cur.letter&&!cur.mail&&!cur.dcv&&!cur.dkar;if(empty)delete ST[no];else ST[no]=cur;S.set('status',ST);if('s' in patch&&(patch.s||'')!==prev)cloudSt(no,prev,patch.s||'')}
 // ---------- sky (Supabase): søknader, visninger og merke ----------
 const CLOUD=(()=>{let cl=null;try{cl=window.LJCloud?LJCloud('lj_sb'):null}catch(e){}
   const apps=S.get('cloud',{}),done=new Set(),prof={};let profLoaded=false;
@@ -974,15 +978,26 @@ const CLOUD=(()=>{let cl=null;try{cl=window.LJCloud?LJCloud('lj_sb'):null}catch(
   const demo=()=>DEMO||(P.navn||'').trim()==='Test Testesen';
   const fagFor=c=>{const h=c.fag.find(f=>(P.fag||[]).includes(f))||c.fag[0];return FAG[h]||null};
   const clip=(s,n)=>{s=String(s||'').trim();return s?s.slice(0,n):null};
+  // CV og karakterer sendes bare når eleven har krysset av for akkurat denne bedriften. Fødselsnummer (11 siffer) tas bort.
+  const hide=s=>String(s||'').replace(/(^|\D)\d{6}[ .-]?\d{5}(?!\d)/g,'$1[fjernet]');
+  const shared=no=>{const st=ST[no]||{};return {cv:st.dcv?clip(hide(P.cv),10000):null,grades:st.dkar?clip(hide(P.kar),2000):null}};
+  const sending={};
   return {
     ev(no,kind){if(!ok(no)||demo())return;const k=kind+no;if(done.has(k))return;done.add(k);
       cl.rest('events',{method:'POST',auth:'anon',headers:{Prefer:'return=minimal'},body:{org_no:String(no),kind}}).catch(()=>{})},
-    async apply(no){if(!ok(no)||demo()||apps[no])return;const c=CBY[no];if(!c)return;const st=ST[no]||{};
+    on:ok,
+    // endrer det bedriften ser i en søknad som allerede er sendt. false = ikke lagret
+    async share(no){if(!ok(no)||demo())return true;await sending[no];if(!apps[no])return true;
+      try{const r=await cl.rest('applications?id=eq.'+apps[no]+'&select=id',{method:'PATCH',auth:'anon',headers:{Prefer:'return=representation'},body:shared(no)});return Array.isArray(r)&&r.length>0}catch(e){return false}},
+    isSent:no=>!!(apps[no]||sending[no]),
+    apply(no){return sending[no]=this.send(no).finally(()=>{delete sending[no]})},
+    async send(no){if(!ok(no)||demo()||apps[no])return;const c=CBY[no];if(!c)return;const st=ST[no]||{};
       try{const r=await cl.rest('applications?on_conflict=student_id,org_no&select=id',{method:'POST',auth:'anon',headers:{Prefer:'return=representation,resolution=ignore-duplicates'},
-        body:{org_no:String(no),company_name:clip(c.name,200),fag:fagFor(c),student_name:clip(P.navn,120),student_email:clip(P.epost,200),student_phone:clip(P.tlf,40),school:clip(P.skole,120),letter:clip(st.letter,8000)}});
+        body:{org_no:String(no),company_name:clip(c.name,200),fag:fagFor(c),student_name:clip(P.navn,120),student_email:clip(P.epost,200),student_phone:clip(P.tlf,40),school:clip(P.skole,120),letter:clip(st.letter,8000),...shared(no)}});
         if(Array.isArray(r)&&r[0]&&r[0].id){apps[no]=r[0].id;S.set('cloud',apps)}}catch(e){}},
     outcome(no,o){const id=apps[no];if(!cl||!id)return;cl.rpc('set_outcome',{p_id:id,p_outcome:o},{auth:'anon'}).catch(()=>{})},
-    async forget(){if(!cl)return;try{if(cl.user())await cl.rpc('delete_me',{},{timeout:6000})}catch(e){}cl.clear()},
+    // false = det som ligger hos oss, ble ikke slettet. Da beholdes ID-en, så eleven kan prøve igjen
+    async forget(){if(!cl)return true;try{if(cl.user())await cl.rpc('delete_me',{},{timeout:10000})}catch(e){if(cl.user())return false}cl.clear();return true},
     loadProfiles(){if(!cl||profLoaded)return;profLoaded=true;
       (async()=>{let n=0;
         for(let i=0;i<20;i++){const r=await cl.rest('company_profiles?select=org_no,open,places,deadline,fag,description,contact_mail,contact_tlf&order=org_no&limit=1000&offset='+i*1000,{auth:false});
@@ -1004,7 +1019,7 @@ function profReady(){const pg=document.body.dataset.page;
   else if(pg==='treff'&&scrollY<200)render(false);
   else if(pg==='detalj'&&detailNo&&CLOUD.prof(detailNo)&&!dTouched)renderDetail(detailNo);
   else if(pg==='send'&&!$('send').contains(document.activeElement))renderSend()}
-function cloudSt(no,prev,s){try{if(s==='sendt'&&!DONE.includes(prev))CLOUD.apply(no);else if(s==='ja'||s==='nei')CLOUD.outcome(no,s==='ja'?'fikk':'ikke');else if(prev==='ja'||prev==='nei')CLOUD.outcome(no,'')}catch(e){}}
+function cloudSt(no,prev,s){try{if(s==='sendt'&&!['intervju','ja','nei'].includes(prev))CLOUD.apply(no);else if(s==='ja'||s==='nei')CLOUD.outcome(no,s==='ja'?'fikk':'ikke');else if(prev==='ja'||prev==='nei')CLOUD.outcome(no,'')}catch(e){}}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#d_body .cacts a, #d_body dl.kv a');if(a&&detailNo&&!/google\.[a-z]+\/maps/.test(a.href))CLOUD.ev(detailNo,'contact')},true);
 
 // ---------- tema ----------
@@ -1077,7 +1092,7 @@ function drawInt(){$('p_int').innerHTML=Object.keys(INTERESTS).map(k=>`<label><i
 function autoFag(){if(P.fag.length||!P.prog)return;const al=allowedFag();if(al.length)P.fag=[al.slice().sort((a,b)=>FAGN[b]-FAGN[a])[0]]}
 fillProg();fillVg2();
 $('p_fylke').innerHTML=fylkeOptions();$('p_fylke').onchange=e=>setFylke(e.target.value);
-const FIELDS=['navn','fodt','tlf','epost','post','skole','status','forer','fravaer','erf','om','cv'];
+const FIELDS=['navn','fodt','tlf','epost','post','skole','status','forer','fravaer','erf','om','cv','kar'];
 FIELDS.forEach(f=>{const e=$('p_'+f);if(P[f]!=null)e.value=P[f];e.addEventListener('input',()=>{
   let v=e.value;if(f==='post'||f==='fodt'||f==='fravaer'){const d=v.replace(/\D/g,'');if(d!==v){e.value=d;v=d}}
   P[f]=v;if(f==='cv'){cvKw();drawCv()}if(f==='erf')cvKw();saveP()})});
@@ -1310,7 +1325,7 @@ function renderDetail(no){
    <details class="panel ${st.letter?'':'hidden'}" id="d_lcard" open><summary><h3>${T('Søknadsbrev')}</h3><span class="val" id="d_lstate">${st.letter?T('Lagret. Du kan redigere fritt.'):''}</span></summary><div class="pbody">
     <div class="lhead"><span class="row" style="margin-inline-start:0"><button class="btn ghost sm" id="d_regen" type="button">${T('Skriv på nytt')}</button><button class="btn ghost sm" id="d_copy" type="button">${T('Kopier')}</button></span></div>
     ${LX?`<p class="note" style="margin:0 0 12px">${T('Søknaden er på norsk, fordi bedriftene leser norsk. Be gjerne en lærer eller venn om å lese den før du sender.')}</p>`:''}<textarea id="d_letter" class="paper" spellcheck="true" lang="nb" dir="ltr" aria-label="${T('Søknadsbrev')}"></textarea>
-    <div class="sendrow">
+    ${shareHtml(c)}<div class="sendrow">
      <input id="d_mail" type="email" placeholder="${T('Bedriftens e-post')}" value="${esc(mailNow)}" aria-label="${T('Mottaker')}">
      <button class="btn" id="d_send" type="button">${T('Åpne e-post')}</button>
      <button class="btn ghost" id="d_pdf" type="button">${T('Last ned PDF')}</button>
@@ -1336,6 +1351,7 @@ function renderDetail(no){
   $('d_mail').oninput=e=>setST(c.no,{mail:e.target.value.trim()});
   $('d_copy').onclick=async()=>{try{await navigator.clipboard.writeText($('d_letter').value);toast(T('Kopiert'))}catch(e){$('d_letter').select();toast(T('Marker teksten og kopier'))}};
   $('d_send').onclick=()=>sendMail(c);
+  bindShare($('d_body'),c);
   CLOUD.ev(c.no,'view');
   if(desc){const d=$('d_desc'),b=$('d_more');b.classList.toggle('hidden',d.scrollHeight<=d.clientHeight+2);b.onclick=()=>{d.classList.add('all');b.classList.add('hidden')}}
   $('d_pdf').onclick=()=>downloadPdf(c);
@@ -1344,6 +1360,17 @@ function renderDetail(no){
   $('d_call').onclick=()=>aiInto($('d_prep'),callPrompt(c),callTemplate(c),biHtml(callTemplate(c),TR_CALL,c));
   $('d_iv').onclick=()=>aiInto($('d_prep'),ivPrompt(c),ivTemplate(c),biHtml(ivTemplate(c),TR_IV,c));
 }
+
+// ---------- dele CV og karakterer ----------
+// Ett kryss per bedrift, aldri krysset av på forhånd. Vises bare når eleven har lagt inn noe å dele.
+function shareHtml(c){const st=ST[c.no]||{},o=[['dcv',P.cv,T('Del CV-teksten min')],['dkar',P.kar,T('Del karakterene mine')]].filter(([k,v])=>(v||'').trim()||st[k]);
+  if(!o.length||!CLOUD.on(c.no))return '';
+  return `<div class="share"><b>${T('Vil du vise bedriften mer?')}</b>${o.map(([k,v,t])=>`<label class="chk"><input type="checkbox" data-share="${k}"${st[k]?' checked':''}> ${t}</label>`).join('')}<p class="hint">${T('Helt valgfritt. Bare {x} får se det du krysser av. Du kan ta bort krysset når som helst.',{x:iso(esc(c.name))})}</p></div>`}
+function bindShare(root,c){const all=[...root.querySelectorAll('[data-share]')];all.forEach(b=>b.onchange=async()=>{const k=b.dataset.share,on=b.checked;
+  setST(c.no,{[k]:on});if(!CLOUD.isSent(c.no))return;
+  all.forEach(x=>x.disabled=true);const ok=await CLOUD.share(c.no);all.forEach(x=>x.disabled=false);
+  if(!ok){setST(c.no,{[k]:!on});b.checked=!on}
+  toast(ok?on?T('Bedriften kan se det nå'):T('Bedriften ser det ikke lenger'):T('Fikk ikke endret det. Prøv igjen.'))})}
 
 // ---------- søknadsbrev ----------
 const CL=(window.claude&&window.claude.use)?window.claude:null;
@@ -1415,7 +1442,7 @@ function sendMail(c){
   const text=$('d_letter').value.trim();if(!text){toast(T('Skriv søknaden først'));return}
   const to=$('d_mail').value.trim();if(to&&!validMail(to)){toast(T('Sjekk e-postadressen'));return}
   const {subject,body}=splitLetter(text);openMail(to,subject,body+'\n\nVedlagt: søknad og CV (PDF).');
-  const cur=(ST[c.no]||{}).s;if(!cur||cur==='skal'){setST(c.no,{s:'sendt',d:today()});const sel=$('d_st');if(sel)sel.value='sendt'}
+  const cur=(ST[c.no]||{}).s;if(!cur||cur==='skal'||cur==='ringt'){setST(c.no,{s:'sendt',d:today()});const sel=$('d_st');if(sel)sel.value='sendt'}
   toast(T('E-post åpnet. Husk å legge ved PDF-en.'));
 }
 async function saveFile(filename,data,mime){
@@ -1579,7 +1606,7 @@ $('bk_file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
     S.set('profil',p);S.set('status',j.ST&&typeof j.ST==='object'?j.ST:{});S.set('pick',Array.isArray(j.PICK)?j.PICK:[]);
     if(photo)S.set('photo',photo);else S.del('photo');if(cvpdf)S.set('cvpdf',cvpdf);else S.del('cvpdf');
     toast(T('Kopi hentet. Laster inn på nytt.'));setTimeout(()=>{location.hash='';location.reload()},800)}catch(err){toast(T('Filen er ikke en gyldig kopi'))}};
-$('reset').onclick=()=>confirmModal(T('Slette alle data?'),T('Profil, CV, bilde, søknader og notater på denne enheten slettes. Dette kan ikke angres. Ta gjerne en kopi først.'),T('Slett alt'),async()=>{toast(T('Sletter …'));await CLOUD.forget();['profil','status','pick','photo','cvpdf','seen','cloud','ring'].forEach(k=>S.del(k));toast(T('Alt er slettet'));setTimeout(()=>{location.hash='';location.reload()},600)});
+$('reset').onclick=()=>confirmModal(T('Slette alle data?'),T('Profil, CV, bilde, søknader og notater på denne enheten slettes. Dette kan ikke angres. Ta gjerne en kopi først.'),T('Slett alt'),async()=>{toast(T('Sletter …'));if(!await CLOUD.forget()){toast(T('Fikk ikke slettet det som er lagret hos oss. Sjekk nettet og prøv igjen.'));return}['profil','status','pick','photo','cvpdf','seen','cloud','ring'].forEach(k=>S.del(k));toast(T('Alt er slettet'));setTimeout(()=>{location.hash='';location.reload()},600)});
 function confirmModal(title,text,okTxt,onOk){const m=document.createElement('div');m.className='modal';
   m.innerHTML=`<div class="card" role="dialog" aria-modal="true"><h2>${esc(title)}</h2><p class="sub">${esc(text)}</p><div class="row"><button class="btn" id="cm_ok" type="button">${esc(okTxt)}</button><button class="btn ghost" id="cm_no" type="button">${T('Avbryt')}</button></div></div>`;
   document.body.appendChild(m);m.onclick=e=>{if(e.target===m)m.remove()};m.querySelector('#cm_no').onclick=()=>m.remove();m.querySelector('#cm_ok').onclick=()=>{m.remove();onOk()}}
@@ -1686,10 +1713,11 @@ function oneByOne(i){
   const c=cos[i];const m=document.createElement('div');m.className='modal';
   m.innerHTML=`<div class="card" role="dialog" aria-modal="true"><div class="meta">${T('{n} av {g}',{n:i+1,g:cos.length})}</div><h2>${esc(c.name)}</h2>
    <label for="o_mail">${T('E-post')}</label><input type="email" id="o_mail" value="${esc(mailOf(c))}" placeholder="${T('Finn den på 1881 eller nettsiden')}">
-   <div class="sp"></div><div class="row"><button class="btn" id="o_go" type="button">${T('Last ned PDF og åpne e-post')}</button><a class="btn ghost sm" href="https://www.1881.no/?query=${encodeURIComponent(c.name)}" target="_blank" rel="noopener">1881</a></div>
+   ${shareHtml(c)}<div class="sp"></div><div class="row"><button class="btn" id="o_go" type="button">${T('Last ned PDF og åpne e-post')}</button><a class="btn ghost sm" href="https://www.1881.no/?query=${encodeURIComponent(c.name)}" target="_blank" rel="noopener">1881</a></div>
    <p class="meta" style="margin:12px 0">${T('Legg ved PDF-en i e-posten og trykk send. Kom tilbake hit etterpå.')}</p>
    <div class="row"><button class="btn ghost sm" id="o_next" type="button">${T('Neste →')}</button><button class="btn ghost sm" id="o_skip" type="button">${T('Hopp over')}</button><button class="btn ghost sm" id="o_stop" type="button">${T('Avslutt')}</button></div></div>`;
   document.body.appendChild(m);const q=s=>m.querySelector(s);let sent=false;
+  bindShare(m,c);
   q('#o_mail').oninput=e=>setST(c.no,{mail:e.target.value.trim()});
   q('#o_go').onclick=async()=>{const to=q('#o_mail').value.trim();if(to&&!validMail(to)){toast(T('Sjekk e-postadressen'));return}
     if(badScript((ST[c.no]||{}).letter)){toast(T('Skriv navnet og søknaden med latinske bokstaver først'));return}

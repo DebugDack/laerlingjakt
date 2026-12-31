@@ -1,5 +1,16 @@
 {
 "s": {
+"Karakterer (valgfritt)": "Dhibcaha (ikhtiyaari)",
+"F.eks. norsk 4, matte 3, programfag 5": "Tusaale: af-Noorwiiji 4, xisaab 3, maaddooyinka xirfadda 5",
+"Blir på enheten din til du selv velger å dele dem med en bedrift.": "Waxay ku jirayaan qalabkaaga ilaa aad adigu doorato inaad la wadaagto shirkad.",
+"Del CV-teksten min": "La wadaag qoraalka CV-gayga",
+"Del karakterene mine": "La wadaag dhibcahayga",
+"Vil du vise bedriften mer?": "Ma rabtaa inaad shirkadda wax dheeraad ah tusto?",
+"Helt valgfritt. Bare {x} får se det du krysser av. Du kan ta bort krysset når som helst.": "Waa ikhtiyaari. Waxa aad calaamadiso waxaa arki kara oo keliya {x}. Calaamadda waad ka saari kartaa mar kasta.",
+"Bedriften kan se det nå": "Shirkaddu hadda way arki kartaa",
+"Bedriften ser det ikke lenger": "Shirkaddu mar dambe ma arki karto",
+"Fikk ikke endret det. Prøv igjen.": "Lama beddeli karin. Isku day mar kale.",
+"Fikk ikke slettet det som er lagret hos oss. Sjekk nettet og prøv igjen.": "Lama tirtiri karin waxa aan hayno. Hubi internet-ka oo isku day mar kale.",
 "Lærlingjakt – finn læreplass": "Lærlingjakt – ka hel tababar xirfadeed Norway",
 "sett": "la eegay",
 "Lagret": "Waa la keydiyey",
@@ -697,11 +708,12 @@
 "Asturnaanta",
 "Si kooban: Profile-kaagu wuxuu ku jirayaa qalabkaaga. Annagu waxaan keydinnaa oo keliya codsiyada aad adigu dirto, waxaana arki kara oo keliya shirkadda aad codsatay.",
 "Waxa ku jira qalabkaaga oo keliya",
-"Profile-ka, CV-ga, sawirka, qoraallada iyo liiska shirkadaha aad keydisay waxay ku jiraan browser-ka telefoonkaaga ama kombiyuutarkaaga. Annagu ma aragno, nalooma soo diro.",
+"Profile-ka, CV-ga, sawirka, qoraallada iyo liiska shirkadaha aad keydisay waxay ku jiraan browser-ka telefoonkaaga ama kombiyuutarkaaga. Dhibcaha aad qorto halkaas ayay sidoo kale ku jiraan. Annagu ma aragno, nalooma soo diro, haddii aadan adigu dooran inaad qoraalka CV-ga ama dhibcaha la wadaagto shirkad.",
 "Waxa aan keydinno marka aad codsi dirto",
 "Marka aad codsi ku dirto Lærlingjakt, waxaan keydinnaa nuqul si shirkaddu ugu aragto boggeeda:",
 "magaca, iimaylka, telefoonka iyo dugsiga profile-kaaga ku qoran",
 "qoraalka codsiga, shirkadda aad codsatay iyo xirfadda",
+"qoraalka CV-gaaga iyo dhibcahaaga, laakiin oo keliya haddii aad adigu calaamadiso inaad la wadaagto shirkaddaas. Haddii aad calaamadda ka saarto, waan tirtiraynaa",
 "goorta aad codsatay, iyo xaaladda shirkaddu dejiso (tusaale “Wareysi” ama “La shaqaaleeyey”)",
 "inaad boos heshay ama lagu diiday, haddii aad adigu calaamadiso",
 "Si codsiyada adiga laguugu xiro, waxaan isticmaalnaa aqoonsi aan magac lahayn oo si toos ah loo sameeyo. Uma baahnid akoon ama furaha sirta ah.",
@@ -714,13 +726,13 @@
 "Koodhadhka gelitaanka shirkadaha waxaa lagu diraa Resend, serverro ku yaal Ireland (EU/EEA).",
 "Bogga internetku wuxuu ku jiraa GitHub Pages.",
 "Sida wax walba loo tirtiro",
-"App-ka gal <b>Dejinta → Tirtir dhammaan xogta</b>. Markaas waxaa la tirtirayaa wax walba oo qalabkaaga ku jira, iyo dhammaan codsiyada iyo tirakoobka adiga kugu xiran ee aan hayno.",
+"App-ka gal <b>Dejinta → Tirtir dhammaan xogta</b>. Markaas waxaa la tirtirayaa wax walba oo qalabkaaga ku jira, iyo dhammaan codsiyada, CV-ga iyo dhibcaha aad wadaagtay iyo tirakoobka adiga kugu xiran ee aan hayno.",
 "Xuquuqdaada",
 "Waxaad xaq u leedahay inaad aragto, saxdo oo tirtirto macluumaadka adiga kugu saabsan. U qor <a href=\"mailto:laerlingjaktkontakt@gmail.com\">laerlingjaktkontakt@gmail.com</a>. Haddii aanad ku raacsanayn sida aan u maamulno, waxaad u caban kartaa <a href=\"https://www.datatilsynet.no\" target=\"_blank\" rel=\"noopener\">Datatilsynet</a> (hay'adda Norway ee ilaalinta xogta).",
 "Shirkadaha",
 "Marka qof shirkad ka tirsan soo galo ama uu qof la shaqeeya gelitaan siiyo, waxaan keydinnaa cinwaanka iimaylka iyo shirkadda uu ka tirsan yahay. Iimaylka waxaa loo isticmaalaa soo gelidda iyo gelitaanka oo keliya. Waxa shirkaddu ku qorto boggeeda, oo ay ku jiraan iimaylka iyo taleefanka, qof walba wuu arki karaa.",
 "Shirkadaha tababarka ku saabsan",
 "Liiska shirkadaha la oggolaaday wuxuu ka yimid Diiwaanka Qaranka ee Shirkadaha Tababarka (Udir). Macluumaadka xiriirka wuxuu ka yimid diiwaanka Brønnøysund. Labaduba waa diiwaanno dadweyne.",
-"Mas'uul: Lærlingjakt, James Rivera · La cusboonaysiiyey 29 Diseembar 2026 · Tani waa tarjumaad. Qoraalka af-Noorwiijiga ah ayaa ansax ah."
+"Mas'uul: Lærlingjakt, James Rivera · La cusboonaysiiyey 31 Diseembar 2026 · Tani waa tarjumaad. Qoraalka af-Noorwiijiga ah ayaa ansax ah."
 ]
 }

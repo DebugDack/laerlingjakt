@@ -1,5 +1,16 @@
 {
 "s": {
+"Karakterer (valgfritt)": "Grades (optional)",
+"F.eks. norsk 4, matte 3, programfag 5": "E.g. Norwegian 4, maths 3, vocational subjects 5",
+"Blir på enheten din til du selv velger å dele dem med en bedrift.": "Stays on your device until you choose to share it with a company.",
+"Del CV-teksten min": "Share my CV text",
+"Del karakterene mine": "Share my grades",
+"Vil du vise bedriften mer?": "Do you want to show the company more?",
+"Helt valgfritt. Bare {x} får se det du krysser av. Du kan ta bort krysset når som helst.": "Completely optional. Only {x} can see what you tick. You can remove the tick at any time.",
+"Bedriften kan se det nå": "The company can see it now",
+"Bedriften ser det ikke lenger": "The company can no longer see it",
+"Fikk ikke endret det. Prøv igjen.": "Could not change it. Try again.",
+"Fikk ikke slettet det som er lagret hos oss. Sjekk nettet og prøv igjen.": "Could not delete what is stored by us. Check your connection and try again.",
 "Lærlingjakt – finn læreplass": "Lærlingjakt – find an apprenticeship in Norway",
 "sett": "viewed",
 "Lagret": "Saved",
@@ -697,11 +708,12 @@
 "Privacy",
 "In short: Your profile stays on your own device. Only applications you send yourself are stored by us, and only the company you applied to can see them.",
 "What stays only on your device",
-"Your profile, CV, photo, notes and the list of companies you have saved are kept in the browser on your own phone or computer. We cannot see this, and it is not sent to us.",
+"Your profile, CV, photo, notes and the list of companies you have saved are kept in the browser on your own phone or computer. Grades you enter are kept there too. We cannot see this, and it is not sent to us, unless you choose to share your CV text or grades with a company.",
 "What we store when you send an application",
 "When you send an application through Lærlingjakt, we store a copy so that the company can see it in its dashboard:",
 "name, email, phone and school from your profile",
 "the text of the application, which company you applied to and for which trade",
+"your CV text and grades, but only if you tick the box to share them with that particular company. If you remove the tick, they are deleted from our database",
 "when you applied, and the status the company sets (for example “Interview” or “Hired”)",
 "whether you got the place or were rejected, if you mark it yourself",
 "To connect the applications to you, we use an anonymous user ID that is created automatically. You do not need an account or a password.",
@@ -714,13 +726,13 @@
 "Login codes for companies are sent through Resend, with servers in Ireland (EU/EEA).",
 "The website is hosted on GitHub Pages.",
 "How to delete everything",
-"Go to <b>Settings → Delete all data</b> in the app. This deletes everything on your device, and all applications and statistics linked to you that we have stored.",
+"Go to <b>Settings → Delete all data</b> in the app. This deletes everything on your device, and all applications, shared CVs, shared grades and statistics linked to you that we have stored.",
 "Your rights",
 "You have the right to see, correct and delete the information about you. Write to <a href=\"mailto:laerlingjaktkontakt@gmail.com\">laerlingjaktkontakt@gmail.com</a>. If you disagree with how we handle it, you can complain to <a href=\"https://www.datatilsynet.no\" target=\"_blank\" rel=\"noopener\">Datatilsynet</a> (the Norwegian Data Protection Authority).",
 "For companies",
 "When someone from a company logs in or is given access by a colleague, we store the email address and which company it belongs to. The email address is only used for logging in and access. What the company writes in its profile, including email and phone, can be seen by everyone.",
 "About the training companies",
 "The list of approved training companies comes from the National Register of Training Companies (Udir). Contact details come from the Brønnøysund Register Centre. Both are public registers.",
-"Responsible: Lærlingjakt, James Rivera · Last updated 29 December 2026 · This is a translation. The Norwegian text applies."
+"Responsible: Lærlingjakt, James Rivera · Last updated 31 December 2026 · This is a translation. The Norwegian text applies."
 ]
 }

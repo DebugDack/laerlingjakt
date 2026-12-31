@@ -122,3 +122,12 @@ The agents write in English for James. The app itself is in Norwegian first; see
 - The trade list shows eight first when there are more than ten, then «Vis flere».
 - Link preview: tags in build.py, picture `deling.png` (1200 × 630), only on the live site.
 - The county file starts downloading from the script in `<head>` (`window.__DP`).
+
+## Sharing CV and grades (31 December 2026)
+- The pupil can type grades under Profil → CV og bilde. They stay on the device, like the CV.
+- When a pupil writes an application, two boxes appear: «Del CV-teksten min» and «Del karakterene mine». Never ticked beforehand, one choice per company (`dcv` and `dkar` in `lpe_status`). Only the CV text is sent, not the PDF file. 11-digit numbers (fødselsnummer) are replaced with «[fjernet]».
+- Unticking after sending deletes it from the database. Ticking after sending adds it.
+- Database: v5 in schema.sql (`applications.cv` and `applications.grades`). **Run v5 before publishing the site.** If the columns are missing, applications are not saved and the dashboard does not load. Pupils may only update these two columns in their own applications. Who sees applicants is unchanged.
+- «Slett alle data» now stops with a message if our copy could not be deleted, so the pupil can try again.
+- An application also reaches the dashboard when the pupil called the company first (status «Ringt»). Before, it did not.
+- `test_deling.py` tests all of this in the browser against a temporary local PostgreSQL with schema.sql.

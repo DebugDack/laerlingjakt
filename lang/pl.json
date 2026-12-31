@@ -1,5 +1,16 @@
 {
 "s": {
+"Karakterer (valgfritt)": "Oceny (opcjonalnie)",
+"F.eks. norsk 4, matte 3, programfag 5": "Np. norweski 4, matematyka 3, przedmioty zawodowe 5",
+"Blir på enheten din til du selv velger å dele dem med en bedrift.": "Pozostają na Twoim urządzeniu, dopóki sam/-a nie udostępnisz ich firmie.",
+"Del CV-teksten min": "Udostępnij tekst mojego CV",
+"Del karakterene mine": "Udostępnij moje oceny",
+"Vil du vise bedriften mer?": "Chcesz pokazać firmie więcej?",
+"Helt valgfritt. Bare {x} får se det du krysser av. Du kan ta bort krysset når som helst.": "Całkowicie dobrowolne. To, co zaznaczysz, zobaczy tylko {x}. Zaznaczenie możesz usunąć w każdej chwili.",
+"Bedriften kan se det nå": "Firma może to teraz zobaczyć",
+"Bedriften ser det ikke lenger": "Firma już tego nie widzi",
+"Fikk ikke endret det. Prøv igjen.": "Nie udało się tego zmienić. Spróbuj ponownie.",
+"Fikk ikke slettet det som er lagret hos oss. Sjekk nettet og prøv igjen.": "Nie udało się usunąć danych zapisanych u nas. Sprawdź połączenie i spróbuj ponownie.",
 "Lærlingjakt – finn læreplass": "Lærlingjakt – znajdź praktykę zawodową w Norwegii",
 "sett": "obejrzane",
 "Lagret": "Zapisano",
@@ -719,11 +730,12 @@
 "Prywatność",
 "W skrócie: Twój profil pozostaje na Twoim urządzeniu. U nas zapisujemy tylko podania, które sam/-a wyślesz, i widzi je tylko firma, do której aplikujesz.",
 "Co pozostaje tylko na Twoim urządzeniu",
-"Profil, CV, zdjęcie, notatki i lista zapisanych firm znajdują się w przeglądarce na Twoim telefonie lub komputerze. Nie widzimy tych danych i nie są one do nas wysyłane.",
+"Profil, CV, zdjęcie, notatki i lista zapisanych firm znajdują się w przeglądarce na Twoim telefonie lub komputerze. Są tam też wpisane przez Ciebie oceny. Nie widzimy tych danych i nie są one do nas wysyłane, chyba że sam/-a udostępnisz firmie tekst CV lub oceny.",
 "Co zapisujemy, gdy wysyłasz podanie",
 "Gdy wysyłasz podanie przez Lærlingjakt, zapisujemy kopię, aby firma mogła je zobaczyć w swoim panelu:",
 "imię i nazwisko, e-mail, telefon i szkołę z Twojego profilu",
 "treść podania, firmę, do której aplikujesz, i zawód",
+"tekst CV i oceny, ale tylko jeśli sam/-a zaznaczysz, że chcesz je udostępnić tej konkretnej firmie. Gdy usuniesz zaznaczenie, zostaną u nas usunięte",
 "datę wysłania i status ustawiony przez firmę (np. „Rozmowa” lub „Zatrudniono”)",
 "informację o przyjęciu lub odmowie, jeśli sam/-a ją zaznaczysz",
 "Aby powiązać podania z Tobą, używamy anonimowego identyfikatora, który tworzy się automatycznie. Nie potrzebujesz konta ani hasła.",
@@ -736,13 +748,13 @@
 "Kody logowania dla firm wysyłamy przez Resend, serwery w Irlandii (UE/EOG).",
 "Strona działa na GitHub Pages.",
 "Jak usunąć wszystko",
-"Wejdź w aplikacji w <b>Ustawienia → Usuń wszystkie dane</b>. Usuniemy wtedy wszystko z Twojego urządzenia oraz wszystkie zapisane u nas podania i statystyki powiązane z Tobą.",
+"Wejdź w aplikacji w <b>Ustawienia → Usuń wszystkie dane</b>. Usuniemy wtedy wszystko z Twojego urządzenia oraz wszystkie zapisane u nas podania, udostępnione CV i oceny oraz statystyki powiązane z Tobą.",
 "Twoje prawa",
 "Masz prawo do wglądu w swoje dane, ich poprawienia i usunięcia. Napisz na adres <a href=\"mailto:laerlingjaktkontakt@gmail.com\">laerlingjaktkontakt@gmail.com</a>. Jeśli nie zgadzasz się z tym, jak je przetwarzamy, możesz złożyć skargę do <a href=\"https://www.datatilsynet.no\" target=\"_blank\" rel=\"noopener\">Datatilsynet</a> (norweskiego urzędu ochrony danych).",
 "Dla firm",
 "Gdy ktoś z firmy się loguje lub dostaje dostęp od współpracownika, zapisujemy adres e-mail i firmę, do której należy. Adres e-mail służy tylko do logowania i dostępu. To, co firma wpisze w swoim profilu, także e-mail i telefon, jest widoczne dla wszystkich.",
 "O firmach szkoleniowych",
 "Lista zatwierdzonych firm szkoleniowych pochodzi z krajowego rejestru firm szkoleniowych (Udir). Dane kontaktowe pochodzą z rejestru w Brønnøysund. Oba rejestry są publiczne.",
-"Odpowiedzialny: Lærlingjakt, James Rivera · Ostatnia aktualizacja: 29 grudnia 2026 · To jest tłumaczenie. Obowiązuje tekst norweski."
+"Odpowiedzialny: Lærlingjakt, James Rivera · Ostatnia aktualizacja: 31 grudnia 2026 · To jest tłumaczenie. Obowiązuje tekst norweski."
 ]
 }
