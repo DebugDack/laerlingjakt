@@ -137,4 +137,5 @@ The agents write in English for James. The app itself is in Norwegian first; see
 - A trade and county page needs at least 15 approved companies (`MIN`). Trades need a natural search phrase in `SOM`; the script stops if one is missing.
 - The text says "godkjent", never that there are open places. Only company name, place, apprentices (Oslo) or employees are shown, no contact details.
 - The button uses `/?f=<county>-<trade code>`. A new pupil gets that county and trade. A pupil who already chose trades sees the list for the link, and nothing saved is changed (`GJEST` in app.html).
+- `googlefc2e4806d63b54f0.html` in the root proves to Google Search Console that the site is ours. Never delete it.
 - `test_fag.py` checks every page against the data, and the button (about 20 s).
