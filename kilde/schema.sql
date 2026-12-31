@@ -343,3 +343,24 @@ select case when (select count(*) from pg_constraint where conname in ('applicat
          and not has_column_privilege('authenticated','public.events','created_at','INSERT')
          and has_column_privilege('authenticated','public.events','kind','INSERT')
        then 'ALL OK' else 'SOMETHING IS MISSING' end as "Result";
+
+-- v5: eleven kan velge å dele CV-tekst og karakterer med bedriften. Må kjøres FØR nettsiden oppdateres. Trygt å kjøre flere ganger.
+-- Slettes sammen med søknaden (delete_me). Bare eleven kan endre dem, og bare i egne søknader. Hvem som ser søknaden, er uendret.
+alter table public.applications add column if not exists cv text, add column if not exists grades text;
+do $$ begin
+  alter table public.applications add constraint applications_shared_size check (
+  coalesce(length(cv),0) <= 10000 and coalesce(length(grades),0) <= 2000) not valid;
+exception when duplicate_object then null; end $$;
+drop policy if exists "elev endrer deling" on public.applications;
+create policy "elev endrer deling" on public.applications for update to authenticated
+  using (student_id = auth.uid()) with check (student_id = auth.uid());
+revoke update on public.applications from anon, authenticated;
+grant insert (cv, grades), update (cv, grades) on public.applications to authenticated;
+notify pgrst, 'reload schema';
+
+select case when has_column_privilege('authenticated','public.applications','cv','INSERT')
+         and has_column_privilege('authenticated','public.applications','grades','UPDATE')
+         and not has_column_privilege('authenticated','public.applications','status','UPDATE')
+         and (select relrowsecurity from pg_class where oid = 'public.applications'::regclass)
+         and exists (select 1 from pg_constraint where conname = 'applications_shared_size')
+       then 'ALL OK' else 'SOMETHING IS MISSING' end as "Result";
