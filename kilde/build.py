@@ -39,4 +39,5 @@ for d,demo in (('art_james','true'),('art_friend','false')):
     for m in ('lang','pdfjs'): shutil.copytree(os.path.join(K,m),d+'/'+m)
     for f in FILES:
         if f not in ('statistikk.html','robots.txt','sitemap.xml'): shutil.copy(os.path.join(K,f),d+'/'+f)
+import subprocess;subprocess.run([sys.executable,os.path.join(K,'build_fag.py')],check=True)  # laereplass/ og hele sitemap.xml
 print('Bygget:',ROOT,OUT)

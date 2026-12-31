@@ -131,3 +131,10 @@ The agents write in English for James. The app itself is in Norwegian first; see
 - «Slett alle data» now stops with a message if our copy could not be deleted, so the pupil can try again.
 - An application also reaches the dashboard when the pupil called the company first (status «Ringt»). Before, it did not.
 - `test_deling.py` tests all of this in the browser against a temporary local PostgreSQL with schema.sql.
+
+## Pages for Google (31 December 2026)
+- `build_fag.py` makes `/laereplass/<trade>/<county>/`, one page per trade, one per county and a front page, plus the whole root `sitemap.xml`. `build.py` runs it. Never edit `laereplass/` by hand. New static pages for the site map go in `kilde/sitemap.xml`.
+- A trade and county page needs at least 15 approved companies (`MIN`). Trades need a natural search phrase in `SOM`; the script stops if one is missing.
+- The text says "godkjent", never that there are open places. Only company name, place, apprentices (Oslo) or employees are shown, no contact details.
+- The button uses `/?f=<county>-<trade code>`. A new pupil gets that county and trade. A pupil who already chose trades sees the list for the link, and nothing saved is changed (`GJEST` in app.html).
+- `test_fag.py` checks every page against the data, and the button (about 20 s).
