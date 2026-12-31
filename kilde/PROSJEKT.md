@@ -139,3 +139,9 @@ The agents write in English for James. The app itself is in Norwegian first; see
 - The button uses `/?f=<county>-<trade code>`. A new pupil gets that county and trade. A pupil who already chose trades sees the list for the link, and nothing saved is changed (`GJEST` in app.html).
 - `googlefc2e4806d63b54f0.html` in the root proves to Google Search Console that the site is ours. Never delete it.
 - `test_fag.py` checks every page against the data, and the button (about 20 s).
+
+## Visit counter (31 December 2026)
+- `teller.js` (source in `kilde/`) counts a visit when someone arrives from outside. Reloads and clicks inside the site are not counted. It sends only page type and source to `count_visit`; nothing is stored on the device. Not in the artifacts.
+- Database: `kilde/besok.sql` (table `private.visits`, daily totals only; `owner_visits` for `statistikk.html`).
+- To mark a link: `https://laerlingjakt.no/?fra=tiktok` (also snapchat, instagram, facebook, google, skole, annonse). Class links (`?k=`) count as «Klasselenke».
+- Test: `python3 kilde/test_besok.py`.

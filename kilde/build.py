@@ -14,6 +14,7 @@ pwa='''<link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Lærlingjakt">
+<script src="teller.js" defer></script>
 '''
 DEL='''<meta property="og:type" content="website">
 <meta property="og:site_name" content="Lærlingjakt">
@@ -29,7 +30,7 @@ DEL='''<meta property="og:type" content="website">
 art=art.replace('<!--DEL-->\n','')
 w=b.replace('__DEMO__','false').replace('<!--DEL-->\n',DEL).replace('<!--PWA-->\n',pwa).replace('</body>',"<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>\n</body>")
 open(os.path.join(ROOT,'index.html'),'w',encoding='utf8').write(w)
-FILES=[f for f in ('robots.txt','sitemap.xml','bedrift.html','sb.js','personvern.html','qr.js','statistikk.html') if os.path.exists(os.path.join(K,f))]
+FILES=[f for f in ('robots.txt','sitemap.xml','bedrift.html','sb.js','personvern.html','qr.js','statistikk.html','teller.js') if os.path.exists(os.path.join(K,f))]
 for f in FILES: shutil.copy(os.path.join(K,f),os.path.join(ROOT,f))
 for m in ('lang','pdfjs'): shutil.copytree(os.path.join(K,m),os.path.join(ROOT,m),dirs_exist_ok=True)
 for d,demo in (('art_james','true'),('art_friend','false')):
@@ -38,6 +39,6 @@ for d,demo in (('art_james','true'),('art_friend','false')):
     shutil.copytree(os.path.join(ROOT,'data'),d+'/data')
     for m in ('lang','pdfjs'): shutil.copytree(os.path.join(K,m),d+'/'+m)
     for f in FILES:
-        if f not in ('statistikk.html','robots.txt','sitemap.xml'): shutil.copy(os.path.join(K,f),d+'/'+f)
+        if f not in ('statistikk.html','robots.txt','sitemap.xml','teller.js'): shutil.copy(os.path.join(K,f),d+'/'+f)
 import subprocess;subprocess.run([sys.executable,os.path.join(K,'build_fag.py')],check=True)  # laereplass/ og hele sitemap.xml
 print('Bygget:',ROOT,OUT)
