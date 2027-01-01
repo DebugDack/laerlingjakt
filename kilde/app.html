@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#ffffff" id="themeColor">
 <!--PWA-->
 <!--DEL-->
-<title>Lærlingjakt – finn læreplass</title>
-<meta name="description" content="Finn og søk læreplass i hele Norge – alle lærefag, alle godkjente lærebedrifter.">
+<title>Finn læreplass – bedrifter som tar lærlinger | Lærlingjakt</title>
+<meta name="description" content="Se godkjente lærebedrifter i hele Norge, i alle lærefag. Velg fag og fylke, og søk læreplass. Gratis og uten innlogging.">
 <script>
 (function(){var t='system';try{t=localStorage.getItem('lpe_theme')||'system'}catch(e){}
 var dark=t==='dark'||(t==='system'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
@@ -965,7 +965,7 @@ function completeness(){const has=v=>!!String(v||'').trim();
   const all=must.concat(opt);
   return {pct:all.reduce((s,p)=>s+(p[0]?p[1]:0),0),miss:must.filter(p=>!p[0]).map(p=>p[2]),opt:opt.filter(p=>!p[0]).map(p=>p[2])}}
 function drawMeter(){const m=$('meter');if(!m)return;const {pct,miss,opt}=completeness();
-  m.innerHTML=`<span class="miss">${miss.length?esc(T('Mangler: {x}',{x:miss.join(', ')})):'<b>'+T('Klar til å søke')+'</b>'+(opt.length?' · '+esc(T('Legg til {x} for en bedre søknad',{x:opt[0]})):'')}</span><div class="bar"><i style="width:${pct}%"></i></div>`;
+  m.innerHTML=`<span class="miss">${miss.length?esc(T('Mangler: {x}',{x:miss.join(RTL?'، ':', ')})):'<b>'+T('Klar til å søke')+'</b>'+(opt.length?' · '+esc(T('Legg til {x} for en bedre søknad',{x:opt[0]})):'')}</span><div class="bar"><i style="width:${pct}%"></i></div>`;
   drawPanelVals();}
 function drawPanelVals(){if(!$('pv_fag'))return;
   $('pv_fag').textContent=P.fag.length?cap1(fagText()):T('Ikke valgt');
@@ -1008,7 +1008,7 @@ const CLOUD=(()=>{let cl=null;try{cl=window.LJCloud?LJCloud('lj_sb'):null}catch(
         for(let i=0;i<20;i++){const r=await cl.rest('company_profiles?select=org_no,open,places,deadline,fag,description,contact_mail,contact_tlf&order=org_no&limit=1000&offset='+i*1000,{auth:false});
           (r||[]).forEach(p=>{const c=CBY[p.org_no];if(!c)return;n++;prof[c.no]=p;
             const m=(p.contact_mail||'').trim(),t=(p.contact_tlf||'').trim();
-            if(/^[\w.+'-]+@[^\s@,;?&<>"]+\.[a-z]{2,}$/i.test(m)){c.mail=m;c.msrc='b'}
+            if(/^[\w.+'-]+@[^\s@,;?&%<>"]+\.[a-z]{2,}$/i.test(m)){c.mail=m;c.msrc='b'}
             if(/^\+?[\d ()-]{5,20}$/.test(t))c.tlf=t});
           if(!r||r.length<1000)break}
         if(n)profReady()})().catch(()=>{})},
@@ -1637,7 +1637,7 @@ $('s_back').onclick=()=>goBack('treff');
 function renderSend(){
   const cos=pickCos();
   const chk=[[!!(P.navn||'').trim(),T('navn')],[!!((P.tlf||'').trim()||(P.epost||'').trim()),T('telefon eller e-post')],[!!(CVPDF||(P.cv||'').trim()),'CV']];
-  const lack=chk.filter(x=>!x[0]).map(x=>x[1]);$('s_chk').innerHTML=lack.length&&cos.length?`<div>${esc(T('Mangler: {x}',{x:lack.join(', ')}))}. <a href="#profil" data-go="profil">${T('Fyll ut')}</a></div>`:'';bindGo($('s_chk'));
+  const lack=chk.filter(x=>!x[0]).map(x=>x[1]);$('s_chk').innerHTML=lack.length&&cos.length?`<div>${esc(T('Mangler: {x}',{x:lack.join(RTL?'، ':', ')}))}. <a href="#profil" data-go="profil">${T('Fyll ut')}</a></div>`:'';bindGo($('s_chk'));
   $('s_prog').textContent='';
   if(!cos.length){$('s_rows').innerHTML=`<div class="empty">${T('Ingen lagrede bedrifter. <a>Finn bedrifter</a> og trykk på bokmerket for å lagre.').replace('<a>','<a href="#treff" data-go="treff">')}</div>`;bindGo($('s_rows'));$('s_actions').innerHTML='';$('s_note').classList.add('hidden');$('s_write').classList.add('hidden');$('s_find').classList.add('hidden');return}
   $('s_write').classList.remove('hidden');$('s_note').classList.remove('hidden');
