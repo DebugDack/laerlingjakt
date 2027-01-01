@@ -16,7 +16,8 @@ pwa='''<link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Lærlingjakt">
 <script src="teller.js" defer></script>
 '''
-DEL='''<meta property="og:type" content="website">
+DEL='''<link rel="canonical" href="https://laerlingjakt.no/">
+<meta property="og:type" content="website">
 <meta property="og:site_name" content="Lærlingjakt">
 <meta property="og:locale" content="nb_NO">
 <meta property="og:url" content="https://laerlingjakt.no/">
